@@ -13,91 +13,28 @@ import contextlib
 import json
 import math
 import re
-import shutil
-import subprocess
 import sys
 import tempfile
-import threading
-import time
-import tomllib
-from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from evaluate import (  # noqa: E402
+    BUILD, CATALOG, DESIGNS, HWC, MCAD_ASSETS, MCAD_DIR, POCKET, ROOT, ViewerError, contained, ensure_emitted, ensure_mcad,
+    evaluate, is_stale, load_manifest, mcad_payload, read_json, read_toml, run, signature)
 from kicad_svg import extract_sheet_index, render_svg  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent.parent
-BUILD, DESIGNS, CATALOG = ROOT / "build", ROOT / "designs", ROOT / "catalog"
 STATIC = ROOT / "viewer" / "static"
-HWC = "./engine/target/debug/hwc"
 SLUGS = ("openphone-track-b", "openphone-pocket-evt1", "reference-usb-pd-sensor-hub")
-POCKET = "openphone-pocket-evt1"
-POCKET_SOURCE = f"designs/{POCKET}/enclosure.sculta"
-MCAD_DIR = BUILD / "pocket-mcad"
-MCAD_ASSETS = {"iso.png": "image/png", "quad.png": "image/png", "blueprint.svg": "image/svg+xml",
-               "enclosure.glb": "model/gltf-binary"}
 STATIC_TYPES = {"index.html": "text/html; charset=utf-8", "styles.css": "text/css; charset=utf-8",
                 "app.js": "text/javascript; charset=utf-8"}
 SDA_HOLD_MIN_NS = 100.0  # Same floor as engine/src/verify/domains.rs.
-CLEARANCE_MIN_MM = 0.15  # Same floor as `make cad`.
 SPICE_SCALE = {"t": 1e12, "g": 1e9, "k": 1e3, "m": 1e-3, "u": 1e-6, "n": 1e-9, "p": 1e-12, "f": 1e-15}
 NUMBER_RE = re.compile(r"([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)([A-Za-z]*)")
-CLEARANCE_RE = re.compile(r"query:\s*clearance\(([^,()]+),\s*([^()]+)\):\s*(\S+)\s+min_dist=([0-9.-]+)")
-BUILD_LOCK = threading.Lock()
+GATE_RE = re.compile(r"G([0-7])")
 CHECK_CACHE: dict[str, tuple[tuple, dict]] = {}
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'"
-
-
-class ViewerError(Exception):
-    def __init__(self, status: int, message: str) -> None:
-        super().__init__(message)
-        self.status = status
-
-
-def run(cmd: list[str], timeout: float = 120.0) -> dict:
-    """Run a tool from the repository root. A missing tool is a result, not a crash."""
-    start = time.monotonic()
-    try:
-        done = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout, check=False)
-        code, out, err = done.returncode, done.stdout, done.stderr
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        code, out, err = None, "", f"{Path(cmd[0]).name} did not run: {exc.__class__.__name__}"
-    out, err = (t.replace(f"{ROOT}/", "").replace(str(Path.home()), "~") for t in (out, err))
-    return {"command": " ".join(cmd), "exit_code": code, "elapsed_ms": round((time.monotonic() - start) * 1e3, 1),
-            "stdout": out, "stderr": err.strip()}
-
-
-def sculta() -> str:
-    return shutil.which("sculta") or str(Path.home() / ".local/bin/sculta")
-
-
-def read_toml(path: Path) -> dict:
-    try:
-        return tomllib.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return {}
-    except (OSError, ValueError) as exc:
-        raise ViewerError(500, f"{path.relative_to(ROOT)} could not be read: {exc}") from exc
-
-
-def read_json(path: Path) -> dict:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-
-
-def contained(base: Path, rel: str) -> Path:
-    """Resolve `rel` inside `base`, following links, or refuse."""
-    base = base.resolve()
-    target = (base / rel).resolve()
-    if not target.is_relative_to(base) or target == base:
-        raise ViewerError(403, "That path is outside the design folder.")
-    if not target.is_file():
-        raise ViewerError(404, "That file does not exist.")
-    return target
 
 
 def check_slug(slug: str) -> str:
@@ -106,66 +43,50 @@ def check_slug(slug: str) -> str:
     return slug
 
 
-def signature(slug: str) -> tuple:
-    """Changes with any design file, catalog file, or the compiler. A folder's own time shows a deleted file."""
-    files = [p for base in (DESIGNS / slug, CATALOG) for p in (base, *base.rglob("*")) if p.name != ".DS_Store"]
-    files += [p for p in [ROOT / HWC] if p.is_file()]
-    return len(files), max((p.stat().st_mtime_ns for p in files), default=0)
+def load_truths() -> tuple[dict[str, dict], dict[str, dict]]:
+    """Component truth by file name and by part number. The first file wins a shared part number, as in the compiler."""
+    by_file, by_mpn = {}, {}
+    for path in sorted((CATALOG / "truths").glob("*.json")):
+        truth = read_json(path) | {"file": path.relative_to(ROOT).as_posix()}
+        by_file[path.name] = truth
+        if truth.get("mpn"):
+            by_mpn.setdefault(truth["mpn"], truth)
+    return by_file, by_mpn
 
 
-def is_stale(slug: str) -> bool:
-    manifest = BUILD / slug / "denominator-manifest.json"
-    return not manifest.is_file() or manifest.stat().st_mtime_ns < signature(slug)[1]
+def truth_for(inst: dict, by_file: dict[str, dict], by_mpn: dict[str, dict]) -> dict:
+    """The truth file that the part names, or else the one for its part number. See `truth_for` in ir/loader.rs."""
+    if inst.get("truth_file"):
+        return by_file.get(Path(inst["truth_file"]).name, {})
+    return by_mpn.get(inst["mpn"], {})
 
 
-def ensure_emitted(slug: str) -> None:
-    with BUILD_LOCK:
-        if not (BUILD / slug / "netlist.net").is_file():
-            run([HWC, "emit", f"designs/{slug}", "--out", f"build/{slug}"])
-
-
-def ensure_mcad() -> dict:
-    """Render the enclosure when an output is missing or older than its source."""
-    names = [*MCAD_ASSETS, "critique.json"]
-    with BUILD_LOCK:
-        newest = (ROOT / POCKET_SOURCE).stat().st_mtime_ns
-        if all((p := MCAD_DIR / n).is_file() and p.stat().st_mtime_ns >= newest for n in names):
-            return {"ok": True}
-        MCAD_DIR.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=MCAD_DIR) as tmp:
-            base = [sculta(), "eval", "--scene", "--strict", "--size", "960"]
-            main = run([*base, "--critique", "--json", "--out", f"{tmp}/enclosure.glb", "--render", f"{tmp}/iso.png",
-                        "--view", "iso", "--draw", f"{tmp}/blueprint.svg", POCKET_SOURCE])
-            quad = run([*base, "--render", f"{tmp}/quad.png", "--view", "quad", POCKET_SOURCE])
-            if main["exit_code"] != 0 or quad["exit_code"] != 0:
-                return {"ok": False, "error": main["stderr"] or quad["stderr"] or main["stdout"][:400]}
-            (Path(tmp) / "critique.json").write_text(main["stdout"], encoding="utf-8")
-            for name in names:
-                (Path(tmp) / name).replace(MCAD_DIR / name)
-    return {"ok": True}
-
-
-def load_manifest(slug: str) -> dict:
-    """`design.toml` merged with its includes, in the order that the compiler uses."""
-    base = DESIGNS / slug
-    manifest = read_toml(base / "design.toml")
-    for rel in sorted(manifest.get("includes", [])):
-        for key, value in read_toml(contained(base, rel)).items():
-            if isinstance(value, list):
-                manifest.setdefault(key, []).extend(value)
-            else:
-                manifest.setdefault(key, value)
-    return manifest
-
-
-def load_truth(wanted: set[str]) -> dict[str, dict]:
-    files = (CATALOG / "truths").glob("*.component-truth.json")
-    found = (read_json(p) | {"file": p.relative_to(ROOT).as_posix()} for p in files)
-    return {t["mpn"]: t for t in found if t.get("mpn") in wanted}
+def truth_key(inst: dict) -> str:
+    return inst.get("truth_file") or inst["mpn"]
 
 
 def fitted_cost(instances: list[dict]) -> float:
     return round(sum(i.get("unit_cost_usd", 0.0) * i.get("qty", 1) for i in instances if not i.get("dnp")), 4)
+
+
+def gate_clean(data: dict) -> bool:
+    """The rule of `is_gate_clean` in engine/src/contract/denominator.rs."""
+    sets, summary = data.get("sets", {}), data.get("summary", {})
+    required, checked, passed, failed, unknown = (
+        sets.get(k, []) for k in ("required", "checked", "passed", "failed", "unknown"))
+    waived = [w if isinstance(w, dict) else {"id": w} for w in sets.get("waived", [])]
+    gate = GATE_RE.fullmatch(data.get("gate_id", ""))
+    if not gate or not required or not checked or failed or unknown:
+        return False
+    covered = sorted([*passed, *(w["id"] for w in waived)])
+    if len(set(covered)) != len(covered) or covered != sorted(required) or covered != sorted(checked):
+        return False
+    if any(summary.get(f"{k}_count") != len(sets.get(k, [])) for k in
+           ("required", "checked", "passed", "failed", "waived", "unknown")):
+        return False
+    expiry = [GATE_RE.fullmatch(w.get("expires_gate", "")) for w in waived]
+    signed = all(w.get("rationale", "").strip() and w.get("approver", "").strip() for w in waived)
+    return signed and all(e and int(e[1]) > int(gate[1]) for e in expiry)
 
 
 def denominator(slug: str) -> dict:
@@ -185,10 +106,12 @@ def denominator(slug: str) -> dict:
             return {"ok": False, "source": source, "error": result["stderr"] or "hwc check wrote no manifest.",
                     "summary": {}, "checks": []}
     sets, summary = data.get("sets", {}), data.get("summary", {})
-    status = {i: name for name in ("passed", "failed", "waived", "unknown") for i in sets.get(name, [])}
+    status = {i["id"] if isinstance(i, dict) else i: name
+              for name in ("passed", "failed", "waived", "unknown") for i in sets.get(name, [])}
     checks = [{"id": i, "group": i.split("-")[0], "status": status.get(i, "unknown")} for i in sets.get("required", [])]
-    ok = bool(checks) and all(c["status"] == "passed" for c in checks)
-    view = {"ok": ok, "source": source, "artifact_sha256": data.get("artifact_sha256"), "summary": summary, "checks": checks}
+    view = {"ok": gate_clean(data), "source": source, "gate_id": data.get("gate_id"),
+            "artifact_sha256": data.get("artifact_sha256"), "summary": summary,
+            "checks": checks}
     CHECK_CACHE[slug] = (key, view)
     return view
 
@@ -211,15 +134,16 @@ def i2c_timing(bus: dict) -> dict | None:
             "setup_ns": round(tick_ns * (f["scldel"] + 1), 2), "scl_khz": round(1e6 / period, 1), "ok": hold >= need}
 
 
-def controller_view(manifest: dict, truths: dict, on_net: dict[str, list[dict]]) -> dict | None:
+def controller_view(manifest: dict, truths: dict[str, dict], on_net: dict[str, list[dict]]) -> dict | None:
     cfg = manifest.get("controller_config")
     if not cfg:
         return None
     mpn = cfg.get("mcu_mpn", "")
     mcu = read_toml(CATALOG / "mcu" / f"{mpn.lower()}.toml") if re.fullmatch(r"[\w.-]+", mpn) else {}
-    pads = {port: p["pin_id"] for p in truths.get(mpn, {}).get("pins", [])
+    placed = sorted((i for i in manifest.get("instances", []) if i["mpn"] == mpn), key=lambda i: bool(i.get("dnp")))
+    pads = {port: p["pin_id"] for p in truths.get(truth_key(placed[0]) if placed else mpn, {}).get("pins", [])
             for port in re.findall(r"\bP[A-K]\d{1,2}\b", p.get("name", ""))}
-    refs = {i["refdes"] for i in manifest.get("instances", []) if i["mpn"] == mpn}
+    refs = {i["refdes"] for i in placed}
     signals = []
     for s in cfg.get("signals", []):
         line = re.search(r"\d+$", s["pin"])
@@ -313,12 +237,13 @@ def design_payload(slug: str) -> dict:
     instances = manifest.get("instances", [])
     mpns = {i["mpn"] for i in instances}
     models = read_toml(CATALOG / "models.toml").get("models", {})
-    truths = load_truth(mpns)
+    by_file, by_mpn = load_truths()
+    truths = {truth_key(i): t for i in instances if (t := truth_for(i, by_file, by_mpn))}
     checks = denominator(slug)
     sheets = extract_sheet_index(BUILD / slug / "schematic")
     bom, on_net = [], {}
     for inst in instances:
-        names = {p["pin_id"]: p for p in truths.get(inst["mpn"], {}).get("pins", [])}
+        names = {p["pin_id"]: p for p in truths.get(truth_key(inst), {}).get("pins", [])}
         wiring, nc = inst.get("pins", {}), inst.get("nc_pins", [])
         ids = [*names, *(p for p in [*wiring, *nc] if p not in names)]
         rows = [{"pin": p, "name": names.get(p, {}).get("name", ""), "net": wiring.get(p), "nc": p in nc,
@@ -328,14 +253,17 @@ def design_payload(slug: str) -> dict:
                 on_net.setdefault(row["net"], []).append({"refdes": inst["refdes"], "pin": row["pin"], "name": row["name"]})
         qty, unit = inst.get("qty", 1), inst.get("unit_cost_usd", 0.0)
         bom.append(inst | {
-            "qty": qty, "dnp": inst.get("dnp", False), "unit_cost_usd": unit, "ext_cost_usd": round(qty * unit, 4),
-            "pins": rows, "sheets": sheets["part_sheets"].get(inst["refdes"], [])})
+            "truth_key": truth_key(inst), "qty": qty, "dnp": inst.get("dnp", False), "unit_cost_usd": unit,
+            "ext_cost_usd": round(qty * unit, 4), "pins": rows, "sheets": sheets["part_sheets"].get(inst["refdes"], [])})
     fitted = {i["refdes"]: i for i in instances if not i.get("dnp")}
-    required = {c["id"].removeprefix("KS-DECL-") for c in checks["checks"]} | {*budget.get("required_kill_switch_domains", [])}
+    required = ({c["id"].removeprefix("KS-DECL-") for c in checks["checks"] if c["id"].startswith("KS-DECL-")}
+                | {*budget.get("required_kill_switch_domains", [])}
+                | {d["id"] for d in manifest.get("domains", []) if d.get("requires_kill_switch")})
     switches = [k | {"crossings": [{"net": n, "parts": sorted({p["refdes"] for p in on_net.get(n, [])})}
                                    for n in k.get("crossing_nets", [])]} for k in manifest.get("kill_switches", [])]
-    domains = [d | {"switch_required": d["id"] in required or bool(d.get("requires_kill_switch")),
-                    "has_switch": any(k["target_domain"] == d["id"] for k in switches)}
+    switched = {k["target_domain"] for k in switches}
+    domains = [d | {"switch_required": d["id"] in required,
+                    "has_switch": d["id"] in switched}
                for d in manifest.get("domains", [])]
     header = {k: v for k, v in manifest.items() if not isinstance(v, (list, dict)) or k in ("boot_policy", "debug_policy")}
     return {
@@ -348,6 +276,7 @@ def design_payload(slug: str) -> dict:
         "truths": {m: {k: v for k, v in t.items() if k != "pins"} for m, t in truths.items()},
         "rails": manifest.get("rails", []), "sequencing_edges": manifest.get("sequencing_edges", []),
         "domains": domains, "kill_switches": switches,
+        "missing_kill_switch_domains": sorted(required - switched),
         "controller": controller_view(manifest, truths, on_net),
         "high_speed_buses": manifest.get("high_speed_buses", []), "rf_chains": manifest.get("rf_chains", []),
         "clocks": manifest.get("clocks", []), "spice_decks": spice_view(slug, fitted, models),
@@ -415,79 +344,6 @@ def designs_payload() -> dict:
     return {"designs": summary, "matrix": compare_rows(designs),
             "families": [{"id": f, "in": [s for s in designs if f in families[s]]} for f in sorted(every)],
             "track_a": read_toml(DESIGNS / "track-a-som.toml") or None}
-
-
-def mcad_payload() -> dict:
-    state = ensure_mcad()
-    data = read_json(MCAD_DIR / "critique.json")
-    keepouts = read_toml(DESIGNS / POCKET / "mechanics.toml").get("keepouts_3d", [])
-    parts = [{"name": name} | {k: p.get(k) for k in ("bbox_min", "bbox_max", "size", "volume", "tris", "watertight",
-                                                    "non_manifold_edges", "components")}
-             for name, p in data.get("parts", {}).items()]
-    for ko in keepouts:
-        ko["part"] = next((p["name"] for p in parts if all(
-            abs(a - b) <= 0.05 for a, b in zip([*p["bbox_min"], *p["bbox_max"]], ko["bbox_mm"]))), None)
-    clearances = [{"a": a, "b": b, "status": st, "min_mm": float(d), "ok": st == "CLEAR" and float(d) >= CLEARANCE_MIN_MM}
-                  for a, b, st, d in CLEARANCE_RE.findall(data.get("text", ""))]
-    lint = data.get("lint", {})
-    return {"ok": state["ok"] and bool(parts), "error": state.get("error"), "source": POCKET_SOURCE,
-            "boolean_approximate": data.get("boolean_approximate"), "parts": parts, "clearances": clearances,
-            "clearance_min_mm": CLEARANCE_MIN_MM, "keepouts": keepouts, "lint_findings": lint.get("findings", []),
-            "assets": {n: f"/api/mcad/pocket/{n}" for n in MCAD_ASSETS if (MCAD_DIR / n).is_file()}}
-
-
-def step(name: str, cmd: list[str]) -> dict:
-    """One evaluation step, with the tool's own JSON report when it printed one."""
-    r = run(cmd)
-    report = {}
-    with contextlib.suppress(ValueError):
-        report = json.loads(r.pop("stdout"))
-    summary = report.get("summary", {})
-    return r | {"name": name, "ok": r["exit_code"] == 0 and report.get("ok") is True, "report": report,
-                "errors": summary.get("errors", int(r["exit_code"] != 0)), "warnings": summary.get("warnings", 0)}
-
-
-def sculta_step() -> dict:
-    s = step("Enclosure geometry", [sculta(), "eval", "--scene", "--strict", "--critique", "--json", POCKET_SOURCE])
-    s["command"] = s["command"].replace(sculta(), "sculta")
-    data = s.pop("report")
-    parts, gaps = data.get("parts", {}), CLEARANCE_RE.findall(data.get("text", ""))
-    bad = [n for n, p in parts.items() if not p.get("watertight") or p.get("non_manifold_edges")]
-    tight = [f"{a} to {b}" for a, b, st, d in gaps if st != "CLEAR" or float(d) < CLEARANCE_MIN_MM]
-    s["ok"] = s["ok"] and bool(parts) and bool(gaps) and not bad and not tight and not data.get("boolean_approximate")
-    s["errors"], s["warnings"] = len(bad) + len(tight), len(data.get("lint", {}).get("findings", []))
-    s["report"] = {"metrics": {"parts": len(parts), "watertight": len(parts) - len(bad), "clearances": len(gaps)},
-                   "errors": [{"code": "GEOMETRY", "message": m} for m in bad + tight],
-                   "warnings": data.get("lint", {}).get("findings", [])}
-    return s
-
-
-def evaluate(slug: str) -> dict:
-    """Run the live checks side by side. Each one is a short, read-only process."""
-    start = time.monotonic()
-    manifest = load_manifest(slug)
-    full = manifest.get("mode") == "full_netlist"
-    if full:
-        ensure_emitted(slug)
-    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(max_workers=4) as pool:
-        out = Path(tmp) / "denominator-manifest.json"
-        jobs = [pool.submit(step, "Design check", [HWC, "check", f"designs/{slug}", "--json", "--manifest-out", str(out)])]
-        if manifest.get("controller_config"):
-            jobs.append(pool.submit(step, "Pin assignment", [HWC, "solve-pinmux", f"designs/{slug}", "--json"]))
-        if full:
-            base = BUILD / slug
-            for path in [base / "netlist.net", *sorted((base / "schematic").glob("*.kicad_sch"))]:
-                rel = path.relative_to(ROOT).as_posix()
-                jobs.append(pool.submit(step, f"KiCad audit: {path.name}", [HWC, "audit-kicad", rel, "--json"]))
-        if slug == POCKET:
-            jobs.append(pool.submit(sculta_step))
-        steps = [j.result() for j in jobs]
-        live = read_json(out)
-        steps[0]["command"] = steps[0]["command"].replace(str(out), "<temporary file>")
-    return {"slug": slug, "ok": all(s["ok"] for s in steps), "steps": steps, "manifest_summary": live.get("summary", {}),
-            "errors": sum(s["errors"] for s in steps), "warnings": sum(s["warnings"] for s in steps),
-            "artifacts_stale": full and is_stale(slug),
-            "elapsed_ms": round((time.monotonic() - start) * 1e3, 1)}
 
 
 class Handler(BaseHTTPRequestHandler):

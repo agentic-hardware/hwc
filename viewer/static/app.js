@@ -221,13 +221,14 @@ function comparePage(data) {
   const sets = new Map();
   data.families.forEach((f) => { const key = f.in.join("|"); sets.set(key, [...(sets.get(key) || []), f.id]); });
   const groups = [...sets].sort((a, b) => b[0].split("|").length - a[0].split("|").length || b[1].length - a[1].length);
-  const allG0 = data.designs.every((d) => d.denominator_ok && d.gate === "G0");
+  const passedCount = data.designs.filter((d) => d.denominator_ok && d.gate === "G0").length;
+  const allG0 = passedCount === data.designs.length;
   const noOrders = data.designs.every((d) => d.po_status === "ZERO_POS_PLACED");
   const a = data.track_a;
   return [
     h("h1", null, "Compare products"),
     h("p", { class: "lead" }, "Three designs, checked by the same compiler. The values come from the design files in this repository."),
-    gateStrip(allG0, "All design checks pass", noOrders),
+    gateStrip(allG0, allG0 ? `All ${data.designs.length} designs pass their G0 checks` : `${passedCount} of ${data.designs.length} designs pass their G0 checks`, noOrders),
     block("Side by side", null, grid(data.matrix, "Product comparison", true),
       h("p", { class: "lead" }, "The listed parts total covers only the parts that each design file lists. Plug-in modules, such as the Track B compute module, are not in it.")),
     partial.length && block("Product-specific features", "These differ between products. The compiler applies the related checks only when a design declares the feature.", grid(partial, "Product-specific features")),
@@ -385,7 +386,7 @@ function partInspector(d, refdes, { onnet, onclose, showLink }) {
   const part = d.bom.find((p) => p.refdes === refdes);
   if (!part) return [h("header", null, h("h2", null, refdes), closeButton(onclose)), h("p", { class: "muted" }, "The design files do not list this part.")];
   const model = d.models[part.mpn];
-  const truth = d.truths[part.mpn];
+  const truth = d.truths[part.truth_key || part.mpn];
   const wired = part.pins.filter((p) => p.net).length;
   const drivers = Object.entries(truth?.drivers || {}).filter(([, v]) => v && v.status && v.status !== "not_applicable");
   return [
@@ -678,8 +679,10 @@ function netCell(d, net) {
   return d.schematic.net_map[net] ? netButton(net, () => openNet(d, net)) : h("code", null, net);
 }
 function isolationBlock(d) {
+  const missing = d.missing_kill_switch_domains || [];
   if (d.kill_switches.length) {
-    return block("Hardware kill switches", "Each switch cuts power to one domain. Barrier parts block current on every signal that still crosses into it.", table([
+    return block("Hardware kill switches", "Each switch cuts power to one domain. Barrier parts block current on every signal that still crosses into it.",
+      missing.length > 0 && notice("fault", `This design requires a hardware kill switch for these domains, but does not declare one: ${missing.join(", ")}.`), table([
       { label: "Switch", mono: true, cell: (k) => k.id }, { label: "Domain", mono: true, cell: (k) => k.target_domain },
       { label: "Rails cut", cell: (k) => k.cut_rails.map((n) => h("div", null, netCell(d, n))) },
       { label: "Leakage limit", num: true, cell: (k) => `${k.max_leakage_ua} \u00b5A` },
@@ -688,11 +691,10 @@ function isolationBlock(d) {
         : h("span", { class: "muted" }, d.manifest.mode === "envelope" ? "Not defined in an envelope design" : "None")) },
     ], d.kill_switches, { caption: "Hardware kill switches" }));
   }
-  const missing = d.domains.filter((x) => x.switch_required);
   const gates = (d.controller?.signals || []).filter((x) => !x.exti && !x.af && /(^|_)(en|oe|sel)(_n)?$/.test(x.signal));
   const gateRequired = d.power_safety?.pd_sink?.usb_data_gate_required;
   return block("Isolation", null,
-    missing.length ? notice("fault", `This design has no hardware kill switch, but the checks require one for: ${missing.map((x) => x.id).join(", ")}.`)
+    missing.length ? notice("fault", `This design has no hardware kill switch, but the checks require one for: ${missing.join(", ")}.`)
       : notice("none", h("strong", null, d.denominator.error ? "No hardware kill switches. The checks did not run, so this page cannot confirm that none are required." : "No hardware kill switches, and none are required."), h("p", null, "The controller firmware turns the isolation below on and off. Unlike a hardware switch, it depends on that firmware working correctly."), gateRequired && h("p", null, "The USB data path must stay gated until power negotiation is safe.")),
     gates.length > 0 && table([
       { label: "Control signal", mono: true, cell: (x) => x.signal }, { label: "Pin", mono: true, cell: (x) => x.pin }, { label: "Net", cell: (x) => netCell(d, x.net) },
@@ -713,7 +715,7 @@ function bom(d, r) {
   const total = d.bom_total_usd;
   const { bom_qty100_target_usd: target, bom_qty100_max_usd: max } = d.budget;
   const state = { text: "", tier: "", errata: "", part: "" };
-  const truth = (p) => d.truths[p.mpn];
+  const truth = (p) => d.truths[p.truth_key || p.mpn];
   const tier = (p) => truth(p)?.openness.tier || p.props?.openness_tier || "";
   const errata = (p) => truth(p)?.errata_audit_status || "none";
   const drawer = h("aside", { class: "drawer", hidden: true, "aria-label": "Inspector" });
@@ -853,7 +855,9 @@ function solid(d) {
     return block("Board and keepouts", `${keepouts.length} reserved volumes on a ${bw} \u00d7 ${bh} mm board. This design has no enclosure model.`, boxViewer(boxes, {}));
   }
   const body = h("div", null, h("p", { class: "empty" }, "Loading the enclosure"));
+  const retry = () => h("button", { class: "button", type: "button", onclick: () => { cache.delete("/api/mcad/pocket"); render(); } }, icon("reset"), "Try again");
   getJson("/api/mcad/pocket").then((m) => {
+    if (!m.ok || !m.parts.length) cache.delete("/api/mcad/pocket");
     if (!m.parts.length) throw new Error(m.error || "sculta did not return any parts.");
     const shell = /cover|frame|oled|glass/;
     const colour = (n) => (/pcb/.test(n) ? "#4F7A5E" : /battery/.test(n) ? "#5B626E" : /switch/.test(n) ? "#A8483C" : shell.test(n) ? "#B9B4A6" : "#7C8BA5");
@@ -862,7 +866,8 @@ function solid(d) {
     const tight = m.parts.filter((p) => !p.watertight || p.non_manifold_edges);
     const asset = (n) => m.assets[n];
     body.replaceChildren(...[
-      m.error && notice("fault", `The renders could not be updated. ${m.error}`),
+      !m.ok && notice("fault", m.error && h("p", null, `The renders could not be updated. ${m.error}`),
+        m.geometry_errors.length > 0 && [h("p", null, "The enclosure does not pass its geometry checks:"), h("ul", null, m.geometry_errors.map((x) => h("li", null, x)))], retry()),
       block("3D envelope", "Each part is drawn as its bounding box, so curved shapes look square. Drag to turn, scroll to zoom.", boxViewer(boxes, { keepouts: true }),
         h("p", { style: { "margin-top": "10px" } }, h("a", { class: "button", href: asset("enclosure.glb"), download: "enclosure.glb", style: { "text-decoration": "none", color: "inherit" } }, icon("download"), "Download the exact model (.glb)"))),
       block("Renders", null, h("div", { class: "renders" }, [["iso.png", "Isometric view"], ["quad.png", "Four views"]].map(([n, text]) => h("figure", null, h("a", { href: asset(n) }, h("img", { src: asset(n), alt: `${text} of the Pocket EVT1 enclosure`, width: 960, height: 960, loading: "lazy" })), h("figcaption", null, text))))),
@@ -876,7 +881,7 @@ function solid(d) {
         { label: "Reference", mono: true, cell: (k) => k.refdes }, { label: "Matching part", cell: (k) => (k.part ? mark("pass", h("code", null, k.part)) : mark("fault", "No match")) }, { label: "Lowest corner (mm)", num: true, cell: (k) => k.bbox_mm.slice(0, 3).join(", ") }, { label: "Highest corner (mm)", num: true, cell: (k) => k.bbox_mm.slice(3).join(", ") }], m.keepouts, { caption: "Keepouts" })),
       m.lint_findings.length > 0 && block("Geometry warnings", "sculta reports these. They do not fail the check.", table([{ label: "Part", mono: true, cell: (f) => f.part }, { label: "Warning", cell: (f) => f.message }], m.lint_findings, { caption: "Geometry warnings" })),
     ].filter(Boolean));
-  }).catch((e) => body.replaceChildren(notice("fault", h("p", null, `The enclosure could not be loaded. ${e.message}`), h("button", { class: "button", type: "button", onclick: render }, icon("reset"), "Try again"))));
+  }).catch((e) => body.replaceChildren(notice("fault", h("p", null, `The enclosure could not be loaded. ${e.message}`), retry())));
   return body;
 }
 /** Back-to-front box order. One box can hide another unless some axis puts it wholly on the far side. */
@@ -1008,7 +1013,8 @@ function targets(view) { return view === "compare" ? PRODUCTS.slice(1).map((p) =
 function showChip(view) {
   const chip = $("chip");
   const run = $("run");
-  const found = targets(view).map((x) => verdicts.get(x)).filter(Boolean);
+  const wanted = targets(view);
+  const found = wanted.map((x) => verdicts.get(x)).filter(Boolean);
   run.disabled = running;
   run.setAttribute("aria-busy", String(running));
   run.replaceChildren(...(running ? [icon("busy"), "Running evaluation"] : ["Run Live ", h("code", null, "hwc"), " Evaluation"]));
@@ -1016,7 +1022,10 @@ function showChip(view) {
   if (!found.length) { chip.replaceChildren("Not evaluated yet"); $("results").hidden = true; chip.setAttribute("aria-expanded", "false"); return; }
   const failed = found.filter((x) => !x.ok).length;
   const sum = (key) => found.reduce((t, x) => t + (x[key] || 0), 0);
-  chip.replaceChildren(failed ? mark("fault", `Failed, ${sum("errors")} errors`) : mark("pass", `Passed, ${fmt(sum("elapsed_ms"), 0)} ms`), icon($("results").hidden ? "down" : "up"));
+  const verdict = failed ? mark("fault", `Failed, ${sum("errors")} errors`)
+    : found.length < wanted.length ? mark("none", `Passed ${found.length} of ${wanted.length} designs`)
+      : mark("pass", `Passed, ${fmt(sum("elapsed_ms"), 0)} ms`);
+  chip.replaceChildren(verdict, icon($("results").hidden ? "down" : "up"));
   if (!$("results").hidden) $("results").replaceChildren(...found.map(verdictView));
 }
 function verdictView(v) {
@@ -1046,6 +1055,7 @@ async function evaluate() {
   }));
   running = false;
   cache.clear();
+  await render();
   const failed = wanted.filter((x) => !verdicts.get(x).ok).length;
   $("results").hidden = false;
   $("chip").setAttribute("aria-expanded", "true");
