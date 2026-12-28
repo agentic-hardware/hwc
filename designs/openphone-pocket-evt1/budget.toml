@@ -6,6 +6,7 @@ bom_qty100_max_usd = 690.0
 cycle_spend_cap_usd = 400000.0
 cycle_spend_projected_usd = 275000.0
 required_rf_bands = ["n71", "n77_n78", "gnss_l1"]
+required_kill_switch_domains = ["dom_baseband", "dom_wifi", "dom_mic", "dom_cam", "dom_gnss"]
 battery_capacity_mah_min = 4500.0
 battery_capacity_mah_nominal = 4636.0
 battery_eol_swell_pct_min = 10.0

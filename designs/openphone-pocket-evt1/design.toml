@@ -32,18 +32,21 @@ id = "dom_baseband"
 class = "baseband"
 max_openness = "O2"
 untrusted = true
+requires_kill_switch = true
 
 [[domains]]
 id = "dom_wifi"
 class = "wifi_bt"
 max_openness = "O2"
 untrusted = true
+requires_kill_switch = true
 
 [[domains]]
 id = "dom_gnss"
 class = "gnss"
 max_openness = "O2"
 untrusted = true
+requires_kill_switch = true
 
 [[domains]]
 id = "dom_av"

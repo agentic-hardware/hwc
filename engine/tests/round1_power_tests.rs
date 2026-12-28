@@ -16,7 +16,7 @@ use hwc_engine::verify::verify_design;
 const KS: &str = "KILLSWITCH_BACKPOWER_PATH";
 const MISMATCH: &str = "RAIL_VOLTAGE_MISMATCH";
 
-// ---- TV-01: every private domain needs a declared kill switch ----
+// ---- TV-01: every domain that requires a kill switch must have one declared ----
 
 fn unknowns(d: &LoadedDesign) -> (Vec<String>, bool) {
     let m = verify_design(d).manifest;

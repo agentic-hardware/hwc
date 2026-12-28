@@ -206,15 +206,21 @@ undeclared_debug_headers = []
             q(net)
         );
     }
-    for (id, class, tier, untrusted) in [
-        ("ctl", "embedded_controller", "O1", false),
-        ("usb", "external_io", "O1", true),
-        ("port", "sensors_av", "O2", true),
-        ("dbg", "debug", "O1", true),
+    for (id, class, tier, untrusted, extra) in [
+        ("ctl", "embedded_controller", "O1", false, ""),
+        ("usb", "external_io", "O1", true, ""),
+        (
+            "port",
+            "sensors_av",
+            "O2",
+            true,
+            "requires_kill_switch = true",
+        ),
+        ("dbg", "debug", "O1", true, ""),
     ] {
         let _ = writeln!(
             s,
-            "[[domains]]\nid = {}\nclass = {}\nmax_openness = {}\nuntrusted = {untrusted}",
+            "[[domains]]\nid = {}\nclass = {}\nmax_openness = {}\nuntrusted = {untrusted}\n{extra}",
             q(id),
             q(class),
             q(tier)

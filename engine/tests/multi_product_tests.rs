@@ -174,7 +174,7 @@ fn mutation_suite_passes_with_and_without_a_peer() {
     assert!(!by_id("M20").applicable && !by_id("M08").applicable);
     assert!(r.ok, "{:#?}", r.invariances);
 
-    // Deleting the only kill switch of a private domain is one of the completeness probes.
+    // Deleting the only kill switch of a domain that requires one is one of the completeness probes.
     let probed = r.invariances.iter().any(|i| {
         i.id.starts_with("INV-2") && i.detail.contains("kill_switches.port_off") && i.passed
     });

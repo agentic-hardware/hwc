@@ -1,10 +1,11 @@
-//! Regression tests for the Round 2 critic findings: privacy kill switches, SuperSpeed lanes,
+//! Regression tests for the Round 2 critic findings: required kill switches, SuperSpeed lanes,
 //! firmware-driven pins during switch travel, and the I2C kernel clock.
 
 #![allow(clippy::unwrap_used)]
 
 mod common;
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
@@ -16,13 +17,14 @@ use common::{
 use hwc_engine::emit::emit_all;
 use hwc_engine::ir::device_model::DeviceModel;
 use hwc_engine::ir::loader::{LoadedDesign, load_design};
+use hwc_engine::mutate::run_mutation_suite;
 use hwc_engine::verify::verify_design;
 
 const KS: &str = "KILLSWITCH_BACKPOWER_PATH";
 const ENABLES: &str = "PWR-ENABLE-DEFAULTS";
 const USB: &str = "NET-USB-CONNECTIVITY";
 
-// ---- TV-01: domains that record people always need a switch ----
+// ---- TV-01: the product, not the engine, decides which domains need a switch ----
 
 fn missing_switches(d: &LoadedDesign) -> (Vec<String>, bool) {
     let m = verify_design(d).manifest;
@@ -32,59 +34,129 @@ fn missing_switches(d: &LoadedDesign) -> (Vec<String>, bool) {
     (out, clean)
 }
 
+fn kill_switch_checks(d: &LoadedDesign) -> Vec<String> {
+    let mut out: Vec<String> = verify_design(d).manifest.sets.required;
+    out.retain(|c| c.starts_with("KS-"));
+    out
+}
+
+/// The synthetic product without its switch, with one domain class, trust, and flag.
+fn without_switch(class: &str, untrusted: bool, flag: Option<bool>) -> LoadedDesign {
+    edited(|d| {
+        let dom = d.manifest.domains.iter_mut().find(|x| x.id == "port");
+        let dom = dom.unwrap();
+        dom.class = class.to_string();
+        dom.untrusted = untrusted;
+        dom.requires_kill_switch = flag;
+        d.manifest.kill_switches.clear();
+    })
+}
+
+const SWITCHED_CLASSES: [&str; 6] = [
+    "camera",
+    "microphone",
+    "baseband",
+    "wifi_bt",
+    "gnss",
+    "sensors_av",
+];
+
 #[test]
-fn tv01_privacy_domains_need_a_switch_even_when_trusted() {
-    let without_switch = |class: &str, flag: Option<bool>| {
-        edited(|d| {
-            let dom = d.manifest.domains.iter_mut().find(|x| x.id == "port");
-            let dom = dom.unwrap();
-            dom.class = class.to_string();
-            dom.untrusted = false;
-            dom.requires_kill_switch = flag;
-            d.manifest.kill_switches.clear();
-        })
-    };
-    for class in ["camera", "microphone"] {
-        let (missing, clean) = missing_switches(&without_switch(class, None));
+fn tv01_no_domain_class_implies_a_switch() {
+    for class in SWITCHED_CLASSES {
+        for untrusted in [false, true] {
+            for flag in [None, Some(false)] {
+                let d = without_switch(class, untrusted, flag);
+                assert!(d.budget.required_kill_switch_domains.is_empty());
+                let checks = kill_switch_checks(&d);
+                assert!(checks.is_empty(), "{class} {untrusted} {flag:?} {checks:?}");
+            }
+        }
+        let (missing, clean) = missing_switches(&without_switch(class, false, Some(true)));
         assert_eq!(missing, ["KS-DECL-port"], "{class}");
         assert!(!clean);
     }
-    // Other classes need one only when they are untrusted or say so.
-    assert!(
-        missing_switches(&without_switch("sensors_av", None))
-            .0
-            .is_empty()
-    );
-    assert_eq!(
-        missing_switches(&without_switch("sensors_av", Some(true))).0,
-        ["KS-DECL-port"]
-    );
 }
 
-/// Every switch of every product in `designs/` is required by the class of its domain alone.
+#[test]
+fn tv01_the_design_cannot_waive_a_budget_switch() {
+    for flag in [None, Some(false), Some(true)] {
+        let mut d = without_switch("sensors_av", false, flag);
+        d.budget.required_kill_switch_domains = vec!["port".to_string()];
+        let (missing, clean) = missing_switches(&d);
+        assert_eq!(missing, ["KS-DECL-port"], "{flag:?}");
+        assert!(!clean);
+        // Deleting the domain itself does not remove the requirement either.
+        d.manifest.domains.retain(|x| x.id != "port");
+        let (missing, clean) = missing_switches(&d);
+        assert_eq!(missing, ["KS-DECL-port"], "{flag:?}");
+        assert!(!clean);
+    }
+}
+
+/// Only the phones have switches, and their budgets keep every one of them required.
 #[test]
 fn tv01_no_product_switch_can_be_dropped_silently() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../designs");
-    let mut tried = 0;
+    let mut counts = BTreeMap::new();
     for dir in fs::read_dir(root).unwrap() {
         let dir = dir.unwrap().path();
         if !dir.join("design.toml").is_file() {
             continue;
         }
         let base = load_design(&dir).unwrap();
-        for (i, ks) in base.manifest.kill_switches.iter().enumerate() {
+        let switches = &base.manifest.kill_switches;
+        let name = dir.file_name().unwrap().to_str().unwrap().to_string();
+        counts.insert(name, switches.len());
+        if switches.is_empty() {
+            assert!(kill_switch_checks(&base).is_empty());
+        }
+        for (i, ks) in switches.iter().enumerate() {
             let mut d = base.clone();
             d.manifest.kill_switches.remove(i);
             for dom in &mut d.manifest.domains {
-                dom.requires_kill_switch = None;
+                dom.requires_kill_switch = Some(false);
             }
             let (missing, clean) = missing_switches(&d);
             assert_eq!(missing, [format!("KS-DECL-{}", ks.target_domain)]);
             assert!(!clean);
-            tried += 1;
         }
     }
-    assert!(tried >= 11, "only {tried} switches");
+    let expected = [
+        ("openphone-pocket-evt1", 5),
+        ("openphone-track-b", 5),
+        ("reference-usb-pd-sensor-hub", 0),
+    ];
+    assert_eq!(counts, expected.map(|(n, c)| (n.to_string(), c)).into());
+}
+
+/// A trusted domain that asks for a switch, with no budget entry, is no completeness failure.
+#[test]
+fn tv01_an_opt_in_switch_passes_the_mutation_suite() {
+    let d = edited(|d| {
+        let dom = d.manifest.domains.iter_mut().find(|x| x.id == "port");
+        let dom = dom.unwrap();
+        dom.untrusted = false;
+        dom.requires_kill_switch = Some(true);
+    });
+    assert!(d.budget.required_kill_switch_domains.is_empty());
+    let probes = |d: &LoadedDesign| {
+        let r = run_mutation_suite(d, None);
+        assert!(r.ok, "{:#?}", r.invariances);
+        let inv = r.invariances.iter().find(|i| i.id.starts_with("INV-2"));
+        inv.unwrap().detail.clone()
+    };
+    let detail = probes(&d);
+    assert!(detail.contains("kill_switches.port_off"), "{detail}");
+    assert!(!detail.contains("+flag"), "{detail}");
+    // With a budget entry the suite also proves that the domain cannot opt out.
+    let mut d = d;
+    d.budget.required_kill_switch_domains = vec!["port".to_string()];
+    let detail = probes(&d);
+    assert!(
+        detail.contains("kill_switches.port_off+flag_false"),
+        "{detail}"
+    );
 }
 
 // ---- TV-03 and TV-09: SuperSpeed lanes ----

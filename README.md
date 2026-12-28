@@ -4,8 +4,8 @@
 
 Two distinct electronic products in this repo prove cross-product generality (`INV-3`):
 
-1. **OpenPhone (`designs/openphone-track-b`, `designs/openphone-pocket-evt1`):** Open, secure, Full-Performance Sub-6 5G smartphone proof of concept (`6L` conventional FR-4 carrier + `10L 2+6+2` HDI pocket handset enclosure).
-2. **Reference USB-PD Sensor Hub (`designs/reference-usb-pd-sensor-hub`):** Non-phone `4L` industrial USB-C PD 9 V isolated sensor hub with hardware kill switch, eFuse/Zener OVP, and `STM32U575RIT6` controller.
+1. **OpenPhone (`designs/openphone-track-b`, `designs/openphone-pocket-evt1`):** Open, secure, Full-Performance Sub-6 5G smartphone proof of concept (`6L` conventional FR-4 carrier + `10L 2+6+2` HDI pocket handset enclosure). It owns all 5 physical hardware kill switches (baseband, Wi-Fi, microphone, camera, GNSS).
+2. **Reference USB-PD Sensor Hub (`designs/reference-usb-pd-sensor-hub`):** Non-phone `4L` industrial USB-C PD 9 V sensor hub with a firmware-gated isolated sensor bus (`TPS22918` + `TCA9803`, zero hardware kill switches), eFuse/Zener OVP, and `STM32U575RIT6` controller.
 
 > **PO Status:** **ZERO purchase orders (POs) have been placed.** Track A is screened as `BSP_POWER_THERMAL_ONLY`; Track B awaits `G1–G4` layout, stock `kicad-cli` DRC, HIL, fab, and human sign-offs before any PO.
 

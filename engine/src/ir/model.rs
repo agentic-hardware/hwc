@@ -353,6 +353,9 @@ pub struct BudgetSpec {
     pub cycle_spend_projected_usd: f64,
     #[serde(default)]
     pub required_rf_bands: Vec<String>,
+    /// Domains that must have a kill switch. `design.toml` cannot waive this requirement.
+    #[serde(default)]
+    pub required_kill_switch_domains: Vec<String>,
     #[serde(default)]
     pub battery_capacity_mah_min: Option<f64>,
     #[serde(default)]

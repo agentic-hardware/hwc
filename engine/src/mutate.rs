@@ -274,19 +274,23 @@ fn denominator_completeness(base: &LoadedDesign) -> InvarianceOutcome {
             .manifest
             .domains
             .iter()
-            .any(|d| d.id == ks.target_domain && needs_kill_switch(d));
+            .any(|d| d.id == ks.target_domain && needs_kill_switch(base, d));
         if sole && required {
             let mut d = base.clone();
             d.manifest.kill_switches.remove(i);
-            // The domain class alone must still ask for the switch once its flag is gone too.
-            let mut unflagged = d.clone();
-            for dom in &mut unflagged.manifest.domains {
-                if dom.id == ks.target_domain {
-                    dom.requires_kill_switch = None;
+            // A switch that the budget demands stays required when the domain tries to opt out.
+            let by_budget = &base.budget.required_kill_switch_domains;
+            let opted_out = by_budget.contains(&ks.target_domain).then(|| {
+                let mut d = d.clone();
+                for dom in &mut d.manifest.domains {
+                    if dom.id == ks.target_domain {
+                        dom.requires_kill_switch = Some(false);
+                    }
                 }
-            }
+                (format!("kill_switches.{}+flag_false", ks.id), d)
+            });
             trials.push((format!("kill_switches.{}", ks.id), d));
-            trials.push((format!("kill_switches.{}+flag", ks.id), unflagged));
+            trials.extend(opted_out);
         }
     }
     let mut problems = Vec::new();

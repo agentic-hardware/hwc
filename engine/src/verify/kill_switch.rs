@@ -29,25 +29,28 @@ fn on(ckt: &Circuit<'_>, node: Node) -> Location {
     }
 }
 
-/// Domain classes that record people. They need a physical switch even when they are trusted.
-const PRIVACY_CLASSES: [&str; 2] = ["camera", "microphone"];
-/// Domain classes whose untrusted silicon can spy or transmit, and so needs a physical switch.
-const UNTRUSTED_SWITCHED_CLASSES: [&str; 4] = ["baseband", "wifi_bt", "gnss", "sensors_av"];
-
-/// Whether a domain must have a kill switch, whatever the `[[kill_switches]]` list says.
-pub(crate) fn needs_kill_switch(dom: &TrustDomain) -> bool {
-    let class = dom.class.as_str();
-    dom.requires_kill_switch.unwrap_or(
-        PRIVACY_CLASSES.contains(&class)
-            || (dom.untrusted && UNTRUSTED_SWITCHED_CLASSES.contains(&class)),
-    )
+/// Whether a domain must have a kill switch, whatever the `[[kill_switches]]` list says. Only the
+/// product decides: its budget can demand one, and the domain can ask for one itself.
+pub(crate) fn needs_kill_switch(design: &LoadedDesign, dom: &TrustDomain) -> bool {
+    design.budget.required_kill_switch_domains.contains(&dom.id)
+        || dom.requires_kill_switch == Some(true)
 }
 
-/// Declaration checks shared by both modes. The required switches come from the trust domains,
-/// so deleting a declaration leaves a visible gap in the denominator.
+/// Declaration checks shared by both modes. The required switches come from the budget and
+/// the trust domains, so deleting a declaration leaves a visible gap in the denominator.
 pub fn verify_declared(design: &LoadedDesign, tr: &mut CheckTracker) {
     let m = &design.manifest;
-    for dom in m.domains.iter().filter(|d| needs_kill_switch(d)) {
+    for dom_id in &design.budget.required_kill_switch_domains {
+        if !m.domains.iter().any(|d| &d.id == dom_id) {
+            tr.mark_unknown(
+                &format!("KS-DECL-{dom_id}"),
+                backpower(format!(
+                    "budget requires a kill switch for undeclared domain `{dom_id}`"
+                )),
+            );
+        }
+    }
+    for dom in m.domains.iter().filter(|d| needs_kill_switch(design, d)) {
         let id = format!("KS-DECL-{}", dom.id);
         if m.kill_switches.iter().any(|ks| ks.target_domain == dom.id) {
             tr.section(&id, Vec::new());
