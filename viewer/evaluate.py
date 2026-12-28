@@ -375,26 +375,63 @@ def ensure_emitted(slug: str) -> None:
                     extra.unlink()
 
 
+def mcad_asset_valid(name: str, data: bytes) -> bool:
+    """Confirm a rendered enclosure asset matches its expected container format and is non-empty."""
+    if name.endswith(".png"):
+        return len(data) > 100 and data.startswith(b"\x89PNG\r\n\x1a\n") and data.endswith(b"IEND\xaeB`\x82")
+    if name.endswith(".svg"):
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            return False
+        return len(data) > 100 and "<svg" in text and "</svg>" in text
+    if name.endswith(".glb"):
+        return (len(data) >= 20 and data[:4] == b"glTF"
+                and int.from_bytes(data[4:8], "little") == 2
+                and int.from_bytes(data[8:12], "little") == len(data))
+    return False
+
+
+def render_mcad_dir(dest: Path) -> dict:
+    """Render and validate all enclosure assets plus `critique.json` into `dest`."""
+    base = [sculta(), "eval", "--scene", "--strict", "--size", "960"]
+    main = run([*base, "--critique", "--json", "--out", f"{dest}/enclosure.glb", "--render", f"{dest}/iso.png",
+                "--view", "iso", "--draw", f"{dest}/blueprint.svg", POCKET_SOURCE])
+    quad = run([*base, "--render", f"{dest}/quad.png", "--view", "quad", POCKET_SOURCE])
+    if main["exit_code"] != 0 or quad["exit_code"] != 0:
+        return {"ok": False, "error": main["stderr"] or quad["stderr"] or main["stdout"][:400]}
+    critique = dest / "critique.json"
+    critique.write_text(main["stdout"], encoding="utf-8")
+    if read_json(critique).get("ok") is not True:
+        return {"ok": False, "error": "sculta critique.json did not report ok=true"}
+    for name in MCAD_ASSETS:
+        p = dest / name
+        if p.is_symlink() or not p.is_file() or not mcad_asset_valid(name, p.read_bytes()):
+            return {"ok": False, "error": f"rendered enclosure asset {name} is missing or invalid"}
+    return {"ok": True}
+
+
 def ensure_mcad() -> dict:
-    """Render the enclosure when an output is missing or older than its source."""
+    """Render the enclosure when an output is missing, invalid, or older than its source."""
     names = [*MCAD_ASSETS, "critique.json"]
     with BUILD_LOCK:
         if bad := unsafe_paths(MCAD_DIR):
             return {"ok": False, "error": "; ".join(bad)}
         newest = (ROOT / POCKET_SOURCE).stat().st_mtime_ns
-        if all((p := MCAD_DIR / n).is_file() and not p.is_symlink() and p.stat().st_mtime_ns >= newest for n in names):
+        cached_ok = (
+            all((p := MCAD_DIR / n).is_file() and not p.is_symlink() and p.stat().st_mtime_ns >= newest for n in names)
+            and read_json(MCAD_DIR / "critique.json").get("ok") is True
+            and all(mcad_asset_valid(n, (MCAD_DIR / n).read_bytes()) for n in MCAD_ASSETS)
+        )
+        if cached_ok:
             return {"ok": True}
         MCAD_DIR.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=MCAD_DIR) as tmp:
-            base = [sculta(), "eval", "--scene", "--strict", "--size", "960"]
-            main = run([*base, "--critique", "--json", "--out", f"{tmp}/enclosure.glb", "--render", f"{tmp}/iso.png",
-                        "--view", "iso", "--draw", f"{tmp}/blueprint.svg", POCKET_SOURCE])
-            quad = run([*base, "--render", f"{tmp}/quad.png", "--view", "quad", POCKET_SOURCE])
-            if main["exit_code"] != 0 or quad["exit_code"] != 0:
-                return {"ok": False, "error": main["stderr"] or quad["stderr"] or main["stdout"][:400]}
+            state = render_mcad_dir(Path(tmp))
+            if not state["ok"]:
+                return state
             if bad := unsafe_paths(MCAD_DIR):
                 return {"ok": False, "error": "; ".join(bad)}
-            (Path(tmp) / "critique.json").write_text(main["stdout"], encoding="utf-8")
             for name in names:
                 (Path(tmp) / name).replace(MCAD_DIR / name)
     return {"ok": True}
@@ -413,11 +450,13 @@ def load_manifest(slug: str) -> dict:
     return manifest
 
 
-def mcad_payload() -> dict:
-    state = ensure_mcad()
-    data = read_json(MCAD_DIR / "critique.json")
+def mcad_payload(mcad_dir: Path = MCAD_DIR, state: dict | None = None) -> dict:
+    state = ensure_mcad() if state is None else state
+    data = read_json(mcad_dir / "critique.json")
     mech = read_toml(DESIGNS / POCKET / "mechanics.toml")
-    keepouts, errors = mech.get("keepouts_3d", []), enclosure_errors(data, mech)
+    asset_errors = [f"{n} is missing or corrupted" for n in MCAD_ASSETS
+                    if not (p := mcad_dir / n).is_file() or p.is_symlink() or not mcad_asset_valid(n, p.read_bytes())]
+    keepouts, errors = mech.get("keepouts_3d", []), [*enclosure_errors(data, mech), *asset_errors]
     parts = [{"name": name} | {k: p.get(k) for k in ("bbox_min", "bbox_max", "size", "volume", "tris", "watertight",
                                                     "non_manifold_edges", "components")}
              for name, p in data.get("parts", {}).items()]
@@ -430,7 +469,8 @@ def mcad_payload() -> dict:
             "geometry_errors": errors, "source": POCKET_SOURCE,
             "boolean_approximate": data.get("boolean_approximate"), "parts": parts, "clearances": clearances,
             "clearance_min_mm": CLEARANCE_MIN_MM, "keepouts": keepouts, "lint_findings": lint.get("findings", []),
-            "assets": {n: f"api/mcad/pocket/{n}" for n in MCAD_ASSETS if (MCAD_DIR / n).is_file()}}
+            "assets": {n: f"api/mcad/pocket/{n}" for n in MCAD_ASSETS
+                       if (p := mcad_dir / n).is_file() and not p.is_symlink()}}
 
 
 def step(name: str, cmd: list[str]) -> dict:

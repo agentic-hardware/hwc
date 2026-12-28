@@ -207,7 +207,8 @@ def file_entries(base: Path, paths: list[Path]) -> list[dict]:
 
 def design_payload(slug: str) -> dict:
     manifest = load_manifest(slug)
-    if manifest.get("mode") == "full_netlist":
+    full = manifest.get("mode") == "full_netlist"
+    if full:
         ensure_emitted(slug)
     budget = read_toml(DESIGNS / slug / "budget.toml")
     instances = manifest.get("instances", [])
@@ -216,7 +217,8 @@ def design_payload(slug: str) -> dict:
     by_file, by_mpn = load_truths()
     truths = {truth_key(i): t for i in instances if (t := truth_for(i, by_file, by_mpn))}
     checks = denominator(slug)
-    sheets = extract_sheet_index(BUILD / slug / "schematic")
+    sheets = (extract_sheet_index(BUILD / slug / "schematic") if full
+              else {"sheets": [], "net_map": {}, "net_pins": {}, "part_sheets": {}})
     bom, on_net = [], {}
     for inst in instances:
         names = {p["pin_id"]: p for p in truths.get(truth_key(inst), {}).get("pins", [])}
@@ -380,7 +382,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send(contained(STATIC, name).read_bytes(), STATIC_TYPES[name])
 
     def schematic(self, slug: str, sheet: str) -> None:
-        path = contained(BUILD / check_slug(slug) / "schematic", f"{sheet}.kicad_sch")
+        slug = check_slug(slug)
+        if load_manifest(slug).get("mode") != "full_netlist":
+            raise ViewerError(404, "This design has no schematic.")
+        path = contained(BUILD / slug / "schematic", f"{sheet}.kicad_sch")
         self.send(render_svg(path).encode(), "image/svg+xml")
 
     def artifact(self, slug: str, rel: str) -> None:

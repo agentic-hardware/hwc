@@ -23,7 +23,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evaluate import (  # noqa: E402
     BUILD, DESIGNS, MCAD_ASSETS, MCAD_DIR, POCKET, ROOT, ViewerError, bundle_problems, contained, ensure_emitted,
-    ensure_mcad, evaluate, load_manifest, mcad_payload, missing_kicad_files, tracked_design_files)
+    evaluate, load_manifest, mcad_asset_valid, mcad_payload, missing_kicad_files, render_mcad_dir,
+    tracked_design_files, unsafe_paths)
 from kicad_svg import render_svg  # noqa: E402
 from server import SLUGS, STATIC, design_payload, designs_payload  # noqa: E402
 
@@ -128,9 +129,8 @@ def prepare() -> None:
             ensure_emitted(slug)
             if missing := missing_kicad_files(slug):
                 raise ExportError(f"{slug}: {'; '.join(missing)}")
-    state = ensure_mcad()
-    if not state["ok"]:
-        raise ExportError(f"{POCKET}: the enclosure could not be rendered: {state.get('error')}")
+    if bad := unsafe_paths(MCAD_DIR):
+        raise ExportError("; ".join(bad))
 
 
 def run_evaluations() -> dict[str, dict]:
@@ -160,6 +160,14 @@ def write_design(site: Path, slug: str) -> int:
         raise ExportError(f"{slug}: design source list includes untracked files ({', '.join(extra)})")
     write_json(site / f"api/design/{slug}.json", design)
     sheets = design["schematic"]["sheets"]
+    full = load_manifest(slug).get("mode") == "full_netlist"
+    if not full and sheets:
+        raise ExportError(f"{slug}: envelope design cannot publish schematics")
+    if full:
+        sheet_paths = {f"schematic/{s['file']}" for s in sheets}
+        bundle_sheets = {a["path"] for a in design["artifacts"] if a["path"].startswith("schematic/")}
+        if sheet_paths != bundle_sheets:
+            raise ExportError(f"{slug}: schematic index does not match verified emitted bundle")
     for sheet in sheets:
         if sheet["error"]:
             raise ExportError(f"{slug}: {sheet['file']} could not be read: {sheet['error']}")
@@ -193,12 +201,18 @@ def write_site(site: Path, meta: dict, evaluations: dict[str, dict]) -> int:
     write(site / META_FILE, f"window.HWC_STATIC = {safe_script_json(meta)};\n")
     write_json(site / "api/designs.json", designs_payload())
     write_json(site / "api/evaluations.json", evaluations)
-    mcad = mcad_payload()
-    if not mcad["ok"]:
-        raise ExportError(f"{POCKET}: {mcad['error'] or '; '.join(mcad['geometry_errors']) or 'the enclosure failed'}")
-    write_json(site / "api/mcad/pocket.json", mcad)
-    for name in MCAD_ASSETS:
-        copy(contained(MCAD_DIR, name), site / "api/mcad/pocket" / name)
+    with tempfile.TemporaryDirectory() as mcad_tmp:
+        mdir = Path(mcad_tmp)
+        mstate = render_mcad_dir(mdir)
+        mcad = mcad_payload(mdir, mstate)
+        if not mcad["ok"]:
+            raise ExportError(f"{POCKET}: {mcad['error'] or '; '.join(mcad['geometry_errors']) or 'the enclosure failed'}")
+        write_json(site / "api/mcad/pocket.json", mcad)
+        for name in MCAD_ASSETS:
+            asset = contained(mdir, name)
+            if asset.is_symlink() or not mcad_asset_valid(name, asset.read_bytes()):
+                raise ExportError(f"{POCKET}: rendered asset {name} failed validation")
+            copy(asset, site / "api/mcad/pocket" / name)
     return sum(write_design(site, slug) for slug in SLUGS)
 
 

@@ -68,5 +68,5 @@ hygiene: emit
 serve: emit
 	python3 viewer/server.py --host 127.0.0.1 --port 8765
 
-pages: emit
+pages: build
 	python3 viewer/export_static.py --out build/site
