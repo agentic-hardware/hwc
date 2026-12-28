@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evaluate import (  # noqa: E402
     BUILD, CATALOG, DESIGNS, HWC, MCAD_ASSETS, MCAD_DIR, POCKET, ROOT, ViewerError, contained, ensure_emitted, ensure_mcad,
     evaluate, expected_bundle_files, gate_clean, is_stale, load_manifest, mcad_payload, read_json, read_toml, run,
-    signature, tracked_design_files)
+    signature, tracked_design_files, tracked_spice_decks)
 from kicad_svg import extract_sheet_index, render_svg  # noqa: E402
 
 STATIC = ROOT / "viewer" / "static"
@@ -70,22 +70,17 @@ def fitted_cost(instances: list[dict]) -> float:
 
 
 def denominator(slug: str) -> dict:
-    """Checks from the emitted manifest, or from a live `hwc check` when that file is old or absent."""
-    bundle = [(p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in expected_bundle_files(slug) if p.is_file() and not p.is_symlink()]
-    key = (signature(slug), tuple(bundle))
+    """Always run live `hwc check` (cached by input signature) so emitted manifests cannot spoof results."""
+    key = signature(slug)
     if slug in CHECK_CACHE and CHECK_CACHE[slug][0] == key:
         return CHECK_CACHE[slug][1]
-    if not is_stale(slug):
-        source = f"build/{slug}/denominator-manifest.json"
-        data = read_json(ROOT / source)
-    else:
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / "manifest.json"
-            result = run([HWC, "check", f"designs/{slug}", "--json", "--manifest-out", str(out)])
-            data, source = read_json(out), "live hwc check"
-        if not data:
-            return {"ok": False, "source": source, "error": result["stderr"] or "hwc check wrote no manifest.",
-                    "summary": {}, "checks": []}
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "manifest.json"
+        result = run([HWC, "check", f"designs/{slug}", "--json", "--manifest-out", str(out)])
+        data, source = read_json(out), "live hwc check"
+    if not data:
+        return {"ok": False, "source": source, "error": result["stderr"] or "hwc check wrote no manifest.",
+                "summary": {}, "checks": []}
     sets, summary = data.get("sets", {}), data.get("summary", {})
     status = {i["id"] if isinstance(i, dict) else i: name
               for name in ("passed", "failed", "waived", "unknown") for i in sets.get(name, [])}
@@ -152,7 +147,7 @@ def spice_number(text: str) -> float | None:
 
 def spice_view(slug: str, fitted: dict[str, dict], models: dict) -> list[dict]:
     decks = []
-    for path in sorted((DESIGNS / slug / "spice").glob("*.cir")):
+    for path in tracked_spice_decks(slug):
         text = path.read_text(encoding="utf-8")
         params: dict[str, list[str]] = {}
         for line in re.findall(r"^\s*\.param\s+(.*)$", text, re.I | re.M):

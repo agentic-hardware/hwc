@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -223,16 +224,62 @@ def publish(stage: Path, out: Path) -> None:
         raise
 
 
-def verify_provenance(commit: str, allow_dirty: bool) -> bool:
-    """Confirm `commit` exists in git and matches the evaluated working tree."""
+def untracked_input_files() -> list[str]:
+    """Files or symlinks under `PROVENANCE_PATHS` not tracked by git (including ignored/excluded files)."""
+    tracked = {p for p in git("ls-files", "-z", "--", *PROVENANCE_PATHS).split("\x00") if p}
+    found: list[str] = []
+    for rel_root in PROVENANCE_PATHS:
+        target = ROOT / rel_root
+        if target.is_symlink():
+            if rel_root not in tracked:
+                found.append(rel_root)
+            continue
+        if target.is_file():
+            if rel_root not in tracked:
+                found.append(rel_root)
+            continue
+        if not target.is_dir():
+            continue
+        for dirpath, dirnames, filenames in os.walk(target, followlinks=False):
+            dp = Path(dirpath)
+            rel_dir = dp.relative_to(ROOT).as_posix()
+            keep_dirs = []
+            for d in sorted(dirnames):
+                child_rel = f"{rel_dir}/{d}"
+                if d == "__pycache__" or child_rel == "engine/target":
+                    continue
+                if (dp / d).is_symlink():
+                    if child_rel not in tracked:
+                        found.append(child_rel)
+                    continue
+                keep_dirs.append(d)
+            dirnames[:] = keep_dirs
+            for name in sorted(filenames):
+                if name == ".DS_Store" or name.endswith(".pyc"):
+                    continue
+                child_rel = f"{rel_dir}/{name}"
+                if child_rel not in tracked:
+                    found.append(child_rel)
+    return sorted(set(found))
+
+
+def verify_provenance(commit: str, allow_dirty: bool, untracked: list[str]) -> bool:
+    """Confirm `commit` exists in git and matches the evaluated working tree (including ignored files)."""
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
         raise ExportError("--commit must be a full commit hash")
     git("cat-file", "-e", f"{commit}^{{commit}}")
     same_tree = git("rev-parse", f"{commit}^{{tree}}") == git("rev-parse", "HEAD^{tree}")
     dirty = bool(git("status", "--porcelain", "--", *PROVENANCE_PATHS))
-    verified = same_tree and not dirty
+    verified = same_tree and not dirty and not untracked
     if not verified:
-        why = "working tree has uncommitted changes" if dirty else f"commit {commit[:7]} tree differs from HEAD"
+        reasons = []
+        if dirty:
+            reasons.append("working tree has uncommitted changes")
+        if untracked:
+            reasons.append(f"untracked or ignored files present ({', '.join(untracked[:5])})")
+        if not same_tree:
+            reasons.append(f"commit {commit[:7]} tree differs from HEAD")
+        why = "; ".join(reasons)
         if not allow_dirty:
             raise ExportError(f"provenance mismatch ({why}); pass --allow-dirty to export an unverified snapshot")
         print(f"Warning: exporting unverified snapshot ({why}).", file=sys.stderr)
@@ -241,8 +288,12 @@ def verify_provenance(commit: str, allow_dirty: bool) -> bool:
 
 def export(args: argparse.Namespace) -> str:
     out = safe_out(args.out)
+    untracked = untracked_input_files()
+    bad_inputs = [p for p in untracked if p.startswith(("catalog/", "designs/"))]
+    if bad_inputs:
+        raise ExportError(f"untracked or ignored compiler inputs present: {', '.join(bad_inputs[:5])}")
     commit = args.commit or git("rev-parse", "HEAD")
-    provenance_verified = verify_provenance(commit, args.allow_dirty)
+    provenance_verified = verify_provenance(commit, args.allow_dirty, untracked)
     prepare()
     evaluations = run_evaluations()
     meta = {"mode": "static", "commit": commit, "short_commit": commit[:7], "provenance_verified": provenance_verified,

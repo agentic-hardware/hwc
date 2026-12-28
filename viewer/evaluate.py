@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -34,6 +35,7 @@ BUNDLE_FILES = ("netlist.net", "rules.kicad_dru", "board_pins.h", "controller.ov
                 "bom.csv", "bom.json", "denominator-manifest.json", ".sculta-meta.json")
 DESIGN_SUFFIXES = {".toml", ".cir", ".sculta", ".md"}
 BUILD_LOCK = threading.Lock()
+FRESH_CACHE: dict[str, tuple[tuple, tuple[dict[str, bytes] | None, str]]] = {}
 
 
 class ViewerError(Exception):
@@ -70,7 +72,8 @@ def read_toml(path: Path) -> dict:
 
 def read_json(path: Path) -> dict:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
 
@@ -86,11 +89,55 @@ def contained(base: Path, rel: str) -> Path:
     return target
 
 
+def unsafe_paths(base: Path) -> list[str]:
+    """Return any symlink at `build/`, any ancestor down to `base`, or anywhere inside `base`."""
+    found: list[str] = []
+    if base.is_relative_to(ROOT):
+        cur = ROOT
+        for part in base.relative_to(ROOT).parts:
+            cur = cur / part
+            if cur.is_symlink():
+                return [f"{cur.relative_to(ROOT).as_posix()} is a symlink"]
+    elif base.is_symlink():
+        return [f"{base} is a symlink"]
+    if base.is_dir():
+        for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
+            for name in sorted([*dirnames, *filenames]):
+                p = Path(dirpath) / name
+                if p.is_symlink():
+                    rel = p.relative_to(ROOT).as_posix() if p.is_relative_to(ROOT) else str(p)
+                    found.append(f"{rel} is a symlink")
+    return found
+
+
+def input_entries(slug: str) -> list[tuple[str, int, int, bool]]:
+    """Per-file (rel_path, mtime_ns, size, is_symlink) across design, catalog, and compiler."""
+    rows: list[tuple[str, int, int, bool]] = []
+    for base in (DESIGNS / slug, CATALOG):
+        if not base.exists():
+            continue
+        for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
+            dirnames[:] = sorted(d for d in dirnames if d != ".DS_Store")
+            for name in sorted(filenames):
+                if name == ".DS_Store":
+                    continue
+                p = Path(dirpath) / name
+                st = p.lstat()
+                rows.append((p.relative_to(ROOT).as_posix(), st.st_mtime_ns, st.st_size, p.is_symlink()))
+    hwc = ROOT / HWC
+    if hwc.exists() or hwc.is_symlink():
+        st = hwc.lstat()
+        rows.append((HWC, st.st_mtime_ns, st.st_size, hwc.is_symlink()))
+    return rows
+
+
 def signature(slug: str) -> tuple:
-    """Changes with any design file, catalog file, or the compiler. A folder's own time shows a deleted file."""
-    files = [p for base in (DESIGNS / slug, CATALOG) for p in (base, *base.rglob("*")) if p.name != ".DS_Store"]
-    files += [p for p in [ROOT / HWC] if p.is_file()]
-    return len(files), max((p.stat().st_mtime_ns for p in files), default=0)
+    """Changes on any added, deleted, resized, symlinked, or rewritten design, catalog, or compiler file."""
+    return tuple(input_entries(slug))
+
+
+def newest_input_mtime(slug: str) -> int:
+    return max((row[1] for row in input_entries(slug)), default=0)
 
 
 def gate_clean(data: object) -> bool:
@@ -166,16 +213,47 @@ def expected_kicad_files(slug: str) -> list[Path]:
     return list(dict.fromkeys([BUILD / slug / "netlist.net", *expected_kicad_sheets(slug), *extras]))
 
 
+def tracked_spice_decks(slug: str) -> list[Path]:
+    """Tracked `.cir` decks under `designs/<slug>/spice/` only."""
+    spice_dir = (DESIGNS / slug / "spice").resolve()
+    return [p for p in tracked_design_files(slug) if p.parent.resolve() == spice_dir and p.suffix == ".cir"]
+
+
+def fresh_bundle(slug: str) -> tuple[dict[str, bytes] | None, str]:
+    """Emit `slug` into a fresh temporary folder and return `{rel_path: bytes}`, cached by `signature`."""
+    key = signature(slug)
+    cached = FRESH_CACHE.get(slug)
+    if cached and cached[0] == key:
+        return cached[1]
+    with tempfile.TemporaryDirectory() as tmp:
+        result = run([HWC, "emit", f"designs/{slug}", "--out", tmp])
+        if result["exit_code"] != 0:
+            val: tuple[dict[str, bytes] | None, str] = (None, result["stderr"] or result.get("stdout", "").strip())
+        else:
+            root = Path(tmp)
+            files = {p.relative_to(root).as_posix(): p.read_bytes()
+                     for p in sorted(root.rglob("*")) if p.is_file() and not p.is_symlink()}
+            val = (files, "")
+    FRESH_CACHE[slug] = (key, val)
+    return val
+
+
+def _bundle_filter(slug: str, ref: dict[str, bytes]) -> dict[str, bytes]:
+    tracked = {f"spice/{p.name}" for p in tracked_spice_decks(slug)}
+    return {rel: data for rel, data in ref.items() if not rel.startswith("spice/") or rel in tracked}
+
+
 def expected_bundle_files(slug: str) -> list[Path]:
     """Exact compiler output files produced by `engine/src/emit/mod.rs` (`render_bundle`)."""
     if load_manifest(slug).get("mode") != "full_netlist":
         return []
+    ref, _ = fresh_bundle(slug)
+    if ref is not None:
+        return [BUILD / slug / rel for rel in _bundle_filter(slug, ref)]
     out = [BUILD / slug / name for name in BUNDLE_FILES]
     if (DESIGNS / slug / "mechanics.toml").is_file():
         out.append(BUILD / slug / "thermal.sif")
-    spice_dir = DESIGNS / slug / "spice"
-    if spice_dir.is_dir():
-        out.extend(BUILD / slug / "spice" / p.name for p in sorted(spice_dir.glob("*.cir")))
+    out.extend(BUILD / slug / "spice" / p.name for p in tracked_spice_decks(slug))
     out.extend(expected_kicad_sheets(slug))
     return list(dict.fromkeys(out))
 
@@ -215,79 +293,96 @@ def missing_kicad_files(slug: str) -> list[str]:
 
 
 def bundle_problems(slug: str, expected_sha: str | None = None) -> list[str]:
-    """Validate completeness, schematic links, manifest integrity, `.sculta-meta.json`, and design SHA stamps."""
+    """Validate symlink safety, byte-for-byte parity with fresh `hwc emit`, manifest integrity, and metadata."""
     if load_manifest(slug).get("mode") != "full_netlist":
         return []
-    expected = expected_bundle_files(slug)
+    if bad := unsafe_paths(BUILD / slug):
+        return bad
+    ref, err = fresh_bundle(slug)
+    if ref is None:
+        return [*missing_kicad_files(slug), f"fresh hwc emit failed: {err or 'no output'}"]
+    wanted = _bundle_filter(slug, ref)
     problems = missing_kicad_files(slug)
-    for path in expected:
-        rel = path.relative_to(ROOT).as_posix()
+    for rel, want in wanted.items():
+        path = BUILD / slug / rel
         if path.is_symlink():
-            problems.append(f"{rel} is a symlink")
-        elif not path.is_file() and f"{rel} is missing" not in problems:
-            problems.append(f"{rel} is missing")
-    sch_dir, linked = BUILD / slug / "schematic", {p.resolve() for p in expected_kicad_sheets(slug)}
+            problems.append(f"build/{slug}/{rel} is a symlink")
+        elif not path.is_file():
+            if f"build/{slug}/{rel} is missing" not in problems:
+                problems.append(f"build/{slug}/{rel} is missing")
+        elif path.read_bytes() != want:
+            problems.append(f"build/{slug}/{rel} differs from fresh hwc emit")
+    sch_dir = BUILD / slug / "schematic"
     if sch_dir.is_dir():
         for extra in sorted(sch_dir.glob("*.kicad_sch")):
-            if extra.resolve() not in linked:
-                problems.append(f"{extra.relative_to(ROOT).as_posix()} is not linked by root.kicad_sch")
-    man_path = BUILD / slug / "denominator-manifest.json"
-    man = read_json(man_path) if man_path.is_file() and not man_path.is_symlink() else {}
-    if man_path.is_file() and not gate_clean(man):
-        problems.append(f"build/{slug}/denominator-manifest.json failed gate integrity validation")
-    sha = expected_sha if isinstance(expected_sha, str) and SHA256_RE.fullmatch(expected_sha) else man.get("artifact_sha256", "")
-    if expected_sha and man_path.is_file() and man.get("artifact_sha256") != expected_sha:
+            rel = extra.relative_to(BUILD / slug).as_posix()
+            if rel not in wanted:
+                problems.append(f"build/{slug}/{rel} is not in fresh hwc emit")
+    try:
+        man = json.loads(ref["denominator-manifest.json"].decode("utf-8"))
+    except (KeyError, ValueError, UnicodeDecodeError):
+        man = {}
+    if not gate_clean(man):
+        problems.append(f"fresh denominator-manifest.json for {slug} failed gate integrity validation")
+    if expected_sha and man.get("artifact_sha256") != expected_sha:
         problems.append(f"build/{slug}/denominator-manifest.json SHA does not match live hwc check")
-    meta_path = BUILD / slug / ".sculta-meta.json"
-    if meta_path.is_file() and not meta_path.is_symlink() and not sculta_meta_valid(read_json(meta_path)):
-        problems.append(f"build/{slug}/.sculta-meta.json is not valid v1.0 metadata")
-    bom_path = BUILD / slug / "bom.json"
-    if bom_path.is_file() and not bom_path.is_symlink():
-        bom = read_json(bom_path)
-        if not isinstance(bom, dict) or not isinstance(bom.get("items"), list):
-            problems.append(f"build/{slug}/bom.json is malformed")
-        elif sha and bom.get("design_sha256") != sha:
-            problems.append(f"build/{slug}/bom.json design_sha256 does not match {sha[:7]}")
-    if isinstance(sha, str) and SHA256_RE.fullmatch(sha):
-        for path in expected:
-            if path.name in (".sculta-meta.json", "denominator-manifest.json", "bom.json") or not path.is_file() or path.is_symlink():
-                continue
-            try:
-                text = path.read_text(encoding="utf-8")
-            except (OSError, UnicodeDecodeError) as exc:
-                problems.append(f"{path.relative_to(ROOT).as_posix()} could not be read: {exc}")
-                continue
-            if path.name == "bom.csv" and len(text.splitlines()) <= 1:
-                continue
-            if sha not in text:
-                problems.append(f"{path.relative_to(ROOT).as_posix()} does not contain design SHA {sha[:7]}")
+    try:
+        meta = json.loads(ref[".sculta-meta.json"].decode("utf-8"))
+    except (KeyError, ValueError, UnicodeDecodeError):
+        meta = None
+    if not sculta_meta_valid(meta):
+        problems.append(f"fresh .sculta-meta.json for {slug} is not valid v1.0 metadata")
     return list(dict.fromkeys(problems))
 
 
 def is_stale(slug: str) -> bool:
-    """True when an emitted file is absent, invalid, mismatched, or older than the design, catalog, or compiler."""
-    newest = signature(slug)[1]
-    if load_manifest(slug).get("mode") == "full_netlist":
-        if bundle_problems(slug):
-            return True
-        files = expected_bundle_files(slug)
-    else:
-        files = [BUILD / slug / "denominator-manifest.json"]
-    return any(not p.is_file() or p.is_symlink() or p.stat().st_mtime_ns < newest for p in files)
+    """True when an emitted file is absent, unsafe, differs from fresh emit, or is older than inputs."""
+    if load_manifest(slug).get("mode") != "full_netlist":
+        return False
+    if bundle_problems(slug):
+        return True
+    newest = newest_input_mtime(slug)
+    return any(not p.is_file() or p.is_symlink() or p.stat().st_mtime_ns < newest for p in expected_bundle_files(slug))
 
 
 def ensure_emitted(slug: str) -> None:
+    if load_manifest(slug).get("mode") != "full_netlist":
+        return
     with BUILD_LOCK:
-        if is_stale(slug):
-            run([HWC, "emit", f"designs/{slug}", "--out", f"build/{slug}"])
+        if unsafe_paths(BUILD / slug) or not is_stale(slug):
+            return
+        ref, _ = fresh_bundle(slug)
+        if ref is None or unsafe_paths(BUILD / slug):
+            return
+        wanted = _bundle_filter(slug, ref)
+        for rel, data in wanted.items():
+            target = BUILD / slug / rel
+            if target.is_symlink():
+                return
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=target.parent, prefix=".hwc-", delete=False) as tf:
+                tmp_path = Path(tf.name)
+                tf.write(data)
+            if target.is_symlink():
+                tmp_path.unlink(missing_ok=True)
+                return
+            tmp_path.replace(target)
+        sch_dir = BUILD / slug / "schematic"
+        if sch_dir.is_dir():
+            for extra in sorted(sch_dir.glob("*.kicad_sch")):
+                rel = extra.relative_to(BUILD / slug).as_posix()
+                if rel not in wanted and not extra.is_symlink() and '(generator "hwc")' in extra.read_text(encoding="utf-8", errors="ignore"):
+                    extra.unlink()
 
 
 def ensure_mcad() -> dict:
     """Render the enclosure when an output is missing or older than its source."""
     names = [*MCAD_ASSETS, "critique.json"]
     with BUILD_LOCK:
+        if bad := unsafe_paths(MCAD_DIR):
+            return {"ok": False, "error": "; ".join(bad)}
         newest = (ROOT / POCKET_SOURCE).stat().st_mtime_ns
-        if all((p := MCAD_DIR / n).is_file() and p.stat().st_mtime_ns >= newest for n in names):
+        if all((p := MCAD_DIR / n).is_file() and not p.is_symlink() and p.stat().st_mtime_ns >= newest for n in names):
             return {"ok": True}
         MCAD_DIR.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=MCAD_DIR) as tmp:
@@ -297,6 +392,8 @@ def ensure_mcad() -> dict:
             quad = run([*base, "--render", f"{tmp}/quad.png", "--view", "quad", POCKET_SOURCE])
             if main["exit_code"] != 0 or quad["exit_code"] != 0:
                 return {"ok": False, "error": main["stderr"] or quad["stderr"] or main["stdout"][:400]}
+            if bad := unsafe_paths(MCAD_DIR):
+                return {"ok": False, "error": "; ".join(bad)}
             (Path(tmp) / "critique.json").write_text(main["stdout"], encoding="utf-8")
             for name in names:
                 (Path(tmp) / name).replace(MCAD_DIR / name)
