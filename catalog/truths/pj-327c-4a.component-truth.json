@@ -1,0 +1,118 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "PJ-327C-4A",
+  "manufacturer": "Korean Hroparts Elec",
+  "role": "connector",
+  "package": "3.5mm Audio Jack SMD 4P (14.8x6.0x5.0)",
+  "package_pad_count": 4,
+  "part_record_sha256": "fc84088d87c235b4d604982ffe9529d7cc6177dec95fb1d1eb9f04e0734c937f",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "3",
+      "name": "TIP_LOUT",
+      "direction": "passive",
+      "power_domain": "AUDIO_OUT",
+      "abs_min_v": -5.5,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "b1d5e55d5b8c4f3dcf5fdd49bb815e83036e9f1c3d4ed0f17eacb4a2c13e78b1",
+        "page": 1,
+        "table_ref": "Korean Hroparts PJ-327C p.1 Schematic (terminal 3 Tip / Left)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "TIP_DET_SW",
+      "direction": "passive",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "b1d5e55d5b8c4f3dcf5fdd49bb815e83036e9f1c3d4ed0f17eacb4a2c13e78b1",
+        "page": 1,
+        "table_ref": "Korean Hroparts PJ-327C p.1 Schematic (terminal 4 Tip norm-closed detect switch)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "SLEEVE_GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b1d5e55d5b8c4f3dcf5fdd49bb815e83036e9f1c3d4ed0f17eacb4a2c13e78b1",
+        "page": 1,
+        "table_ref": "Korean Hroparts PJ-327C p.1 Schematic (terminal 5 Sleeve / AGND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "RING_ROUT",
+      "direction": "passive",
+      "power_domain": "AUDIO_OUT",
+      "abs_min_v": -5.5,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "b1d5e55d5b8c4f3dcf5fdd49bb815e83036e9f1c3d4ed0f17eacb4a2c13e78b1",
+        "page": 1,
+        "table_ref": "Korean Hroparts PJ-327C p.1 Schematic (terminal 6 Ring / Right)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 15.5,
+    "courtyard_y_mm": 9.8,
+    "max_height_mm": 5.2
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "b1d5e55d5b8c4f3dcf5fdd49bb815e83036e9f1c3d4ed0f17eacb4a2c13e78b1",
+    "revision": "Korean Hroparts Elec PJ-327C (2023.3.16)",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "3279025e590a4376b9d1c53288e40a8840d98cca402a1c5c5f4414664bbb5981",
+  "mandatory_support_circuits": [
+    "3.5mm headphone jack J10 fed from ES8316 LOUT/ROUT via EN 50332-2 ~150 mVrms attenuation pad and bidirectional +/-5.5 V ESD diodes D12/D18 (TPD1E10B06DPYR)"
+  ]
+}

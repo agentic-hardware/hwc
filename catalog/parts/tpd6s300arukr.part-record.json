@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "TPD6S300ARUKR",
+  "manufacturer": "Texas Instruments",
+  "description": "-40\u2103~+85\u2103 0.8mm 2.7V~4.5V 392m\u03a9 3mm 3mm 4\u30016 Integrated FET Surface Mount WQFN-20-EP(3x3) Surge Protection Devices (SPDs) ROHS",
+  "category": "Circuit Protection",
+  "package": {
+    "name": "WQFN-20-EP(3x3)",
+    "mounting": "qfn",
+    "pin_count": 21,
+    "pitch_mm": 0.4
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C2876380"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C2876380",
+      "in_stock_qty": 3280,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 1.7703
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 1.508
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 1.3654
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 1.2031
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 1.131
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 1.0982
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "2978ea6a6e727f11aac6b9d84979ac284f1fab869bf0099845f253ac096e3a83",
+    "fetched_at_utc": "2026-11-18T19:46:21Z"
+  },
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/gpn/tpd6s300a",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_DFN_QFN.3dshapes/UQFN-20-1EP_3x3mm_P0.4mm_EP1.85x1.85mm.step"
+  }
+}

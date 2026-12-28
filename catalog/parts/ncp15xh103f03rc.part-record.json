@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "NCP15XH103F03RC",
+  "manufacturer": "Murata Electronics",
+  "description": "-40\u2103~+125\u2103 0.5mm 100mW 10k\u03a9 1mW/\u2103 1mm 310uA 3380K 3434K 3455K \u00b11% \u00b11% 0402 NTC Thermistors ROHS",
+  "category": "Thermistors - NTC",
+  "package": {
+    "name": "0402",
+    "mounting": "smd",
+    "pin_count": 2
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C77131"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C77131",
+      "in_stock_qty": 303083,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.02
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.0162
+        },
+        {
+          "qty": 1500,
+          "unit_price_usd": 0.0145
+        },
+        {
+          "qty": 10000,
+          "unit_price_usd": 0.0124
+        },
+        {
+          "qty": 20000,
+          "unit_price_usd": 0.0119
+        },
+        {
+          "qty": 50000,
+          "unit_price_usd": 0.0116
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "914b36f8d3bcd2f13e0b1fa1e53d1bdf5b3142aa5fdc225e37a17c9c2cf0b476",
+    "fetched_at_utc": "2026-10-15T08:40:23Z"
+  },
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8586175050088767488"
+  }
+}

@@ -1,0 +1,526 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "TPS552882RPMR",
+  "manufacturer": "Texas Instruments",
+  "role": "pmic",
+  "package": "VQFN-26-HR(4x3.5)",
+  "package_pad_count": 26,
+  "part_record_sha256": "e09b6c1775b5d6c8779da9a700a7c86a56a37849dc92e4b72cf14cd82743b558",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "DR1L",
+      "direction": "output",
+      "power_domain": "VCC_INT_5V",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "DR1H",
+      "direction": "output",
+      "power_domain": "SW1_BOOT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 46.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "VIN",
+      "direction": "power_in",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 40.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "EN_UVLO",
+      "direction": "input",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 20.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "PG",
+      "direction": "open_drain",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "CC",
+      "direction": "open_drain",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 6)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "7",
+      "name": "DITH_SYNC",
+      "direction": "input",
+      "power_domain": "VCC_INT_5V",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 7)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "FSW",
+      "direction": "passive",
+      "power_domain": "VCC_INT_5V",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 8)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "9",
+      "name": "PGND_1",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 9)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "10",
+      "name": "AGND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 10)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "11",
+      "name": "VOUT_1",
+      "direction": "power_out",
+      "power_domain": "VOUT_BB",
+      "abs_min_v": -0.3,
+      "abs_max_v": 25.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 11)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "12",
+      "name": "ISP",
+      "direction": "input",
+      "power_domain": "VOUT_BB",
+      "abs_min_v": -0.3,
+      "abs_max_v": 25.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 12)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "13",
+      "name": "ISN",
+      "direction": "input",
+      "power_domain": "VOUT_BB",
+      "abs_min_v": -0.3,
+      "abs_max_v": 25.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 13)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "14",
+      "name": "FB",
+      "direction": "input",
+      "power_domain": "VCC_INT_5V",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 14)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "15",
+      "name": "MODE",
+      "direction": "input",
+      "power_domain": "VCC_INT_5V",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 15)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "16",
+      "name": "CDC",
+      "direction": "output",
+      "power_domain": "VCC_INT_5V",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 16)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "17",
+      "name": "ILIM",
+      "direction": "output",
+      "power_domain": "VCC_INT_5V",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 17)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "18",
+      "name": "COMP",
+      "direction": "passive",
+      "power_domain": "VCC_INT_5V",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 18)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "19",
+      "name": "VCC",
+      "direction": "power_out",
+      "power_domain": "VCC_INT_5V",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 19)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "20",
+      "name": "BOOT2",
+      "direction": "power_in",
+      "power_domain": "SW2_BOOT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 31.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 20)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "21",
+      "name": "SW2_1",
+      "direction": "bidir",
+      "power_domain": "VOUT_BB",
+      "abs_min_v": -0.3,
+      "abs_max_v": 25.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 21)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "22",
+      "name": "BOOT1",
+      "direction": "power_in",
+      "power_domain": "SW1_BOOT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 46.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 22)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "23",
+      "name": "SW1",
+      "direction": "bidir",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 40.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 23)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "24",
+      "name": "PGND_2",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 24)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "25",
+      "name": "SW2_2",
+      "direction": "bidir",
+      "power_domain": "VOUT_BB",
+      "abs_min_v": -0.3,
+      "abs_max_v": 25.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 25)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "26",
+      "name": "VOUT_2",
+      "direction": "power_out",
+      "power_domain": "VOUT_BB",
+      "abs_min_v": -0.3,
+      "abs_max_v": 25.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 26)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VSYS_NVDC",
+      "v_nom_v": 3.85,
+      "v_min_v": 2.7,
+      "v_max_v": 36.0,
+      "i_typ_ma": 2500.0,
+      "i_max_ma": 8000.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 4.5,
+    "courtyard_y_mm": 4.0,
+    "max_height_mm": 1.0,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "8f1cecc711b3899590b1c4d9cc0d043b6ae0851977ea467f80c18f78cf5a3ff0",
+    "revision": "TI SLVSFC5 (Nov 2020)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "044b955d29bf4d54948a5bface0435d1edd2727eea24c1af06f6e5d55a1b2c1a",
+  "mandatory_support_circuits": [
+    "2x external 30V low-Qg buck-side N-MOSFETs SISA14BDN-T1-GE3 (Q1/Q2 on U9, Q3/Q4 on U10; Qg = 6.6 nC typ / 10 nC max @ 4.5V, RDS(on) = 5.4/7.02 mOhm @ 4.5V) operated at f_SW = 400 kHz -> gate drive = 2 x Qg x 400 kHz = 5.28 mA typ / 8.00 mA max @ 4.5V (9.24 mA scaled max @ 5.2V VCC, <= 15.4% of 60 mA min internal VCC LDO). NOTE (C06): per TI SLVSFC5 \u00a76.5 p.6 & \u00a77.3.1 Table 7-1 p.13, VCC dropout is specified as 200 mV typ / 320 mV max at VIN=5.0V, VOUT=20V, IVCC=60mA (VOUT-fed regime per Table 7-1) vs 110 mV typ / 170 mV max at VIN=14V, VOUT=5.0V, IVCC=60mA (VIN-fed regime per Table 7-1); neither is a guaranteed low-voltage 3.8-4.0V @ 10-15 mA operating point, so VGS ~ 3.5-3.95V under low battery where SiSA14BDN has no guaranteed max RDS(on) (~6.2-10 mOhm typ @ 25C, ~8.4-12 mOhm typ @ 125C, Vishay Doc 63185 p.4) requires W2-M3 ngspice & EVT0 bench thermal qualification",
+    "2.2uH shielded power inductor IHLP2525CZER2R2M01 (Vishay Doc 34104: 14 A typ Isat / 8 A Irms / 18 mOhm DCR; conservatively derated to 12 A Isat) + 4.7uF VCC cap + 0.1uF BOOT1/BOOT2 caps; internal 16 A switch limit provides >= 2x margin over 4.0 A peak output (5.08 A average input @ 3.5V->4.0V, 90% eff., peak ripple ~6.3 A << 12 A derated Isat)",
+    "Resistor FB divider & W2-D10 C06/C10 controls: U10 = 4.00 V (VCC_SYSIN <= 1.8 A cont J2 RMS ceiling / 3.2 A <10 ms burst with 15A links JP3 reg & JP13 bypass, EN=PD4); U9 = 3.80 V (5G M.2 modem rail <= 2.5 A cont U4 RMS ceiling / 3.5 A <10 ms burst @ VBAT >= 3.70 V; EC enforces low-battery DPR* throttling below VBAT=3.70 V / VSYS=3.65 V capping U9 peak <= 2.60 A -> 4.36 A @ 3.44 V VSYS / 4.52 A <= 4.55 A pack incl. 39 mOhm path drop; steady VSYS budget 1.55 A; U9.EN = SW1 AND PD5 via U84 SN74LVC1G08DBVR on 1V8_AON with 15A links JP4 & JP8)"
+  ]
+}

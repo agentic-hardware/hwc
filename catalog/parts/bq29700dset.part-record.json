@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "BQ29700DSET",
+  "manufacturer": "Texas Instruments",
+  "description": "-40℃~+85℃ 1 2.8V 300mV~8V 4uA Lithium Battery Not supported Overcharge protection、Over-discharge protection、Overcurrent Protection、Short-Circuit  Protection Protection IC Support WSON-6(1.5x1.5) Battery Management ROHS",
+  "category": "Power Management (PMIC)",
+  "package": {
+    "name": "WSON-6(1.5x1.5)",
+    "mounting": "qfn",
+    "pin_count": 6,
+    "pitch_mm": 0.5
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C2876282"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C2876282",
+      "in_stock_qty": 1671,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.7032
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 0.5967
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 0.5213
+        },
+        {
+          "qty": 250,
+          "unit_price_usd": 0.4606
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.441
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.4279
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "e98d72fabdd85579f926ca28903c736bf8b45cfb543e883865ffc782d04a78e5",
+    "fetched_at_utc": "2026-11-18T19:44:44Z"
+  },
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/bq2970.pdf",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_SON.3dshapes/WSON-6_1.5x1.5mm_P0.5mm.step"
+  }
+}

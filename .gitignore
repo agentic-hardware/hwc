@@ -1,0 +1,12 @@
+build/
+engine/target/
+.venv/
+.t3/
+.agents/
+__pycache__/
+*.pyc
+*.raw
+*.log
+*.out
+*.tmp
+.DS_Store

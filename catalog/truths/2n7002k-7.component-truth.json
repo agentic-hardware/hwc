@@ -1,0 +1,103 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "2N7002K-7",
+  "manufacturer": "Diodes Incorporated",
+  "role": "power_switch",
+  "package": "SOT-23",
+  "package_pad_count": 3,
+  "part_record_sha256": "e0a652b91f775d7e32f7ec19762a4adb24c9eda7dd12330f1d82be7219fc8c5c",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "G",
+      "direction": "input",
+      "power_domain": "REGN_LDO",
+      "abs_min_v": -20.0,
+      "abs_max_v": 20.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "669e5d68d6458e0879d7396416bdcdb3ef9966ea60f054773d4c891d735aa818",
+        "page": 1,
+        "table_ref": "Diodes Inc DS30896 Rev 20-2 p.1 SOT23 Top View & p.2 Max Ratings (pin 1 Gate, VGSS +/-20V, 2kV ESD gate diode)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "S",
+      "direction": "bidir",
+      "power_domain": "CHG_CASCODE_MID",
+      "abs_min_v": -0.3,
+      "abs_max_v": 20.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "669e5d68d6458e0879d7396416bdcdb3ef9966ea60f054773d4c891d735aa818",
+        "page": 1,
+        "table_ref": "Diodes Inc DS30896 Rev 20-2 p.1 SOT23 Top View (pin 2 Source -> Q11 DMG1012T-7 Drain)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "D",
+      "direction": "open_drain",
+      "power_domain": "REGN_LDO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 60.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "669e5d68d6458e0879d7396416bdcdb3ef9966ea60f054773d4c891d735aa818",
+        "page": 1,
+        "table_ref": "Diodes Inc DS30896 Rev 20-2 p.1 SOT23 Top View & p.2 Max Ratings (pin 3 Drain -> U6.CE_N, VDSS 60V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.4,
+    "courtyard_y_mm": 2.9,
+    "max_height_mm": 1.15,
+    "thermal_theta_ja_degc_per_w": 240.0,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r4-hw",
+    "datasheet_sha256": "669e5d68d6458e0879d7396416bdcdb3ef9966ea60f054773d4c891d735aa818",
+    "revision": "Diodes Inc DS30896 Rev 20-2 (Jul 2024)",
+    "extracted_at_utc": "2026-12-28T13:20:00Z"
+  },
+  "vendor_step_sha256": "dd5d1711204e1d8d26cd11490923bd84340820baa69538c385a4300ec2539bc0",
+  "mandatory_support_circuits": [
+    "Q13 top series-cascode N-FET in W2-D10 / W2-D10a C01 U6.CE_N hardware cutoff (D=U6.CE_N pulled to REGN via 22.0 kOhm +/-1%, S=Q11 DMG1012T-7 Drain, G=U15 TLV1702AIDGKR 10 kOhm REGN pull-up divided via R_SER=56.0 kOhm / R_PD=120 kOhm +/-1% to GND)",
+    "Guaranteed-vs-Assumed threshold & leakage verification (Diodes Inc DS30896 Rev 20-2 pp. 3-4): Datasheet-Guaranteed at 25C ONLY: V_GS(th) = 1.0 V min / 1.6 V typ / 2.5 V max @ 25C (V_DS=10V, I_D=1 mA), I_DSS <= 1.0 uA @ 25C (V_DS=60V, V_GS=0V), R_DS(on) <= 3.0 Ohm @ V_GS=5V / 2.0 Ohm @ 10V. Approved W2-D10a G0 DC Engineering Assumption (qualified over temp in W2-M3 ngspice + EVT0 Step 5a): V_GS(th)_min ~ 0.85 V @ 85C (~0.75 V @ 125C) scaled from typical Fig. 3 linear -2.5 mV/C tempco (1.64V @ 25C -> 1.48V @ 85C -> 1.37V @ 125C). Divider holds V_GS_off <= 0.412 V (@ V_OL=0.60V) and <= 0.618 V (@ V_OL=0.90V) << ~0.85 V (85C assumed) while guaranteeing conservative V_GS_on >= 2.780 V @ REGN=4.35V and >= 3.004 V @ 4.70V (> 2.50 V max V_GS(th)); note I_GSS <= +/-10 uA is specified at +/-20V ESD clamp knee, and high-temp subthreshold off-current is verified in W2-M3 ngspice & EVT0"
+  ]
+}

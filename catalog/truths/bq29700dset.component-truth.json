@@ -1,0 +1,166 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "BQ29700DSET",
+  "manufacturer": "Texas Instruments",
+  "role": "charger_fuel_gauge",
+  "package": "WSON-6(1.5x1.5)",
+  "package_pad_count": 6,
+  "part_record_sha256": "ca8ac4ccc986f130b199cfad9ade7a6973af58cc5ad6aa97b0a89f5d97735f70",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "NC_1",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "011527de4b541f4ce5170c7621b383cb5fcc5e2e01fee9caeaaaaa54cc495e56",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "TI SLUSBU9I p.3 Pin Functions: Pin 1 NC (No Connection, leave electrically open)."
+    },
+    {
+      "pin_id": "2",
+      "name": "COUT",
+      "direction": "output",
+      "power_domain": "VBAT_PACK",
+      "abs_min_v": -0.3,
+      "abs_max_v": 12.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "011527de4b541f4ce5170c7621b383cb5fcc5e2e01fee9caeaaaaa54cc495e56",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "DOUT",
+      "direction": "output",
+      "power_domain": "VBAT_PACK",
+      "abs_min_v": -0.3,
+      "abs_max_v": 12.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "011527de4b541f4ce5170c7621b383cb5fcc5e2e01fee9caeaaaaa54cc495e56",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "VSS",
+      "direction": "ground",
+      "power_domain": "BAT_NEG",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "011527de4b541f4ce5170c7621b383cb5fcc5e2e01fee9caeaaaaa54cc495e56",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "BAT",
+      "direction": "power_in",
+      "power_domain": "VBAT_PACK",
+      "abs_min_v": -0.3,
+      "abs_max_v": 12.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "011527de4b541f4ce5170c7621b383cb5fcc5e2e01fee9caeaaaaa54cc495e56",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "V-",
+      "direction": "bidir",
+      "power_domain": "PACK_NEG",
+      "abs_min_v": -23.0,
+      "abs_max_v": 12.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "011527de4b541f4ce5170c7621b383cb5fcc5e2e01fee9caeaaaaa54cc495e56",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 6)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VBAT_PACK",
+      "v_nom_v": 3.7,
+      "v_min_v": 2.8,
+      "v_max_v": 4.275,
+      "i_typ_ma": 0.004,
+      "i_max_ma": 0.01
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 2.0,
+    "courtyard_y_mm": 2.0,
+    "max_height_mm": 0.8,
+    "tj_max_degc": 85.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "011527de4b541f4ce5170c7621b383cb5fcc5e2e01fee9caeaaaaa54cc495e56",
+    "revision": "TI SLUSBU9I (Aug 2024, English)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "b286efb19ee878f7094913552ef4b3d65067278c4f8bce5547303f697797652f",
+  "mandatory_support_circuits": [
+    "Distinct secondary 1S Li-Po battery protector (OVP=4.275V, UVP=2.800V, OCD=+100mV +/-15mV / 20ms, OCC=-100mV +/-15mV / 8ms per TI SLUSBU9I) independent of primary pack PCM and BQ25890",
+    "Drives back-to-back common-drain dual single N-FETs Q5 (DSG) + Q12 (CHG) = 2x AO4402G (4.9 mOhm typ / 5.9 mOhm max @ 4.5V 25C, no guaranteed RDS(on) min; 5.8/7.3 mOhm @ 2.5V 25C; hot 2.5V 85C extrapolated from Fig. 4) via COUT/DOUT + 330 Ohm BAT series R / 0.1uF cap + 2.2k V- series R; modeled OCD/OCC trip ~9.26 A typ (~4.69 A modeled low corner @ 2.5V 85C; upper bound requires bench verification); 16-24 ms (20 ms +/-20%) OCD delay rides through <10 ms duty-bounded bursts while bounding sustained overcurrent; pack C-rate/pulse limits remain [PENDING_PACK_RFI]"
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "TPS259470ARPWR",
+  "manufacturer": "Texas Instruments",
+  "role": "power_switch",
+  "package": "VQFN-10-HR(2x2)",
+  "package_pad_count": 10,
+  "part_record_sha256": "9f2000817775f2b0a32e0175a5aa87fe746b309f89315a36b0a552da48fce6d7",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "EN_UVLO",
+      "direction": "input",
+      "power_domain": "VBUS_RAW",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4",
+        "page": 5,
+        "table_ref": "TI SLVSFC9C \u00a76.1 Absolute Maximum Ratings (pin 1 EN_UVLO max 6.5V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "OVLO",
+      "direction": "input",
+      "power_domain": "VBUS_RAW",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4",
+        "page": 5,
+        "table_ref": "TI SLVSFC9C \u00a76.1 Absolute Maximum Ratings (pin 2 OVLO max 6.5V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "AUXOFF",
+      "direction": "open_drain",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4",
+        "page": 5,
+        "table_ref": "TI SLVSFC9C \u00a76.1 Absolute Maximum Ratings (pin 3 AUXOFF max 6.5V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "FLT_N",
+      "direction": "open_drain",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4",
+        "page": 5,
+        "table_ref": "TI SLVSFC9C \u00a76.1 Absolute Maximum Ratings (pin 4 FLT_N max 6.5V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "IN",
+      "direction": "power_in",
+      "power_domain": "VBUS_RAW",
+      "abs_min_v": -15.0,
+      "abs_max_v": 28.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4",
+        "page": 5,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "OUT",
+      "direction": "power_out",
+      "power_domain": "VBUS_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 28.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4",
+        "page": 5,
+        "table_ref": "Datasheet Pin Functions (pin 6)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "7",
+      "name": "DVDT",
+      "direction": "passive",
+      "power_domain": "VBUS_PROT",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4",
+        "page": 7,
+        "table_ref": "TI SLVSFC9C \u00a76.1 p.7 Absolute Maximum Ratings (pin 7 dVdt: Internally Limited \u2014 no external 7 V stress rating claimed; connect capacitor rated >= VIN + 5 V to GND per \u00a76.3 p.8; numeric 0.0 sentinel denotes internally limited passive pin)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4",
+        "page": 5,
+        "table_ref": "Datasheet Pin Functions (pin 8)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "9",
+      "name": "ILM",
+      "direction": "passive",
+      "power_domain": "VBUS_PROT",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4",
+        "page": 7,
+        "table_ref": "TI SLVSFC9C \u00a76.1 p.7 Absolute Maximum Ratings (pin 9 ILM: Internally Limited \u2014 no external 7 V stress rating claimed; passive resistor 549-6650 Ohm to GND only per \u00a76.3 p.8; numeric 0.0 sentinel denotes internally limited passive pin)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "10",
+      "name": "ITIMER",
+      "direction": "passive",
+      "power_domain": "VBUS_PROT",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4",
+        "page": 7,
+        "table_ref": "TI SLVSFC9C \u00a76.1 p.7 Absolute Maximum Ratings (pin 10 ITIMER: Internally Limited \u2014 no external 7 V stress rating claimed; passive capacitor rated >= 4 V to GND only per \u00a76.3 p.8; numeric 0.0 sentinel denotes internally limited passive pin)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VBUS_RAW",
+      "v_nom_v": 9.0,
+      "v_min_v": 2.7,
+      "v_max_v": 23.0,
+      "i_typ_ma": 3000.0,
+      "i_max_ma": 5500.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 2.5,
+    "courtyard_y_mm": 2.5,
+    "max_height_mm": 0.9,
+    "tj_max_degc": 125.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4",
+    "revision": "TI SLVSFC9C (May 2026)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "371f311e9d681f9a5a31d18ee792fcf1702e0fab1df279f57cdfd6dbd3d055fd",
+  "mandatory_support_circuits": [
+    "OVLO resistor divider set to 11.5 V (keeping EN/UVLO and OVLO strictly <= 6.5 V abs max per TI SLVSFC9C \u00a76.1; 1.2us fast shutoff blocks faulty 15V/20V USB-PD sources before BQ25890 14V operating max)",
+    "RILM >= 750 Ohm for UL 2367 E339631 / IEC 62368-1 CB compliance (set ~3.3 A current limit); pins dVdt (7), ILM (9), and ITIMER (10) are Internally Limited per TI SLVSFC9C \u00a76.1 p.7 (no 7 V external stress rating claimed \u2014 connect only passive RC networks to GND: dVdt cap rated >= VIN+5V [>= 35-50 V], ITIMER cap >= 4 V, RILM 549-6650 Ohm)",
+    "SMBJ24A TVS + 1x GRM32ER71H106KA12L (C69 10uF <= 10uF USB-C sink attach limit) upstream on IN; C70 downstream of U13 soft-start"
+  ]
+}

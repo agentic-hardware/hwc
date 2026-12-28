@@ -1,0 +1,119 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "PZ254V-11-04P",
+  "manufacturer": "XFCN",
+  "role": "connector",
+  "package": "HDR-1x4-2.54mm-TH",
+  "package_pad_count": 4,
+  "part_record_sha256": "e57786ecd35ca84db50acb084a8949c0323bee731204721abc33a74adfdc7b5e",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "VTREF_3V3",
+      "direction": "power_out",
+      "power_domain": "VCC_3V3_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 250.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "d4cb67e0fd15267bd26f8e782f79b44bc2c8e05fd2ac63c5a88712860c9aacd0",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "UART2_TX",
+      "direction": "output",
+      "power_domain": "VCC_3V3_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 250.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d4cb67e0fd15267bd26f8e782f79b44bc2c8e05fd2ac63c5a88712860c9aacd0",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "UART2_RX",
+      "direction": "input",
+      "power_domain": "VCC_3V3_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 250.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d4cb67e0fd15267bd26f8e782f79b44bc2c8e05fd2ac63c5a88712860c9aacd0",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "d4cb67e0fd15267bd26f8e782f79b44bc2c8e05fd2ac63c5a88712860c9aacd0",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 10.5,
+    "courtyard_y_mm": 3.0,
+    "max_height_mm": 8.6,
+    "tj_max_degc": 105.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "d4cb67e0fd15267bd26f8e782f79b44bc2c8e05fd2ac63c5a88712860c9aacd0",
+    "revision": "XFCN PZ254V-11-04P Datasheet",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "a74079b8d06bda78847623b39ee1855ffd1d9a8c1e896b349e4f1dc2056d44d9",
+  "mandatory_support_circuits": [
+    "Keyed 3.3V UART2 console header (PMUIO2 3.3V, 1.5 Mbps Rockchip console)"
+  ]
+}

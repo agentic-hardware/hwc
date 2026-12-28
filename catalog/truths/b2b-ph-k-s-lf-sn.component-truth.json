@@ -1,0 +1,82 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "B2B-PH-K-S(LF)(SN)",
+  "manufacturer": "JST",
+  "role": "connector",
+  "package": "JST PH 1x2P 2.0mm THT Vertical",
+  "package_pad_count": 2,
+  "part_record_sha256": "cd39b85d7d7e10ee316437cfd175446e7d9abdc868ea6347f6c629fa961e9c2d",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "SIG_POS",
+      "direction": "passive",
+      "power_domain": "AUDIO_IO",
+      "abs_min_v": -5.5,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "53d4704a03e4fc2bf756a24d6c0dfaa80e9ef3a41ed28621a4eeba632967e8b9",
+        "page": 1,
+        "table_ref": "JST PH Catalog p.1-2 (circuit 1 positive audio/mic bias)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "SIG_NEG_GND",
+      "direction": "passive",
+      "power_domain": "AUDIO_IO",
+      "abs_min_v": -5.5,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "53d4704a03e4fc2bf756a24d6c0dfaa80e9ef3a41ed28621a4eeba632967e8b9",
+        "page": 1,
+        "table_ref": "JST PH Catalog p.1-2 (circuit 2 return / AGND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 6.5,
+    "courtyard_y_mm": 5.1,
+    "max_height_mm": 6.2
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "53d4704a03e4fc2bf756a24d6c0dfaa80e9ef3a41ed28621a4eeba632967e8b9",
+    "revision": "JST PH Series Catalog (2A / 100V)",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "cab512a9b16c7568ed6e0047c17de04c4dd11893cdee71cb33fb51768543f927",
+  "mandatory_support_circuits": [
+    "J11 speaker output header + J12 electret/analog microphone input header (J12 bias isolated by SW3 + U19 TS5A3159A physical mic-kill switch)"
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "SN74LVC1G04DCKR",
+  "manufacturer": "Texas Instruments",
+  "role": "bus_isolator",
+  "package": "SC-70-5 (DCK)",
+  "package_pad_count": 5,
+  "part_record_sha256": "7f25d0979e5f19afd55b2595ef920cfa7a79abce5b2095391f8c32a2ecfcebdb",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "nc_datasheet_citation": "TI SCES214AF Pin Functions p.3 (DCK 5-pin SC-70): Pin 1 NC (No connect).",
+      "provenance": {
+        "source_sha256": "0b191e6446a4f9f6ccf64643836b2c9eb4846920ce3b08ea4b8dedc758bfb0b0",
+        "page": 3,
+        "table_ref": "TI SCES214AF DCK Package & Pin Functions p.3 (pin 1 NC)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "A",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.5,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "io_domain": "1V8_AON",
+      "provenance": {
+        "source_sha256": "0b191e6446a4f9f6ccf64643836b2c9eb4846920ce3b08ea4b8dedc758bfb0b0",
+        "page": 3,
+        "table_ref": "TI SCES214AF Pin Functions p.3 & \u00a75.1 p.4 (pin 2 A = U69.Y = PB1 XOR PB2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "0b191e6446a4f9f6ccf64643836b2c9eb4846920ce3b08ea4b8dedc758bfb0b0",
+        "page": 3,
+        "table_ref": "TI SCES214AF Pin Functions p.3 (pin 3 GND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "Y",
+      "direction": "output",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.3,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "io_domain": "1V8_AON",
+      "provenance": {
+        "source_sha256": "0b191e6446a4f9f6ccf64643836b2c9eb4846920ce3b08ea4b8dedc758bfb0b0",
+        "page": 3,
+        "table_ref": "TI SCES214AF Pin Functions p.3 & \u00a75.1 p.4 (pin 4 Y = !(PB1 XOR PB2) -> U44.EN_N; VCC+0.5V active)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "VCC",
+      "direction": "power_in",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.5,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "0b191e6446a4f9f6ccf64643836b2c9eb4846920ce3b08ea4b8dedc758bfb0b0",
+        "page": 3,
+        "table_ref": "TI SCES214AF Pin Functions p.3 & \u00a75.1 p.4 (pin 5 VCC = 1V8_AON)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "1V8_AON",
+      "v_nom_v": 1.8,
+      "v_min_v": 1.65,
+      "v_max_v": 5.5,
+      "i_typ_ma": 0.005,
+      "i_max_ma": 0.01
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 2.6,
+    "courtyard_y_mm": 2.6,
+    "max_height_mm": 1.1,
+    "thermal_theta_ja_degc_per_w": 371.0,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r4-hw",
+    "datasheet_sha256": "0b191e6446a4f9f6ccf64643836b2c9eb4846920ce3b08ea4b8dedc758bfb0b0",
+    "revision": "TI SCES214AF (Oct 2025)",
+    "extracted_at_utc": "2026-12-28T13:20:00Z"
+  },
+  "vendor_step_sha256": "2860de5b7b085919ff6e952148353f928798588d9f544dc69430545aff2ba908",
+  "mandatory_support_circuits": [
+    "U70 single inverter strictly on 1V8_AON (W2-D10 C08 single-driver RoT SPI mutex): A = U69.Y (PB1 XOR PB2), Y = !(PB1 XOR PB2) driving U44 (TMUX1574PWR) EN_N (with external 100 kOhm PU to 1V8_AON so U44 defaults OFF/Hi-Z in EC reset or unpowered state)",
+    "Zero RC/Schottky input hack: direct CMOS 1.8V drive from U69 (t_pd = 2.0-6.4 ns @ 1.8V, CL=15pF per TI SCES214AF \u00a75.6/\u00a75.8) strictly satisfies <= 20 ns/V input slew; 100nF local 1V8_AON decoupling"
+  ],
+  "decoupling_rules": [
+    {
+      "pin_id": "5",
+      "min_capacitance_uf": 0.1,
+      "max_distance_mm": 3.0,
+      "dielectric": "X7R"
+    }
+  ]
+}

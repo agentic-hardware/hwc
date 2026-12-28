@@ -1,0 +1,469 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "TMUXHS4212IRKSR",
+  "manufacturer": "Texas Instruments",
+  "role": "bus_isolator",
+  "package": "VQFN-20(4.5x2.5)",
+  "package_pad_count": 21,
+  "part_record_sha256": "8f1a6cba5d9226b1f6789fa30434406ded2dc3bdec6ee9d0c3ecb1222f9e1d70",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "RSVD1",
+      "direction": "power_in",
+      "power_domain": "VDD_3V3_AON",
+      "abs_min_v": -0.5,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 1 RSVD1: Reserved pin, connect to VCC = VDD_3V3_AON)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "OEn",
+      "direction": "input",
+      "power_domain": "VDD_3V3_AON",
+      "abs_min_v": -0.5,
+      "abs_max_v": 3.7,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "io_domain": "VDD_3V3_AON",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 & §6.3 p.4 (pin 2 OEn active-LOW: L=Normal, H=Shutdown; V_IH >= 0.75*VCC = 2.475 V @ 3.3 V, V_IL <= 0.25*VCC = 0.825 V; pulled HIGH to VDD_3V3_AON via 100k, driven by Q15)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "A0p",
+      "direction": "bidir",
+      "power_domain": "USB3_BB_SS",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.4,
+      "active_low": false,
+      "diff_pair_group": "A0",
+      "diff_polarity": "P",
+      "signal_polarity": "differential_p",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 3 A0p Port A ch0 high-speed positive)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "A0n",
+      "direction": "bidir",
+      "power_domain": "USB3_BB_SS",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.4,
+      "active_low": false,
+      "diff_pair_group": "A0",
+      "diff_polarity": "N",
+      "signal_polarity": "differential_n",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 4 A0n Port A ch0 high-speed negative)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 5 GND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "VCC",
+      "direction": "power_in",
+      "power_domain": "VDD_3V3_AON",
+      "abs_min_v": -0.5,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 & §6.3 p.4 (pin 6 VCC: 1.71-1.98 V or 3.0-3.6 V; powered by VDD_3V3_AON 3.3 V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "7",
+      "name": "A1p",
+      "direction": "bidir",
+      "power_domain": "USB3_BB_SS",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.4,
+      "active_low": false,
+      "diff_pair_group": "A1",
+      "diff_polarity": "P",
+      "signal_polarity": "differential_p",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 7 A1p Port A ch1 high-speed positive)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "A1n",
+      "direction": "bidir",
+      "power_domain": "USB3_BB_SS",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.4,
+      "active_low": false,
+      "diff_pair_group": "A1",
+      "diff_polarity": "N",
+      "signal_polarity": "differential_n",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 8 A1n Port A ch1 high-speed negative)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "9",
+      "name": "SEL",
+      "direction": "input",
+      "power_domain": "GND",
+      "abs_min_v": -0.5,
+      "abs_max_v": 3.7,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 & Table 8-1 p.10 (pin 9 SEL tied directly to GND -> L: Port A to Port B; Port C unselected with internal 20k PD)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "10",
+      "name": "RSVD2",
+      "direction": "power_in",
+      "power_domain": "VDD_3V3_AON",
+      "abs_min_v": -0.5,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 10 RSVD2: Reserved pin, connect to VCC = VDD_3V3_AON)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "11",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 11 GND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "12",
+      "name": "C1n",
+      "direction": "bidir",
+      "power_domain": "USB3_BB_SS_NC",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.4,
+      "active_low": false,
+      "diff_pair_group": "C1",
+      "diff_polarity": "N",
+      "signal_polarity": "differential_n",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 12 C1n Port C ch1 negative; unused branch with SEL=GND, internal 20k PD)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "13",
+      "name": "C1p",
+      "direction": "bidir",
+      "power_domain": "USB3_BB_SS_NC",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.4,
+      "active_low": false,
+      "diff_pair_group": "C1",
+      "diff_polarity": "P",
+      "signal_polarity": "differential_p",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 13 C1p Port C ch1 positive; unused branch with SEL=GND, internal 20k PD)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "14",
+      "name": "C0n",
+      "direction": "bidir",
+      "power_domain": "USB3_BB_SS_NC",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.4,
+      "active_low": false,
+      "diff_pair_group": "C0",
+      "diff_polarity": "N",
+      "signal_polarity": "differential_n",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 14 C0n Port C ch0 negative; unused branch with SEL=GND, internal 20k PD)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "15",
+      "name": "C0p",
+      "direction": "bidir",
+      "power_domain": "USB3_BB_SS_NC",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.4,
+      "active_low": false,
+      "diff_pair_group": "C0",
+      "diff_polarity": "P",
+      "signal_polarity": "differential_p",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 15 C0p Port C ch0 positive; unused branch with SEL=GND, internal 20k PD)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "16",
+      "name": "B1n",
+      "direction": "bidir",
+      "power_domain": "USB3_BB_SS",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.4,
+      "active_low": false,
+      "diff_pair_group": "B1",
+      "diff_polarity": "N",
+      "signal_polarity": "differential_n",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 16 B1n Port B ch1 high-speed negative)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "17",
+      "name": "B1p",
+      "direction": "bidir",
+      "power_domain": "USB3_BB_SS",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.4,
+      "active_low": false,
+      "diff_pair_group": "B1",
+      "diff_polarity": "P",
+      "signal_polarity": "differential_p",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 17 B1p Port B ch1 high-speed positive)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "18",
+      "name": "B0n",
+      "direction": "bidir",
+      "power_domain": "USB3_BB_SS",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.4,
+      "active_low": false,
+      "diff_pair_group": "B0",
+      "diff_polarity": "N",
+      "signal_polarity": "differential_n",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 18 B0n Port B ch0 high-speed negative)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "19",
+      "name": "B0p",
+      "direction": "bidir",
+      "power_domain": "USB3_BB_SS",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.4,
+      "active_low": false,
+      "diff_pair_group": "B0",
+      "diff_polarity": "P",
+      "signal_polarity": "differential_p",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 19 B0p Port B ch0 high-speed positive)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "20",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 3,
+        "table_ref": "TI SLASEP7A Table 5-1 p.3 (pin 20 GND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "21",
+      "name": "EP_GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+        "page": 14,
+        "table_ref": "TI SLASEP7A Fig. 5-1 p.3, §9.2.1.2 p.14 & RKS0020A p.26 Note 3 (Exposed Thermal Pad must be soldered to GND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VDD_3V3_AON",
+      "v_nom_v": 3.3,
+      "v_min_v": 3.0,
+      "v_max_v": 3.6,
+      "i_typ_ma": 0.18,
+      "i_max_ma": 0.25
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 5.0,
+    "courtyard_y_mm": 3.0,
+    "max_height_mm": 1.0,
+    "thermal_theta_ja_degc_per_w": 53.0,
+    "tj_max_degc": 125.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m3-bom-usb-iso",
+    "datasheet_sha256": "5a8e6d1c52b5a00d98222a867a4aa34fbf1d4d43d68f0a9d65885ddc81894353",
+    "revision": "TI SLASEP7A (May 2022)",
+    "extracted_at_utc": "2026-12-28T14:30:00Z"
+  },
+  "vendor_step_sha256": "c3ea347fcf5ee2830a4ae911de9e640d67216b0bb10c2adc400c09dcba7a17a8",
+  "mandatory_support_circuits": [
+    "SW1-gated 13 GHz 2-channel differential USB 3.2 SuperSpeed isolator U47 (W2-D11 closing sec-arch-mcp KILLSWITCH_BACKPOWER_PATH on J4 <-> U4 BB_USB3_TXP/TXN and BB_USB3_RXP/RXN): VCC (pin 6) and RSVD1/RSVD2 (pins 1, 10, per TI SLASEP7A Table 5-1 p.3) powered strictly from VDD_3V3_AON (3.0-3.6 V mode supporting 0-1.8 V CMV, 180 uA typ / 250 uA max active); SEL (pin 9) tied directly to GND (Port A <-> Port B selected, Port C unused with internal 20 kOhm PD); EP_GND (pad 21) soldered to solid GND",
+    "Fail-safe SW1 control polarity & V_IH level shift (TI SLASEP7A §6.3 p.4 & §8.3.1 p.9): at VCC = 3.3 V, OEn (pin 2, active-LOW enable) requires V_IH >= 0.75*VCC = 2.475 V (exceeds 1.8 V logic) and V_IL <= 0.25*VCC = 0.825 V; OEn is pulled HIGH to VDD_3V3_AON (3.3 V) via 100 kOhm (max drop 2 uA * 100k = 0.20 V -> V_OH >= 3.00 V @ -3% VDD >> 2.40 V V_IH) and driven by open-drain NFET inverter Q15 (DMG1012T-7, Gate = physical SW1 1.8 V switch pole with 100 kOhm PD). SW1=0 V OFF -> Q15 OFF -> OEn=3.3 V HIGH = Shutdown/Hi-Z completely independent of EC (I_STDN = 2 uA typ / 5 uA max; I_HIZ,HS <= 5 uA max per pin @ 1.8 V, with AC coupling caps blocking DC back-power); SW1=1.8 V ON -> Q15 ON -> OEn=0 V LOW = BB_USB3_TX/RX CONNECTED"
+  ],
+  "decoupling_rules": [
+    {
+      "pin_id": "6",
+      "min_capacitance_uf": 0.1,
+      "max_distance_mm": 3.0,
+      "dielectric": "X7R"
+    }
+  ]
+}

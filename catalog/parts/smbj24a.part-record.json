@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "SMBJ24A",
+  "manufacturer": "Littelfuse",
+  "description": "-65\u2103~+150\u2103 15.5A@10/1000us 1uA 24V 29.5V 38.9V 600W@10/1000us IEC 61000-4-2\u3001IEC 61000-4-4 TVS Unidirectional DO-214AA ESD and Surge Protection (TVS/ESD) ROHS",
+  "category": "Circuit Protection",
+  "package": {
+    "name": "DO-214AA(SMB)",
+    "mounting": "smd",
+    "pin_count": 2
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C224017"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C224017",
+      "in_stock_qty": 13387,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.1254
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 0.0987
+        },
+        {
+          "qty": 150,
+          "unit_price_usd": 0.0854
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.0754
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.0674
+        },
+        {
+          "qty": 6000,
+          "unit_price_usd": 0.0635
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "217167dd5321acb49edb8a56bb750bd7382bfd9b1c120dbbe8415357d2457c4c",
+    "fetched_at_utc": "2026-10-17T07:38:00Z"
+  },
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8756866242836090880"
+  }
+}

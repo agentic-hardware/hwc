@@ -1,0 +1,83 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "DB2EVC-5.08-2P-GN",
+  "manufacturer": "DORABO",
+  "role": "connector",
+  "package": "Pluggable Terminal Header 1x2P 5.08mm THT",
+  "package_pad_count": 2,
+  "part_record_sha256": "68f443fd7745141e7a0023dd041a1927f2c5ee2c164a3f1a59f4f0e28aeb5a4d",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "UPSTREAM",
+      "direction": "passive",
+      "power_domain": "POWER_RAIL",
+      "abs_min_v": -0.3,
+      "abs_max_v": 30.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "ca60a84814ef0e6e968cb3b247135329cd8a479504ddb2661e87356036298007",
+        "page": 1,
+        "table_ref": "DORABO DB2EVC-5.08-XXP-C Rev M1 p.1 (pin 1 upstream converter side, 15A UL)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "DOWNSTREAM",
+      "direction": "passive",
+      "power_domain": "POWER_RAIL",
+      "abs_min_v": -0.3,
+      "abs_max_v": 30.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "ca60a84814ef0e6e968cb3b247135329cd8a479504ddb2661e87356036298007",
+        "page": 1,
+        "table_ref": "DORABO DB2EVC-5.08-XXP-C Rev M1 p.1 (pin 2 downstream load/shunt side, 15A UL)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 12.2,
+    "courtyard_y_mm": 9.3,
+    "max_height_mm": 12.2
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "ca60a84814ef0e6e968cb3b247135329cd8a479504ddb2661e87356036298007",
+    "revision": "DORABO DB2EVC-5.08-XXP-C Rev M1 (2025.06.09)",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "ca25208de681928c4152e4f9e59a758a215bc24a1f6f306b289f09375b9a4376",
+  "mandatory_support_circuits": [
+    "15 A UL-rated removable high-current power links for JP1 (VBUS_PROT 3.5A), JP2 (VSYS_NVDC 6A/8.5A), JP3 (VCC_SYSIN reg 5A), JP4 (VCC_3V8_MODEM 4A), JP8 (SW1 modem SMU 4A), JP13 (VCC_SYSIN bypass 5A, mutually exclusive with JP3), JP14 (VDD_3V3_PERIPH 2A/3A), and JP15 (W2-D10a C10 VBAT_PACK / U6.BAT isolation link between F1 output and U6.BAT pins 13-14)",
+    "Mates with DB2EK-5.08-2P-GN-S (P1, P2, P3, P4, P8, P13, P14, P15) fitted with 16 AWG shorting bridge (or bench PSU/SMU leads); all converter bulk caps and feedback dividers remain strictly upstream on pin 1"
+  ]
+}

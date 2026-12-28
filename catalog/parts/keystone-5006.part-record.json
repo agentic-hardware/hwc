@@ -1,0 +1,74 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "5006",
+  "manufacturer": "Keystone",
+  "description": "3.2mm Black Pin Type (Through-Board) - Test Points / Test Rings ROHS",
+  "category": "Connectors",
+  "package": {
+    "name": "TP-KEYSTONE-5006-TH",
+    "mounting": "through_hole",
+    "pin_count": 1
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C2906764"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C2906764",
+      "in_stock_qty": 10201,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.4688
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 0.3738
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 0.3344
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.2836
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.2246
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.2115
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "49cfb3c850b9640ebb2f94b6587d39fd928306cbc36c56372c69335e9d6e484c",
+    "fetched_at_utc": "2026-11-19T01:39:03Z"
+  },
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8589835009101504512",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/TestPoint.3dshapes/TestPoint_Keystone_5005-5009_Compact.step"
+  }
+}

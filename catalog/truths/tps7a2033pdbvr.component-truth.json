@@ -1,0 +1,149 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "TPS7A2033PDBVR",
+  "manufacturer": "Texas Instruments",
+  "role": "pmic",
+  "package": "SOT-23-5",
+  "package_pad_count": 5,
+  "part_record_sha256": "60b0510cf50012df13aace9def47b6d5e7910fa4cf0df62464b6dbab4fb79219",
+  "errata_audit_status": "verified_clean",
+  "vendor_step_sha256": "720a6eab0024069bbee68e7cb4c3ff1149468a34611225cdc852662c5d0ec2b7",
+  "mandatory_support_circuits": [
+    "Dedicated VSYS-fed 3.3 V / 300 mA AON LDO (U51 -> VDD_3V3_AON) strictly limited to low-current AON/security loads: 3V3_PD (U7/U14 12/45 mA), VDD_3V3_ROT (U71 15/60 mA), U60/Q6, U19, U69/U70, and ES8316 AVDD_3V3_AUD (18/65 mA) => sum <= 180 mA burst <= 255 mA (85% derated of 300 mA); completely unreachable by AP",
+    "High-current peripheral kill domains (Wi-Fi U72, Camera U73, GNSS U74; 930 mA burst) are moved off U51 onto dedicated 2 A buck-boost U52 (TPS63802DLAR, VDD_3V3_PERIPH)",
+    "1uF X7R input and 1uF X7R output MLCCs close to IN/OUT/GND strictly upstream of JP7; EN tied to VSYS via 100k pull-up"
+  ],
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "IN",
+      "direction": "power_in",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "d742b23b3fbec4ada78e9c4fe80e94077c92ec8ef615b021e0507d266008486a",
+        "page": 4,
+        "table_ref": "TI TPS7A20 SBVS338 Fig 4-4 p.4 (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "d742b23b3fbec4ada78e9c4fe80e94077c92ec8ef615b021e0507d266008486a",
+        "page": 4,
+        "table_ref": "TI TPS7A20 SBVS338 Fig 4-4 p.4 (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "EN",
+      "direction": "input",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d742b23b3fbec4ada78e9c4fe80e94077c92ec8ef615b021e0507d266008486a",
+        "page": 4,
+        "table_ref": "TI TPS7A20 SBVS338 Fig 4-4 p.4 (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "NC_4",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "d742b23b3fbec4ada78e9c4fe80e94077c92ec8ef615b021e0507d266008486a",
+        "page": 4,
+        "table_ref": "TI TPS7A20 SBVS338 Fig 4-4 p.4 (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "TI TPS7A20 datasheet Fig 4-4 p.4 DBV 5-pin SOT-23: Pin 4 N/C (no internal connection)."
+    },
+    {
+      "pin_id": "5",
+      "name": "OUT",
+      "direction": "power_out",
+      "power_domain": "VDD_3V3_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "d742b23b3fbec4ada78e9c4fe80e94077c92ec8ef615b021e0507d266008486a",
+        "page": 4,
+        "table_ref": "TI TPS7A20 SBVS338 Fig 4-4 p.4 (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VSYS_NVDC",
+      "v_nom_v": 3.85,
+      "v_min_v": 3.4,
+      "v_max_v": 6.0,
+      "i_typ_ma": 35.0,
+      "i_max_ma": 300.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.4,
+    "courtyard_y_mm": 3.2,
+    "max_height_mm": 1.45,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "d742b23b3fbec4ada78e9c4fe80e94077c92ec8ef615b021e0507d266008486a",
+    "revision": "TI SBVS338",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "TPS22918DBVR",
+  "manufacturer": "Texas Instruments",
+  "role": "power_switch",
+  "package": "SOT-23-6",
+  "package_pad_count": 6,
+  "part_record_sha256": "626c3bff004c333cbbb64e0c07921c0cc55dc3aca985c6686a7023d7f6b28f12",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "VIN",
+      "direction": "power_in",
+      "power_domain": "VDD_3V3_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "766d8364c068a616f89506ab8bc777162d8716edc8a6a5d939ebdf4ed2aeb046",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "766d8364c068a616f89506ab8bc777162d8716edc8a6a5d939ebdf4ed2aeb046",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "ON",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "766d8364c068a616f89506ab8bc777162d8716edc8a6a5d939ebdf4ed2aeb046",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "CT",
+      "direction": "passive",
+      "power_domain": "VDD_3V3_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "766d8364c068a616f89506ab8bc777162d8716edc8a6a5d939ebdf4ed2aeb046",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "QOD",
+      "direction": "passive",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "766d8364c068a616f89506ab8bc777162d8716edc8a6a5d939ebdf4ed2aeb046",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "VOUT",
+      "direction": "power_out",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "766d8364c068a616f89506ab8bc777162d8716edc8a6a5d939ebdf4ed2aeb046",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 6)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VDD_3V3_AON",
+      "v_nom_v": 3.3,
+      "v_min_v": 1.0,
+      "v_max_v": 5.5,
+      "i_typ_ma": 15.0,
+      "i_max_ma": 2000.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.4,
+    "courtyard_y_mm": 3.2,
+    "max_height_mm": 1.45,
+    "tj_max_degc": 125.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "766d8364c068a616f89506ab8bc777162d8716edc8a6a5d939ebdf4ed2aeb046",
+    "revision": "TI SLVSD76C (Jul 2017)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "c9fe686b4d1b56927a41fa84a9bc1efb61d8a45a123a3db43bcaa05c2891d635",
+  "mandatory_support_circuits": [
+    "EC-controlled load switch gating MIKROE-6559/TROPIC01 power and kill-switch power domains; QOD tied to VOUT for active discharge"
+  ]
+}

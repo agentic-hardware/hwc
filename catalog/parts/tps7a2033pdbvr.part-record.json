@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "TPS7A2033PDBVR",
+  "manufacturer": "Texas Instruments",
+  "description": "-40\u2103~+125\u2103@(Tj) 1 10uVrms 140mV@(300mA) 3.3V 300mA 65dB@(100kHz) 6V 8.5uA Fixed Over Current Protection\u3001Short Circuit Protection\u3001Thermal shutdown\u3001Enable control\u3001Input under-voltage protection\u3001Output discharge\u3001Built-in soft-start Positive SOT-23-5 Voltage Regulators - Linear, Low Drop Out (LDO) Regulators ROHS",
+  "category": "Power Management (PMIC)",
+  "package": {
+    "name": "SOT-23-5",
+    "pin_count": 5,
+    "pitch_mm": 0.95,
+    "mounting": "smd"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C2862740"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C2862740",
+      "in_stock_qty": 113943,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.2054
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 0.1576
+        },
+        {
+          "qty": 150,
+          "unit_price_usd": 0.1343
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.1133
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.1076
+        },
+        {
+          "qty": 6000,
+          "unit_price_usd": 0.1041
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/tps7a20.pdf",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "db6026a7d8c698d4476ec3605ab0b73a26aa7be53cb7318d391a3db16103965b",
+    "fetched_at_utc": "2026-11-18T19:23:16Z"
+  }
+}

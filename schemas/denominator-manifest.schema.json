@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cellphone-greenfield.local/schemas/denominator-manifest.schema.json",
+  "title": "DenominatorManifest",
+  "description": "Independent Denominator Owner completeness manifest partitioning required gate verification items into passed, failed, waived, and unknown sets (ADR 0012).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "gate_id",
+    "owner",
+    "artifact_sha256",
+    "sets",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": { "const": "0.1.0" },
+    "gate_id": { "type": "string", "minLength": 1 },
+    "owner": { "type": "string", "minLength": 1 },
+    "artifact_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "sets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "checked",
+        "passed",
+        "failed",
+        "waived",
+        "unknown"
+      ],
+      "properties": {
+        "required": { "$ref": "#/$defs/id_list", "minItems": 1 },
+        "checked": { "$ref": "#/$defs/id_list" },
+        "passed": { "$ref": "#/$defs/id_list" },
+        "failed": { "$ref": "#/$defs/id_list" },
+        "waived": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/waived_item" }
+        },
+        "unknown": { "$ref": "#/$defs/id_list" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_count",
+        "checked_count",
+        "passed_count",
+        "failed_count",
+        "waived_count",
+        "unknown_count"
+      ],
+      "properties": {
+        "required_count": { "type": "integer", "minimum": 0 },
+        "checked_count": { "type": "integer", "minimum": 0 },
+        "passed_count": { "type": "integer", "minimum": 0 },
+        "failed_count": { "type": "integer", "minimum": 0 },
+        "waived_count": { "type": "integer", "minimum": 0 },
+        "unknown_count": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "id_list": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "waived_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "rationale", "approver", "expires_gate"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "rationale": { "type": "string", "minLength": 1 },
+        "approver": { "type": "string", "minLength": 1 },
+        "expires_gate": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

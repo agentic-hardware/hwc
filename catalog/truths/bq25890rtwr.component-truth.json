@@ -1,0 +1,525 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "BQ25890RTWR",
+  "manufacturer": "Texas Instruments",
+  "role": "charger_fuel_gauge",
+  "package": "WQFN-24-EP(4x4)",
+  "package_pad_count": 25,
+  "part_record_sha256": "07337206d0fdc63531472fc0f968571836053dcf388c4205c6a3db98ea1e733f",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "mainline",
+      "since_version": "4.3",
+      "driver_path": "drivers/power/supply/bq25890_charger.c"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "partial"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "VBUS",
+      "direction": "power_in",
+      "power_domain": "VBUS_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 22.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "D+",
+      "direction": "bidir",
+      "power_domain": "USB_DP_CHG",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "D-",
+      "direction": "bidir",
+      "power_domain": "USB_DM_CHG",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "STAT",
+      "direction": "open_drain",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "SCL",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "6",
+      "name": "SDA",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 6)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "7",
+      "name": "INT",
+      "direction": "open_drain",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 7)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "8",
+      "name": "OTG",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 8)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "9",
+      "name": "CE_N",
+      "direction": "input",
+      "power_domain": "REGN_LDO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 9)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "10",
+      "name": "ILIM",
+      "direction": "input",
+      "power_domain": "REGN_LDO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "TI SLUSC86D §8.1 p.9 Absolute Maximum Ratings (pin 10 ILIM max 5.0V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "11",
+      "name": "TS",
+      "direction": "input",
+      "power_domain": "REGN_LDO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 11)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "12",
+      "name": "QON",
+      "direction": "input",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 12)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "13",
+      "name": "BAT_1",
+      "direction": "power_in",
+      "power_domain": "VBAT_PACK",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 13)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "14",
+      "name": "BAT_2",
+      "direction": "power_in",
+      "power_domain": "VBAT_PACK",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 14)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "15",
+      "name": "SYS_1",
+      "direction": "power_out",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 15)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "16",
+      "name": "SYS_2",
+      "direction": "power_out",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 16)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "17",
+      "name": "PGND_1",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 17)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "18",
+      "name": "PGND_2",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 18)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "19",
+      "name": "SW_1",
+      "direction": "output",
+      "power_domain": "VBUS_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 16.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "TI SLUSC86D §8.1 p.9 Absolute Maximum Ratings (pin 19 SW_1 max 16.0V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "20",
+      "name": "SW_2",
+      "direction": "output",
+      "power_domain": "VBUS_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 16.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "TI SLUSC86D §8.1 p.9 Absolute Maximum Ratings (pin 20 SW_2 max 16.0V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "21",
+      "name": "BTST",
+      "direction": "power_in",
+      "power_domain": "VBUS_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 20.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "TI SLUSC86D §8.1 p.9 Absolute Maximum Ratings (pin 21 BTST max 20.0V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "22",
+      "name": "REGN",
+      "direction": "power_out",
+      "power_domain": "REGN_LDO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 22)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "23",
+      "name": "PMID",
+      "direction": "power_out",
+      "power_domain": "VBUS_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 22.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 6,
+        "table_ref": "Datasheet Pin Functions (pin 23)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "24",
+      "name": "DSEL",
+      "direction": "open_drain",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 20.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 9,
+        "table_ref": "TI SLUSC86D §8.1 p.9 Absolute Maximum Ratings (pin 24 DSEL vendor abs max 20.0V; conservative board operating limit 1.8V on 1V8_AON)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "25",
+      "name": "EP_PGND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+        "page": 8,
+        "table_ref": "SLUSC86D p.8 PowerPAD thermal pad star-connected to PGND",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VBUS_PROT",
+      "v_nom_v": 9.0,
+      "v_min_v": 3.9,
+      "v_max_v": 14.0,
+      "i_typ_ma": 2500.0,
+      "i_max_ma": 3250.0
+    },
+    {
+      "name": "VSYS_NVDC",
+      "v_nom_v": 3.85,
+      "v_min_v": 3.5,
+      "v_max_v": 4.42,
+      "i_typ_ma": 1500.0,
+      "i_max_ma": 5000.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 4.6,
+    "courtyard_y_mm": 4.6,
+    "max_height_mm": 0.8,
+    "thermal_theta_ja_degc_per_w": 31.8,
+    "tj_max_degc": 125.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb",
+    "revision": "TI SLUSC86D (Oct 2022)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "fc1f36078cbc019c939b868bc4011db4ecbe000eeafc462d2469d0b1ac55fe00",
+  "mandatory_support_circuits": [
+    "Upstream TPS259470ARPWR 28V OVP eFuse (OVLO=11.5V) + SMBJ24A TVS + 1x GRM32ER71H106KA12L (C69 <=10uF attach cap upstream, C70 downstream of U13)",
+    "W2-D10 C02 charge-voltage ceiling & watchdog architecture: EC firmware locks REG06[7:2] = 010100 -> VREG = 4.160 V (48 mV / 1.14% below 4.208 V default; honest disclosure: TI SLUSC86D §8.5 p.11 tabulates +/-0.5% accuracy only at 4.208 V and 4.352 V, so 4.160 V accuracy is empirically qualified in EVT0) AND sets REG07[5:4] WATCHDOG = 00 (disabling U6 internal watchdog revert to 4.208 V) while STM32U585 hardware IWDG (<= 2 s) resets U3 on EC hang -> drops PC3 to 0 V -> Q11 hardware-inhibits U6.CE_N in < 1 us. Isolated U6-only POR recovery: U6.INT -> EC PD10 (EXTI10) triggers immediate CE_N inhibit + REG06/REG07 write-and-readback verification before re-enabling charging, backed independently by U12 (BQ29700DSET 4.275 V OVP) and certified primary pack PCM",
+    "W2-D10 C01 fail-safe CE_N hardware cutoff: U6.CE_N pulled HIGH to BQ25890.REGN (4.35-6.40 V <= 7.0 V abs max) via 22.0 kOhm +/-1% (137.3 uA @ 4.35V / 153.0 uA @ 4.70V sink margin to V_IH=1.3V, <= 293.8 uA on-state sink), pulled LOW only when BOTH top cascode Q13 (2N7002K-7, driven by U15 TLV1702AIDGKR REGN-powered ratiometric window comparator + 10k/56k/120k divider, V_GS_off <= 0.618V << 0.85V @ 85C) AND bottom cascode Q11 (DMG1012T-7, G=PC3 GPIO_ACTIVE_LOW = 0V inhibit with 100k PD, S=GND, zero REGN path to PC3) are ON — inhibiting charging on hot (<= 43.67C wc across 4.35-6.40V), open-NTC, short-NTC, PC3=0V, EC reset/IWDG, or 1V8_AON=0V while preserving dead-battery VBUS->VSYS NVDC boot",
+    "Dedicated 3rd NTC thermistor RT3 (NCP15XH103F03RC, 10k B=3380K) wired to TS (pin 11) with exact TI SLUSC86D/SLUSCA6 §10.2 REGN divider R_T1=5.23 kOhm (1%) to REGN and R_T2=30.1 kOhm (1%) parallel to GND (ratiometric across REGN=4.35-6.40V for 5V/9V VBUS; leaving RT1 independent on EC PD11 ADC4_IN15 and RT2 dedicated to U15)",
+    "47nF BTST cap (strictly preserve differential rating BTST - SW <= 7.0 V per TI SLUSC86D §8.1 p.9, distinct from BTST <= 20 V and SW <= 16 V wrt GND), 4.7uF 10V REGN cap, 10uF PMID cap, 2.2uH inductor L1 (IHLP2525CZER2R2M01), INT wired to EC PD10 (EXTI10)"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "TS5A3159ADBVR",
+  "manufacturer": "Texas Instruments",
+  "description": "-40\u2103~+85\u2103 1 1.65V~5.5V 100MHz 12ns 12ns 2:1 55pF 700m\u03a9 Bidirectional analog channel\u3001Glitch-free switching SOT-23-6 Analog Switches, Multiplexers ROHS",
+  "category": "Interface",
+  "package": {
+    "name": "SOT-23-6",
+    "mounting": "smd",
+    "pin_count": 6,
+    "pitch_mm": 0.95
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C128405"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C128405",
+      "in_stock_qty": 14939,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.6967
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 0.5688
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 0.5033
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.441
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.3902
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.3705
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "536b2b0cc8042d09e50795f69c1d124872d6ab4a5d2c822987ffc320258120cb",
+    "fetched_at_utc": "2026-10-16T08:07:40Z"
+  },
+  "assets": {
+    "datasheet_url": "https://www.ti.com/cn/lit/ds/symlink/ts5a3159a.pdf",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step"
+  }
+}

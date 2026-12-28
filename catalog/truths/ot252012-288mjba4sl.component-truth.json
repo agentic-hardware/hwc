@@ -1,0 +1,128 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "OT252012.288MJBA4SL",
+  "manufacturer": "YXC Crystal Oscillators",
+  "role": "other",
+  "package": "SMD2520-4P",
+  "package_pad_count": 4,
+  "part_record_sha256": "ddc10129466d34a2b8b0925e5a54b8d21397ada310f00b1ac07dc8c8644b0d85",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "OE_TRISTATE",
+      "direction": "input",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.63,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d155dd2bc59fe81f90c6c434328061beb8159ce3c6d0538de4ce96c34d44b8e5",
+        "page": 2,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "d155dd2bc59fe81f90c6c434328061beb8159ce3c6d0538de4ce96c34d44b8e5",
+        "page": 2,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "OUT_12M288",
+      "direction": "output",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.63,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d155dd2bc59fe81f90c6c434328061beb8159ce3c6d0538de4ce96c34d44b8e5",
+        "page": 2,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "VDD",
+      "direction": "power_in",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.63,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "d155dd2bc59fe81f90c6c434328061beb8159ce3c6d0538de4ce96c34d44b8e5",
+        "page": 2,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VCC_1V8_AUD",
+      "v_nom_v": 1.8,
+      "v_min_v": 1.62,
+      "v_max_v": 3.63,
+      "i_typ_ma": 4.0,
+      "i_max_ma": 10.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 2.9,
+    "courtyard_y_mm": 2.4,
+    "max_height_mm": 1.0,
+    "tj_max_degc": 85.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "d155dd2bc59fe81f90c6c434328061beb8159ce3c6d0538de4ce96c34d44b8e5",
+    "revision": "YXC YSO110TR Datasheet p.2",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "a659e40c624491c03e41a07b3635d09b1034d6a24215b5c129623d31378d7e07",
+  "mandatory_support_circuits": [
+    "12.288 MHz MCLK source for ES8316; Pin 1 OE gated by audio kill switch / EC; 100nF VDD bypass + 22 Ohm series damping"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "PZ254V-11-02P",
+  "manufacturer": "XFCN",
+  "role": "connector",
+  "package": "HDR-1x2-2.54mm-TH",
+  "package_pad_count": 2,
+  "part_record_sha256": "9f270c9610900de9573f23dcd46de3bb499589c82e739e7321b6bc9a1f4205cc",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "P1_UPSTREAM",
+      "direction": "passive",
+      "power_domain": "DFT_RAIL",
+      "abs_min_v": -0.3,
+      "abs_max_v": 250.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "d4cb67e0fd15267bd26f8e782f79b44bc2c8e05fd2ac63c5a88712860c9aacd0",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "P2_DOWNSTREAM",
+      "direction": "passive",
+      "power_domain": "DFT_RAIL",
+      "abs_min_v": -0.3,
+      "abs_max_v": 250.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "d4cb67e0fd15267bd26f8e782f79b44bc2c8e05fd2ac63c5a88712860c9aacd0",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 5.5,
+    "courtyard_y_mm": 3.0,
+    "max_height_mm": 8.6,
+    "tj_max_degc": 105.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "d4cb67e0fd15267bd26f8e782f79b44bc2c8e05fd2ac63c5a88712860c9aacd0",
+    "revision": "XFCN PZ254V-11-02P Datasheet",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "ea4d0799007ebdd3945072bf255d673d2fe87eb05fda85fd8d7993ad9397da41",
+  "mandatory_support_circuits": [
+    "Removable 3A/pin 2.54mm headers strictly limited to <= 2A low-current rails, SMU links, and tamper loop (8x: JP5 1V8_AON, JP6 VDD_3V3_ROT, JP7 VDD_3V3_AON, JP9-JP12 low-current kill-domain SMU links, and J15 NC case-tamper loop header on PC13 TAMP_IN1 pulled up via 1 MOhm to VBAT_EC), mated with 8x XFCN F254D-02-PT-B shunt caps (SH5-SH7, SH9-SH13); all high-current rails (JP1-JP4, JP8, JP13, JP14) use 15 A DB2EVC-5.08-2P-GN / DB2EK-5.08-2P-GN-S"
+  ]
+}

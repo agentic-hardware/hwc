@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "TS3USB221ARSER",
+  "manufacturer": "Texas Instruments",
+  "description": "-40\u2103~+85\u2103 12ns 2.3V~3.6V 250ps 2:1 30ns 6pF 6\u03a9 900MHz USB UQFN-10(1.5x2) Analog Switches - Special Purpose ROHS",
+  "category": "Interface",
+  "package": {
+    "name": "UQFN-10(1.5x2)",
+    "mounting": "qfn",
+    "pin_count": 10,
+    "pitch_mm": 0.4
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C128396"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C128396",
+      "in_stock_qty": 85873,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.2423
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 0.1879
+        },
+        {
+          "qty": 150,
+          "unit_price_usd": 0.1646
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.1354
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.1227
+        },
+        {
+          "qty": 6000,
+          "unit_price_usd": 0.1148
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "bfa54fb3ec105a11d070268453ab7b83eabd31f4c0edee6d8e9fa62b7c11029c",
+    "fetched_at_utc": "2026-10-16T08:07:40Z"
+  },
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/gpn/ts3usb221a",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_DFN_QFN.3dshapes/UQFN-10_1.4x1.8mm_P0.4mm.step"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "SN74LVC1G86DCKR",
+  "manufacturer": "Texas Instruments",
+  "description": "Single 2-Input Exclusive-OR Gate with I_off Partial-Power-Down Protection (1.65V-5.5V), SC-70-5 (DCK) — U69 RoT single-driver mutex XOR (U11.OE = PB1 XOR PB2)",
+  "category": "Logic",
+  "package": {
+    "name": "SC-70-5 (DCK)",
+    "pin_count": 5,
+    "pitch_mm": 0.65,
+    "body_mm": [
+      2.0,
+      1.25,
+      1.1
+    ],
+    "mounting": "smd"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C52350"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    },
+    {
+      "key": "supply_range_v",
+      "value": "1.65V to 5.5V"
+    },
+    {
+      "key": "i_off_supported",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C52350",
+      "in_stock_qty": 111252,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.0653
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.051
+        },
+        {
+          "qty": 300,
+          "unit_price_usd": 0.0438
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.0359
+        },
+        {
+          "qty": 6000,
+          "unit_price_usd": 0.0317
+        },
+        {
+          "qty": 9000,
+          "unit_price_usd": 0.0296
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/sn74lvc1g86.pdf",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "dd4437ec25ff2e1e5beb2fe90a87c378bb87c708897580d99c69053136f319a5",
+    "fetched_at_utc": "2026-10-15T08:29:59Z"
+  }
+}

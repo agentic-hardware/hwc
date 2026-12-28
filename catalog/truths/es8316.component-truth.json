@@ -1,0 +1,676 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "ES8316",
+  "manufacturer": "Everest Semiconductor",
+  "role": "audio_codec",
+  "package": "QFN-32-EP(4x4)",
+  "package_pad_count": 33,
+  "part_record_sha256": "428db7ccd2a07e0fe31542bc0de986e42f49632e1cbff58bec68f2db4be97234",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "mainline",
+      "since_version": "5.3",
+      "driver_path": "sound/soc/codecs/es8316.c"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false,
+    "notes": "Complete 33/33-pin capture (closing Rev C 17/33 missing-pin defect); bipolar ROUT/LOUT protected with bidirectional TPD1E10B06DPYR (D12/D18) + fixed EN 50332-2 ~150 mV analog attenuation pad; MICBIAS routed via U19 TS5A3159ADBVR."
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "CCLK",
+      "direction": "input",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_AUD"
+    },
+    {
+      "pin_id": "2",
+      "name": "MCLK",
+      "direction": "input",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_AUD"
+    },
+    {
+      "pin_id": "3",
+      "name": "DVDD",
+      "direction": "power_in",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.2,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "PVDD",
+      "direction": "power_in",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "DGND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "SCLK",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 6)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_AUD"
+    },
+    {
+      "pin_id": "7",
+      "name": "DSDIN",
+      "direction": "input",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 7)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_AUD"
+    },
+    {
+      "pin_id": "8",
+      "name": "DLRCK",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 8)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_AUD"
+    },
+    {
+      "pin_id": "9",
+      "name": "ASDOUT",
+      "direction": "output",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 9)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_AUD"
+    },
+    {
+      "pin_id": "10",
+      "name": "GPIO1",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 10)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_AUD"
+    },
+    {
+      "pin_id": "11",
+      "name": "GPIO2",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 11)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_AUD"
+    },
+    {
+      "pin_id": "12",
+      "name": "GPIO3",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 12)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_AUD"
+    },
+    {
+      "pin_id": "13",
+      "name": "CPVSSP",
+      "direction": "power_out",
+      "power_domain": "CP_NEG_1V8",
+      "abs_min_v": -2.2,
+      "abs_max_v": 0.3,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 13)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "14",
+      "name": "CPVDD",
+      "direction": "power_in",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.2,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 14)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "15",
+      "name": "CPTOP",
+      "direction": "passive",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.2,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 15)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "16",
+      "name": "CPBOT",
+      "direction": "passive",
+      "power_domain": "CP_NEG_1V8",
+      "abs_min_v": -2.2,
+      "abs_max_v": 2.2,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 16)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "17",
+      "name": "CPGND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 17)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "18",
+      "name": "CPGNDREF",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 18)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "19",
+      "name": "ROUT",
+      "direction": "output",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -2.2,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 19)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "20",
+      "name": "LOUT",
+      "direction": "output",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -2.2,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 20)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "21",
+      "name": "DACVREF",
+      "direction": "output",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 21)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "22",
+      "name": "AVDD",
+      "direction": "power_in",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 22)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "23",
+      "name": "AGND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 23)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "24",
+      "name": "ADCVREF",
+      "direction": "output",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 24)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "25",
+      "name": "VMID",
+      "direction": "output",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 25)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "26",
+      "name": "MICBIAS",
+      "direction": "output",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 26)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "27",
+      "name": "RIN2",
+      "direction": "input",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 27)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "28",
+      "name": "LIN2",
+      "direction": "input",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 28)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "29",
+      "name": "RIN1",
+      "direction": "input",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 29)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "30",
+      "name": "LIN1",
+      "direction": "input",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 30)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "31",
+      "name": "CE0",
+      "direction": "input",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 31)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_AUD"
+    },
+    {
+      "pin_id": "32",
+      "name": "CDATA",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 32)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_AUD"
+    },
+    {
+      "pin_id": "33",
+      "name": "PGND_EP",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+        "page": 4,
+        "table_ref": "ES8316 Rev 6.0 Fig 3 p.4 Pin 33 PGND exposed thermal pad",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VCC_1V8_AUD",
+      "v_nom_v": 1.8,
+      "v_min_v": 1.62,
+      "v_max_v": 1.98,
+      "i_typ_ma": 4.0,
+      "i_max_ma": 15.0,
+      "max_ripple_mvpp": 20.0
+    },
+    {
+      "name": "AVDD_3V3_AUD",
+      "v_nom_v": 3.3,
+      "v_min_v": 2.97,
+      "v_max_v": 3.6,
+      "i_typ_ma": 6.0,
+      "i_max_ma": 25.0,
+      "max_ripple_mvpp": 10.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 4.6,
+    "courtyard_y_mm": 4.6,
+    "max_height_mm": 0.8,
+    "tj_max_degc": 125.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "87fd94615aea6f5ccbc5b20318e4d4de0f2973ecf571b42118b84779bdc1a923",
+    "revision": "Everest ES8316 Rev 6.0 (Sep 2018)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "036d57f4ca89806899156f4a3f615afd11af3273825e96ddd647df4605d590d1",
+  "mandatory_support_circuits": [
+    "1uF flying cap CPTOP-CPBOT (pins 15-16) + 1uF CPVSSP (pin 13) + 1uF decoupling on DACVREF/ADCVREF/VMID/MICBIAS",
+    "Bidirectional ESD diodes (TPD1E10B06DPYR) on bipolar LOUT/ROUT + fixed EN 50332-2 ~150mV attenuation network",
+    "12.288 MHz MCLK oscillator (OT252012.288MJBA4SL) with enable pin + TS5A3159ADBVR mic bias kill switch"
+  ]
+}

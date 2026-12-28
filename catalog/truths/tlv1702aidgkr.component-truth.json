@@ -1,0 +1,211 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "TLV1702AIDGKR",
+  "manufacturer": "Texas Instruments",
+  "role": "other",
+  "package": "VSSOP-8 (DGK)",
+  "package_pad_count": 8,
+  "part_record_sha256": "c12b446a2fa6a0e6cd1a7dc16894aa95737dfe0a079c1cc0f6347abdf1af5853",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "1OUT",
+      "direction": "open_drain",
+      "power_domain": "REGN_LDO",
+      "abs_min_v": -0.5,
+      "abs_max_v": 40.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "182fb45f5b166ce4e32f1b2df7661aa9de4c91ac76958bb4a30016bc23776846",
+        "page": 5,
+        "table_ref": "TI SBOS589D \u00a76 p.5 DGK VSSOP-8 & \u00a77.1 p.6 (pin 1 1OUT open-collector, hot/short inhibit, up to 36V above V-)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "1IN-",
+      "direction": "input",
+      "power_domain": "REGN_LDO",
+      "abs_min_v": -0.5,
+      "abs_max_v": 40.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "182fb45f5b166ce4e32f1b2df7661aa9de4c91ac76958bb4a30016bc23776846",
+        "page": 5,
+        "table_ref": "TI SBOS589D \u00a76 p.5 DGK VSSOP-8 & \u00a77.1 p.6 (pin 2 1IN- = V_REF_HOT = 0.16056*REGN; input diode-clamped to V+/V- +/-0.5V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "1IN+",
+      "direction": "input",
+      "power_domain": "REGN_LDO",
+      "abs_min_v": -0.5,
+      "abs_max_v": 40.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "182fb45f5b166ce4e32f1b2df7661aa9de4c91ac76958bb4a30016bc23776846",
+        "page": 5,
+        "table_ref": "TI SBOS589D \u00a76 p.5 DGK VSSOP-8 & \u00a77.1 p.6 (pin 3 1IN+ = V_NTC via 39.2k R_S + 4.70M ratiometric R_HYS from 1OUT/2OUT)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "V-",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "182fb45f5b166ce4e32f1b2df7661aa9de4c91ac76958bb4a30016bc23776846",
+        "page": 5,
+        "table_ref": "TI SBOS589D \u00a76 p.5 DGK VSSOP-8 (pin 4 V- = GND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "2IN+",
+      "direction": "input",
+      "power_domain": "REGN_LDO",
+      "abs_min_v": -0.5,
+      "abs_max_v": 40.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "182fb45f5b166ce4e32f1b2df7661aa9de4c91ac76958bb4a30016bc23776846",
+        "page": 5,
+        "table_ref": "TI SBOS589D \u00a76 p.5 DGK VSSOP-8 & \u00a77.1 p.6 (pin 5 2IN+ = V_REF_OPEN = 0.54014*REGN; rail-to-rail V_CM=[V-, V+])",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "2IN-",
+      "direction": "input",
+      "power_domain": "REGN_LDO",
+      "abs_min_v": -0.5,
+      "abs_max_v": 40.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "182fb45f5b166ce4e32f1b2df7661aa9de4c91ac76958bb4a30016bc23776846",
+        "page": 5,
+        "table_ref": "TI SBOS589D \u00a76 p.5 DGK VSSOP-8 & \u00a77.1 p.6 (pin 6 2IN- = V_NTC direct; rail-to-rail V_CM=[V-, V+])",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "7",
+      "name": "2OUT",
+      "direction": "open_drain",
+      "power_domain": "REGN_LDO",
+      "abs_min_v": -0.5,
+      "abs_max_v": 40.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "182fb45f5b166ce4e32f1b2df7661aa9de4c91ac76958bb4a30016bc23776846",
+        "page": 5,
+        "table_ref": "TI SBOS589D \u00a76 p.5 DGK VSSOP-8 & \u00a77.1 p.6 (pin 7 2OUT open-collector, open-NTC/cold inhibit)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "V+",
+      "direction": "power_in",
+      "power_domain": "REGN_LDO",
+      "abs_min_v": -0.5,
+      "abs_max_v": 40.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "182fb45f5b166ce4e32f1b2df7661aa9de4c91ac76958bb4a30016bc23776846",
+        "page": 5,
+        "table_ref": "TI SBOS589D \u00a76 p.5 DGK VSSOP-8 & \u00a77.1/\u00a77.3 p.6 (pin 8 V+ = BQ25890 REGN 4.35-6.40V, rated 2.2-36V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "REGN_LDO",
+      "v_nom_v": 5.0,
+      "v_min_v": 2.2,
+      "v_max_v": 36.0,
+      "i_typ_ma": 0.11,
+      "i_max_ma": 0.2
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 5.4,
+    "courtyard_y_mm": 3.4,
+    "max_height_mm": 1.1,
+    "thermal_theta_ja_degc_per_w": 199.0,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r4-hw",
+    "datasheet_sha256": "182fb45f5b166ce4e32f1b2df7661aa9de4c91ac76958bb4a30016bc23776846",
+    "revision": "TI SBOS589D (Jun 2015)",
+    "extracted_at_utc": "2026-12-28T13:20:00Z"
+  },
+  "vendor_step_sha256": "847c4c5023fe1603fbd36900a5dcc4bd3901ba473f71d42c9a469f0236eaadf3",
+  "mandatory_support_circuits": [
+    "W2-D10 / W2-D10a C01 wide-supply rail-to-rail window comparator replacing LM393BIDDFR: powered directly from BQ25890.REGN (4.35-6.40 V across 5V/9V VBUS). Datasheet-Guaranteed (TI SBOS589D \u00a77.6): over -40..+125C V_S=2.2-36V, rail-to-rail V_CM=[V-, V+], V_OS<=+/-5.5 mV, I_B<=20 nA (at tabulated test conditions); at 25C / 36V (100 mV overdrive) V_OL<=600 mV @ 0 mA and <=900 mV @ 4 mA; I_OH=70 nA is TYP (MAX blank). Approved W2-D10a G0 DC Engineering Assumptions (qualified over temp in W2-M3 ngspice + EVT0 Step 5a): 140 nA combined wire-OR output leakage sensitivity (2x 70 nA TYP) and V_OL<=0.90 V over temp at <=0.646 mA << 4 mA",
+    "Fully ratiometric E96 1% divider & REGN-referenced hysteresis (ZERO 1V8_AON tie): RT2 (NCP15XH103F03RC, 10k +/-1%, B=3380K +/-1%) with R_PU_NTC=30.1 kOhm (1%); reference ladder R1=46.4 kOhm / R2=38.3 kOhm / R3=16.2 kOhm (all 1%, R_tot=100.9 kOhm: k_hot=0.16056, k_open=0.54014 -> cold/open trip -4.884C nom); U15A hysteresis R_S=39.2 kOhm (1%, V_NTC->1IN+) + R_HYS=4.70 MOhm (1%, wire-OR 1OUT/2OUT->1IN+, 2IN- direct on V_NTC). Expanded independent 131,072-corner sweep across REGN in [4.35, 6.40] V (all 9 fixed resistors +/-1%, R25/B +/-1%, Vos +/-5.5mV, all 4 comparator input bias currents I1+/I1-/I2+/I2- independently +/-20nA, total output leakage 0 or 140 nA): nominal trip/recovery(V_OL=0V) = 41.88/39.94C (1.94C hys); worst-case hot trip = [40.1448..43.6853C] @ 4.35V (+1.31C margin <45C), [40.1705..43.6573C] @ 4.70V, [40.1897..43.6365C] @ 5.00V, [40.2554..43.5651C] @ 6.40V; paired wc hysteresis >= 1.8268C (@ 0V), >= 1.5645C (@ 0.60V), >= 1.4328C (@ 0.90V) >> 0.80C; short-NTC V_1IN+ <= 51.1 mV << 681.3 mV V_hot_min",
+    "Output cascode drive: wire-OR 1OUT/2OUT pulled to REGN via R_PU_OUT=10.0 kOhm (1%, max U15 sink 0.646 mA << 4 mA) -> R_SER=56.0 kOhm (1%) -> Q13 (2N7002K-7) Gate -> R_PD=120 kOhm (1%) to GND: conservative V_GS_on(wc min) = 2.780V @ 4.35V / 3.004V @ 4.70V / 3.195V @ 5.00V / 4.090V @ 6.40V (all > 2.50V V_GS(th)_max); V_GS_off(wc max) = 0.412V @ V_OL=0.60V and 0.618V @ V_OL=0.90V (strictly << ~0.85V Q13 85C assumed V_GS(th)_min). Q13.Drain pulls U6.CE_N (pulled HIGH to REGN via 22.0 kOhm +/-1%: 137.3 uA @ 4.35V / 153.0 uA @ 4.70V sink margin to V_IH=1.3V) through bottom cascode Q11 (DMG1012T-7, G=PC3 100 kOhm PD, S=GND, zero REGN path to PC3)"
+  ],
+  "decoupling_rules": [
+    {
+      "pin_id": "8",
+      "min_capacitance_uf": 0.1,
+      "max_distance_mm": 3.0,
+      "dielectric": "X7R"
+    }
+  ]
+}

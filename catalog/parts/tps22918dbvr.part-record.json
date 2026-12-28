@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "TPS22918DBVR",
+  "manufacturer": "Texas Instruments",
+  "description": "-40\u2103~+105\u2103 1 1V~5.5V 2A 53m\u03a9 Active High Load Switch SOT-23-6 Power Distribution Switches ROHS",
+  "category": "Power Management (PMIC)",
+  "package": {
+    "name": "SOT-23-6",
+    "mounting": "smd",
+    "pin_count": 6,
+    "pitch_mm": 0.95
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C131941"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C131941",
+      "in_stock_qty": 61234,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.3511
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 0.2646
+        },
+        {
+          "qty": 150,
+          "unit_price_usd": 0.2276
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.1661
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.1456
+        },
+        {
+          "qty": 6000,
+          "unit_price_usd": 0.1331
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "81c01f80538368f29fccd986b665440410e46325e04ff4e28e699de7cb2b9831",
+    "fetched_at_utc": "2026-10-16T08:12:21Z"
+  },
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/gpn/tps22918",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step"
+  }
+}

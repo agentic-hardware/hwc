@@ -1,0 +1,90 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "BZT52C5V1S-7-F",
+  "manufacturer": "Diodes Incorporated",
+  "role": "passive",
+  "package": "SOD-323",
+  "package_pad_count": 2,
+  "part_record_sha256": "655b8daf5c3c756ebe5cd918c8d50625c10dbe37f949a3b024f33f92ec108929",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "K",
+      "direction": "passive",
+      "power_domain": "VBUS_RAW",
+      "abs_min_v": -0.9,
+      "abs_max_v": 5.4,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "2c741d3bc71639b70c60d6a7aa891bf334b893def155516d1987a0e20fb329af",
+        "page": 1,
+        "table_ref": "Diodes Inc DS30093 Rev. 20-2 p.1-2 & p.4 SOD323 (Pin 1 = K cathode with cathode band, matching KiCad Device:D_Zener and Diode_SMD:D_SOD-323; VZ = 5.1 V nom [4.8-5.4 V] @ 5 mA)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "A",
+      "direction": "passive",
+      "power_domain": "GND",
+      "abs_min_v": -0.9,
+      "abs_max_v": 5.4,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "2c741d3bc71639b70c60d6a7aa891bf334b893def155516d1987a0e20fb329af",
+        "page": 1,
+        "table_ref": "Diodes Inc DS30093 Rev. 20-2 p.1-2 & p.4 SOD323 (Pin 2 = A anode to GND, matching KiCad Device:D_Zener and Diode_SMD:D_SOD-323)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.2,
+    "courtyard_y_mm": 1.8,
+    "max_height_mm": 1.1,
+    "thermal_theta_ja_degc_per_w": 625.0,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m3-r2-bom-sec",
+    "datasheet_sha256": "2c741d3bc71639b70c60d6a7aa891bf334b893def155516d1987a0e20fb329af",
+    "revision": "Diodes Inc DS30093 Rev. 20-2 (Feb 2017)",
+    "extracted_at_utc": "2026-12-28T15:20:00Z"
+  },
+  "vendor_step_sha256": "cd8619b2119cd95683a2c5e660ab4f2d4db674f696cd6f9e9756f221171a214d",
+  "passive_spec": {
+    "v_rwm_v": 2.0,
+    "v_clamp_v": 5.4,
+    "v_rated_v": 5.1,
+    "bidirectional": false
+  },
+  "mandatory_support_circuits": [
+    "W2-D12 A06 D4 EN_UVLO clamp on U13 (TPS259470ARPWR pin 1): cathode (pin 1) tied to U13.1 EN_UVLO divider tap (R10=100k / R11=38.3k, V_UVLO=4.333 V nom, wc [4.16, 4.51] V < 4.75 V), anode (pin 2) to GND. Clamps U13.1 strictly <= 5.4 V << 6.5 V abs max even under 28 V DC fault or 38.9 V SMBJ24A surge (max current (38.9-5.1)/100k = 0.34 mA, Pd <= 1.8 mW << 200 mW; IR <= 1 uA @ 2.0 V negligibly perturbs 1.20 V UVLO tap at 4.33 V)"
+  ]
+}

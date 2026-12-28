@@ -1,0 +1,102 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "TLV1702AIDGKR",
+  "manufacturer": "Texas Instruments",
+  "description": "Dual 2.2V-36V MicroPower Rail-to-Rail-Input Open-Collector Comparator (+/-5.5mV max Vos, <=20nA Ib, -40..+125C), VSSOP-8 (DGK) — U15 REGN-powered ratiometric 45C + open/short NTC window cutoff",
+  "category": "Integrated Circuits (ICs)",
+  "package": {
+    "name": "VSSOP-8 (DGK)",
+    "pin_count": 8,
+    "pitch_mm": 0.65,
+    "body_mm": [
+      3.0,
+      3.0,
+      1.1
+    ],
+    "mounting": "smd"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C2870937"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    },
+    {
+      "key": "supply_range_v",
+      "value": "2.2V to 36V"
+    },
+    {
+      "key": "output_type",
+      "value": "open_collector"
+    },
+    {
+      "key": "rail_to_rail_input",
+      "value": true
+    },
+    {
+      "key": "vos_max_over_temp_mv",
+      "value": 5.5,
+      "unit": "mV"
+    },
+    {
+      "key": "ib_max_over_temp_na",
+      "value": 20.0,
+      "unit": "nA"
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C2870937",
+      "in_stock_qty": 2053,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 1.1048
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 0.9196
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 0.7475
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.6327
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.5819
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.559
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/tlv1702.pdf",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_SO.3dshapes/MSOP-8_3x3mm_P0.65mm.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "7baf9250dd8ebf6dace92bc0896669979f8d5b25aa08b6d7acc1ca3758ec34a1",
+    "fetched_at_utc": "2026-11-18T19:37:25Z"
+  }
+}

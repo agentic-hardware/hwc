@@ -1,0 +1,174 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "PCM12SMTR",
+  "manufacturer": "C&K",
+  "role": "other",
+  "package": "SMD-SPDT-SLIDE",
+  "package_pad_count": 7,
+  "part_record_sha256": "c0b0168892c3d938434806e657b1458ea61e82d41e51ccf008c42499a52e8786",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "POS1_THROW",
+      "direction": "passive",
+      "power_domain": "KILL_SW",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "b7be9ce3968847b3a7374b3101c8e75eb81f0b322ec030844288103869208d04",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "COM_POLE",
+      "direction": "passive",
+      "power_domain": "KILL_SW",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "b7be9ce3968847b3a7374b3101c8e75eb81f0b322ec030844288103869208d04",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "POS2_THROW",
+      "direction": "passive",
+      "power_domain": "KILL_SW",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "b7be9ce3968847b3a7374b3101c8e75eb81f0b322ec030844288103869208d04",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "S1",
+      "name": "SHIELD_1",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b7be9ce3968847b3a7374b3101c8e75eb81f0b322ec030844288103869208d04",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin S1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "S2",
+      "name": "SHIELD_2",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b7be9ce3968847b3a7374b3101c8e75eb81f0b322ec030844288103869208d04",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin S2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "S3",
+      "name": "SHIELD_3",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b7be9ce3968847b3a7374b3101c8e75eb81f0b322ec030844288103869208d04",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin S3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "S4",
+      "name": "SHIELD_4",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b7be9ce3968847b3a7374b3101c8e75eb81f0b322ec030844288103869208d04",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin S4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 7.5,
+    "courtyard_y_mm": 3.5,
+    "max_height_mm": 1.4,
+    "tj_max_degc": 85.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "b7be9ce3968847b3a7374b3101c8e75eb81f0b322ec030844288103869208d04",
+    "revision": "C&K PCM Series Datasheet p.I-44",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "a10ea113b1599b80249c9f289ca60875d1442ab8e7b62a025b047afe6e77cf92",
+  "mandatory_support_circuits": [
+    "5x physical kill switches (SW1 cellular power cut, SW2 Wi-Fi/BT, SW3 mic/audio bias, SW4 cameras, SW5 cellular W_DISABLE2# pin 26)",
+    "Each switch status buffered via I_off SN74LVC1T45DBVR to EC; per-kill-domain removable SMU link for <= 50 uA guarded leakage test"
+  ]
+}

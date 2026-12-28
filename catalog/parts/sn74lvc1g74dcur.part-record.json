@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "SN74LVC1G74DCUR",
+  "manufacturer": "Texas Instruments",
+  "description": "-40\u2103~+125\u2103 1 1 1.1ns 1.65V~5.5V 10uA 200MHz 32mA 32mA 500ps 5pF 6.4ns@5V,50pF 74LVC Series Complementary D-Type Rising Edge Set and Reset VSSOP-8 Flip Flops ROHS",
+  "category": "Logic",
+  "package": {
+    "name": "VSSOP-8-0.5mm",
+    "mounting": "smd",
+    "pin_count": 8,
+    "pitch_mm": 0.5
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C70285"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C70285",
+      "in_stock_qty": 10342,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.298
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 0.2403
+        },
+        {
+          "qty": 150,
+          "unit_price_usd": 0.2156
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.1678
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.1541
+        },
+        {
+          "qty": 6000,
+          "unit_price_usd": 0.1458
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "48a36470c6394b99c65898c551a57ef7b320870758d7484df61967683fc8e86b",
+    "fetched_at_utc": "2026-10-15T08:35:09Z"
+  },
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/gpn/sn74lvc1g74",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step"
+  }
+}

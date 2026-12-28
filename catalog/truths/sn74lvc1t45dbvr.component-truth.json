@@ -1,0 +1,175 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "SN74LVC1T45DBVR",
+  "manufacturer": "Texas Instruments",
+  "role": "bus_isolator",
+  "package": "SOT-23-6",
+  "package_pad_count": 6,
+  "part_record_sha256": "ea07cd82e3f7c6194c2e855b40325adf736bff941baf883d4e34bf954bb0755c",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "VCCA",
+      "direction": "power_in",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "e6fbd8400161399554fe905326e73236e74bb3af0b546ea1942deed14310536e",
+        "page": 2,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "e6fbd8400161399554fe905326e73236e74bb3af0b546ea1942deed14310536e",
+        "page": 2,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "A",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e6fbd8400161399554fe905326e73236e74bb3af0b546ea1942deed14310536e",
+        "page": 2,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "4",
+      "name": "B",
+      "direction": "bidir",
+      "power_domain": "DOMAIN_B",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e6fbd8400161399554fe905326e73236e74bb3af0b546ea1942deed14310536e",
+        "page": 2,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "DOMAIN_B"
+    },
+    {
+      "pin_id": "5",
+      "name": "DIR",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e6fbd8400161399554fe905326e73236e74bb3af0b546ea1942deed14310536e",
+        "page": 2,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "VCCB",
+      "direction": "power_in",
+      "power_domain": "DOMAIN_B",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "e6fbd8400161399554fe905326e73236e74bb3af0b546ea1942deed14310536e",
+        "page": 2,
+        "table_ref": "Datasheet Pin Functions (pin 6)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "1V8_AON",
+      "v_nom_v": 1.8,
+      "v_min_v": 1.65,
+      "v_max_v": 5.5,
+      "i_typ_ma": 0.004,
+      "i_max_ma": 0.5
+    },
+    {
+      "name": "DOMAIN_B",
+      "v_nom_v": 1.8,
+      "v_min_v": 1.65,
+      "v_max_v": 5.5,
+      "i_typ_ma": 0.004,
+      "i_max_ma": 0.5
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.4,
+    "courtyard_y_mm": 3.2,
+    "max_height_mm": 1.45,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "e6fbd8400161399554fe905326e73236e74bb3af0b546ea1942deed14310536e",
+    "revision": "TI SCES515N (Jun 2024)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "c9fe686b4d1b56927a41fa84a9bc1efb61d8a45a123a3db43bcaa05c2891d635",
+  "mandatory_support_circuits": [
+    "TI SCES515N I_off partial-power-down rated (<= 5 uA when VCCA or VCCB = 0V) across 9x kill-switch, audio-mux, and 3.3V/S0 GPIO boundaries (U75-U83); 100nF bypass on VCCA and VCCB",
+    "W2-D10 C2-11 audio-boundary locks: U77 strictly VCCA=1V8_AON, VCCB=AVDD_3V3_AUD, DIR=LOW (B->A, shifting SW3 AVDD_3V3_AUD mic-kill status to EC PC8 without back-feeding 1V8_AON); U83 strictly VCCA=1V8_AON, VCCB=AVDD_3V3_AUD, DIR=HIGH (A->B, shifting EC PB5 1.8V audio-mux select to 3.3V >= 2.4V V_IH for U45.IN)"
+  ]
+}

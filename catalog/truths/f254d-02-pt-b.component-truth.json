@@ -1,0 +1,82 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "F254D-02-PT-B",
+  "manufacturer": "XFCN",
+  "role": "connector",
+  "package": "Jumper Shunt 1x2P 2.54mm (H=6.0mm)",
+  "package_pad_count": 2,
+  "part_record_sha256": "865e65a815ebcd046d366952d67ff6b39bb3fe5f13bacc040cbb33accd4e73b2",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "SHUNT_1",
+      "direction": "passive",
+      "power_domain": "LOW_CURRENT_RAIL",
+      "abs_min_v": -0.3,
+      "abs_max_v": 30.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "195e919c631c9bba481e136ed3d776519e2929bfaaceea2eec8abab078bfd396",
+        "page": 1,
+        "table_ref": "XFCN F254D-02-PT-B Rev A1 p.1 (contact 1, 3A rated)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "SHUNT_2",
+      "direction": "passive",
+      "power_domain": "LOW_CURRENT_RAIL",
+      "abs_min_v": -0.3,
+      "abs_max_v": 30.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "195e919c631c9bba481e136ed3d776519e2929bfaaceea2eec8abab078bfd396",
+        "page": 1,
+        "table_ref": "XFCN F254D-02-PT-B Rev A1 p.1 (contact 2, internally shorted to 1, <=20 mOhm)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 5.5,
+    "courtyard_y_mm": 2.9,
+    "max_height_mm": 6.2
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "195e919c631c9bba481e136ed3d776519e2929bfaaceea2eec8abab078bfd396",
+    "revision": "XFCN F254D-02-PT-B Rev A1 (2024.08.19)",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "2ba6aa82de97b2d4407494139b38eca040f254144e7fec2dd853e04cc27e9860",
+  "mandatory_support_circuits": [
+    "8x 3 A open-top 2.54mm jumper shunt caps (SH5-SH7, SH9-SH12 on <= 2 A low-current DFT links JP5-JP7 and JP9-JP12, plus SH13 default closed NC case-tamper loop shunt on J15 / PC13 TAMP_IN1); never used on high-current rails"
+  ]
+}

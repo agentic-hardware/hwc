@@ -1,0 +1,80 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "Q13FC13500003",
+  "manufacturer": "Seiko Epson",
+  "description": "Seiko Epson FC-135 32.768 kHz +/-20ppm 9pF 70kOhm ESR Tuning-Fork SMD Crystal (3.2x1.5mm) for STM32U585VIT6 LSE RTC/TAMP_IN1",
+  "category": "Crystals, Oscillators, Resonators",
+  "package": {
+    "name": "SMD3215-2P (3.2x1.5)",
+    "pin_count": 2,
+    "pitch_mm": 2.5,
+    "body_mm": [
+      3.2,
+      1.5,
+      0.8
+    ],
+    "mounting": "smd"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C99010"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C99010",
+      "in_stock_qty": 46015,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.2043
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 0.1631
+        },
+        {
+          "qty": 150,
+          "unit_price_usd": 0.1454
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.1235
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.0961
+        },
+        {
+          "qty": 6000,
+          "unit_price_usd": 0.0902
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588881950010040320",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Crystal.3dshapes/Crystal_SMD_3215-2Pin_3.2x1.5mm.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "4a1d11d8ab49a1998043288ecbb64178244025fcd7413e841a88360459403606",
+    "fetched_at_utc": "2026-10-15T22:10:02Z"
+  }
+}

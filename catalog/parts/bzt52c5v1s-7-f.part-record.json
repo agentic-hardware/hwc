@@ -1,0 +1,109 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "BZT52C5V1S-7-F",
+  "manufacturer": "Diodes Incorporated",
+  "description": "5.1V (4.8V-5.4V @ 5mA) 200mW +/-5% Surface Mount Zener Diode, Zzt<=60 Ohm, Zzk<=480 Ohm @ 1mA, IR<=1uA @ 2V, -65C to +150C, SOD-323 — D4 EN_UVLO clamp on U13 TPS259470ARPWR (<=5.4V << 6.5V abs max at 28V/38.9V VBUS)",
+  "category": "Circuit Protection",
+  "package": {
+    "name": "SOD-323",
+    "pin_count": 2,
+    "body_mm": [
+      1.7,
+      1.3,
+      1.1
+    ],
+    "mounting": "smd"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C151348"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    },
+    {
+      "key": "vz_nom_v",
+      "value": 5.1,
+      "unit": "V"
+    },
+    {
+      "key": "vz_min_v",
+      "value": 4.8,
+      "unit": "V"
+    },
+    {
+      "key": "vz_max_v",
+      "value": 5.4,
+      "unit": "V"
+    },
+    {
+      "key": "pd_max_mw",
+      "value": 200.0,
+      "unit": "mW"
+    },
+    {
+      "key": "ir_max_2v_ua",
+      "value": 1.0,
+      "unit": "uA"
+    },
+    {
+      "key": "zzt_max_ohm",
+      "value": 60.0,
+      "unit": "Ohm"
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C151348",
+      "in_stock_qty": 61656,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.0355
+        },
+        {
+          "qty": 200,
+          "unit_price_usd": 0.0279
+        },
+        {
+          "qty": 600,
+          "unit_price_usd": 0.0237
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.021
+        },
+        {
+          "qty": 9000,
+          "unit_price_usd": 0.0189
+        },
+        {
+          "qty": 21000,
+          "unit_price_usd": 0.0178
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://www.diodes.com/assets/Datasheets/ds30093.pdf",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Diode_SMD.3dshapes/D_SOD-323.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "68c1819ef67e2d7b2f147087bf3f3b39084d33945b58aec307784f94b1d3112f",
+    "fetched_at_utc": "2026-10-16T15:37:33Z"
+  }
+}

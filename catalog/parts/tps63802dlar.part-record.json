@@ -1,0 +1,89 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "TPS63802DLAR",
+  "manufacturer": "Texas Instruments",
+  "description": "2-A High-Efficiency Buck-Boost Converter (1.3V-5.5V In, 3.3V Out >= 2A at VIN >= 2.3V, 11uA Iq), VSON-10-HR (DLA)",
+  "category": "Power Management (PMIC)",
+  "package": {
+    "name": "VSON-10-HR(2x3)",
+    "pin_count": 10,
+    "pitch_mm": 0.5,
+    "body_mm": [
+      3.0,
+      2.0,
+      1.0
+    ],
+    "mounting": "qfn"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C2845237"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    },
+    {
+      "key": "i_out_max_a_at_vin_3v5_vout_3v3",
+      "value": 2.0,
+      "unit": "A"
+    },
+    {
+      "key": "vin_range_v",
+      "value": "1.3V to 5.5V (startup > 1.8V)"
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C2845237",
+      "in_stock_qty": 17618,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.9245
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 0.7786
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 0.677
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.5934
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.5655
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.5508
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/tps63802.pdf",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_SON.3dshapes/WSON-10-1EP_2x3mm_P0.5mm_EP0.84x2.4mm.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "b3a3947b0dac29d5e6fe109ab3eb6135221e9af72d28af6e02ed20c9c609bffd",
+    "fetched_at_utc": "2026-11-18T11:42:19Z"
+  }
+}

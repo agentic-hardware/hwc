@@ -1,0 +1,190 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "PM254-1-08-Z-8.5",
+  "manufacturer": "HCTL",
+  "role": "connector",
+  "package": "Female Header 1x8P 2.54mm THT (H=8.5mm)",
+  "package_pad_count": 8,
+  "part_record_sha256": "89199ee0af18ecb933ac18fb5a7f1297ae9da46eea7b325f9a2b3f2fdfdda582",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "P1",
+      "direction": "passive",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "b6b002c4b204d95857a0d2db9a678176c7979da89e4b145a08682255073246cd",
+        "page": 1,
+        "table_ref": "HCTL PM254-1-N-Z-8.5 Rev A p.1 (pin 1, 3A rated)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "P2",
+      "direction": "passive",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "b6b002c4b204d95857a0d2db9a678176c7979da89e4b145a08682255073246cd",
+        "page": 1,
+        "table_ref": "HCTL PM254-1-N-Z-8.5 Rev A p.1 (pin 2, 3A rated)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "P3",
+      "direction": "passive",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "b6b002c4b204d95857a0d2db9a678176c7979da89e4b145a08682255073246cd",
+        "page": 1,
+        "table_ref": "HCTL PM254-1-N-Z-8.5 Rev A p.1 (pin 3, 3A rated)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "P4",
+      "direction": "passive",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "b6b002c4b204d95857a0d2db9a678176c7979da89e4b145a08682255073246cd",
+        "page": 1,
+        "table_ref": "HCTL PM254-1-N-Z-8.5 Rev A p.1 (pin 4, 3A rated)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "P5",
+      "direction": "passive",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "b6b002c4b204d95857a0d2db9a678176c7979da89e4b145a08682255073246cd",
+        "page": 1,
+        "table_ref": "HCTL PM254-1-N-Z-8.5 Rev A p.1 (pin 5, 3A rated)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "P6",
+      "direction": "passive",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "b6b002c4b204d95857a0d2db9a678176c7979da89e4b145a08682255073246cd",
+        "page": 1,
+        "table_ref": "HCTL PM254-1-N-Z-8.5 Rev A p.1 (pin 6, 3A rated)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "7",
+      "name": "P7",
+      "direction": "passive",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "b6b002c4b204d95857a0d2db9a678176c7979da89e4b145a08682255073246cd",
+        "page": 1,
+        "table_ref": "HCTL PM254-1-N-Z-8.5 Rev A p.1 (pin 7, 3A rated)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "P8",
+      "direction": "passive",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "b6b002c4b204d95857a0d2db9a678176c7979da89e4b145a08682255073246cd",
+        "page": 1,
+        "table_ref": "HCTL PM254-1-N-Z-8.5 Rev A p.1 (pin 8, 3A rated)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 21.3,
+    "courtyard_y_mm": 3.1,
+    "max_height_mm": 8.7
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "b6b002c4b204d95857a0d2db9a678176c7979da89e4b145a08682255073246cd",
+    "revision": "HCTL PM254-1-N-Z-8.5 Rev A",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "ea08834e672b1f96115f4d51e8db44b9d653dd2798afb956a0277425663d5832",
+  "mandatory_support_circuits": [
+    "Pair of 1x8 2.54mm female headers (J13 left bank, J14 right bank, 22.86mm row spacing) hosting U2 MIKROE-6559 TROPIC01 Click board on Track B"
+  ]
+}

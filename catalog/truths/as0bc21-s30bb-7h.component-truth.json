@@ -1,0 +1,1331 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "AS0BC21-S30BB-7H",
+  "manufacturer": "Foxconn",
+  "role": "connector",
+  "package": "M.2-KEY-B-67P-H3.0",
+  "package_pad_count": 69,
+  "part_record_sha256": "ea3b622a3f1fbafa1bfc81d51a8fc6b88509409244f6f29096923caf7e43eb65",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "CONFIG_3",
+      "direction": "input",
+      "power_domain": "MODEM_1V8",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 1 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (CONFIG_3) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "VBAT_3V8_1",
+      "direction": "power_in",
+      "power_domain": "VCC_3V8_MODEM",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.4,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 2 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (VBAT_3V8_1) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "GND_3",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 3 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (GND_3) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "VBAT_3V8_2",
+      "direction": "power_in",
+      "power_domain": "VCC_3V8_MODEM",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.4,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 4 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (VBAT_3V8_2) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "GND_5",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 5 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (GND_5) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "FULL_CARD_POWER_OFF_N",
+      "direction": "input",
+      "power_domain": "MODEM_1V8",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 6 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (FULL_CARD_POWER_OFF_N) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "7",
+      "name": "USB_D+",
+      "direction": "bidir",
+      "power_domain": "USB20_HOST1",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 7 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (USB_D+) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "W_DISABLE1_N",
+      "direction": "input",
+      "power_domain": "MODEM_1V8",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 8 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (W_DISABLE1_N) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "9",
+      "name": "USB_D-",
+      "direction": "bidir",
+      "power_domain": "USB20_HOST1",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 9 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (USB_D-) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "10",
+      "name": "WWAN_LED_N",
+      "direction": "open_drain",
+      "power_domain": "MODEM_1V8",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 10 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (WWAN_LED_N) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "11",
+      "name": "GND_11",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 11 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (GND_11) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "20",
+      "name": "PCM_CLK_DNP_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 20 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B v1 routes voice via USB audio and leaves PCM pin 20 (PCM_CLK_DNP_NC) as DNP test-pad reservation; verify per-SKU RM520N-GL / FN990A28 Hardware Design manual at G2."
+    },
+    {
+      "pin_id": "21",
+      "name": "CONFIG_0",
+      "direction": "input",
+      "power_domain": "MODEM_1V8",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 21 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (CONFIG_0) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "22",
+      "name": "PCM_RX_DNP_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 22 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B v1 routes voice via USB audio and leaves PCM pin 22 (PCM_RX_DNP_NC) as DNP test-pad reservation; verify per-SKU RM520N-GL / FN990A28 Hardware Design manual at G2."
+    },
+    {
+      "pin_id": "23",
+      "name": "WAKE_ON_WWAN_N",
+      "direction": "open_drain",
+      "power_domain": "MODEM_1V8",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 23 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (WAKE_ON_WWAN_N) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "24",
+      "name": "PCM_TX_1V8_DNP_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 24 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B v1 routes voice via USB audio and leaves PCM pin 24 (PCM_TX_1V8_DNP_NC) as DNP test-pad reservation; verify per-SKU RM520N-GL / FN990A28 Hardware Design manual at G2."
+    },
+    {
+      "pin_id": "25",
+      "name": "DPR_N_SAR",
+      "direction": "input",
+      "power_domain": "MODEM_1V8",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 25 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (DPR_N_SAR) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "26",
+      "name": "W_DISABLE2_N_SW5",
+      "direction": "input",
+      "power_domain": "MODEM_1V8",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 26 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (W_DISABLE2_N_SW5) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "27",
+      "name": "GND_27",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 27 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (GND_27) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "28",
+      "name": "PCM_SYNC_DNP_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 28 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B v1 routes voice via USB audio and leaves PCM pin 28 (PCM_SYNC_DNP_NC) as DNP test-pad reservation; verify per-SKU RM520N-GL / FN990A28 Hardware Design manual at G2."
+    },
+    {
+      "pin_id": "29",
+      "name": "USB3_RX_N",
+      "direction": "input",
+      "power_domain": "USB30_2",
+      "abs_min_v": -0.3,
+      "abs_max_v": 1.8,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 29 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (USB3_RX_N) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "30",
+      "name": "UIM1_RESET",
+      "direction": "output",
+      "power_domain": "UIM1_PWR",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 30 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (UIM1_RESET) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "31",
+      "name": "USB3_RX_P",
+      "direction": "input",
+      "power_domain": "USB30_2",
+      "abs_min_v": -0.3,
+      "abs_max_v": 1.8,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 31 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (USB3_RX_P) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "32",
+      "name": "UIM1_CLK",
+      "direction": "output",
+      "power_domain": "UIM1_PWR",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 32 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (UIM1_CLK) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "33",
+      "name": "GND_33",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 33 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (GND_33) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "34",
+      "name": "UIM1_DATA",
+      "direction": "bidir",
+      "power_domain": "UIM1_PWR",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 34 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (UIM1_DATA) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "35",
+      "name": "USB3_TX_N",
+      "direction": "output",
+      "power_domain": "USB30_2",
+      "abs_min_v": -0.3,
+      "abs_max_v": 1.8,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 35 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (USB3_TX_N) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "36",
+      "name": "UIM1_PWR",
+      "direction": "power_out",
+      "power_domain": "UIM1_PWR",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 36 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (UIM1_PWR) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "37",
+      "name": "USB3_TX_P",
+      "direction": "output",
+      "power_domain": "USB30_2",
+      "abs_min_v": -0.3,
+      "abs_max_v": 1.8,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 37 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (USB3_TX_P) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "38",
+      "name": "DEVSLP_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 38 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "MODULE_RESERVED_PENDING_SKU_LOCK (not Foxconn mechanical NC): PCI-SIG M.2 Key-B WWAN reserved/DEVSLP pin 38 (DEVSLP_NC); confirm exact per-SKU NC/DNP behavior in RM520N-GL and FN990A28 Hardware Design manuals at G2."
+    },
+    {
+      "pin_id": "39",
+      "name": "GND_39",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 39 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (GND_39) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "40",
+      "name": "UIM2_DET_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 40 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B single-SIM v1 policy leaves secondary UIM2 pin 40 (UIM2_DET_NC) unrouted on carrier (UIM1 wired to J9 SMN-303); physical socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "41",
+      "name": "PCIE_PERN0_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 41 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): ADR 0010 + ADR 0012 §2 zero-DMA USB-only modem lock deliberately leaves PCIe pin 41 (PCIE_PERN0_NC) unrouted on Track B carrier; socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "42",
+      "name": "UIM2_DATA_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 42 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B single-SIM v1 policy leaves secondary UIM2 pin 42 (UIM2_DATA_NC) unrouted on carrier (UIM1 wired to J9 SMN-303); physical socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "43",
+      "name": "PCIE_PERP0_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 43 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): ADR 0010 + ADR 0012 §2 zero-DMA USB-only modem lock deliberately leaves PCIe pin 43 (PCIE_PERP0_NC) unrouted on Track B carrier; socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "44",
+      "name": "UIM2_CLK_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 44 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B single-SIM v1 policy leaves secondary UIM2 pin 44 (UIM2_CLK_NC) unrouted on carrier (UIM1 wired to J9 SMN-303); physical socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "45",
+      "name": "GND_45",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 45 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (GND_45) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "46",
+      "name": "UIM2_RST_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 46 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B single-SIM v1 policy leaves secondary UIM2 pin 46 (UIM2_RST_NC) unrouted on carrier (UIM1 wired to J9 SMN-303); physical socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "47",
+      "name": "PCIE_PETN0_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 47 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): ADR 0010 + ADR 0012 §2 zero-DMA USB-only modem lock deliberately leaves PCIe pin 47 (PCIE_PETN0_NC) unrouted on Track B carrier; socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "48",
+      "name": "UIM2_PWR_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 48 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B single-SIM v1 policy leaves secondary UIM2 pin 48 (UIM2_PWR_NC) unrouted on carrier (UIM1 wired to J9 SMN-303); physical socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "49",
+      "name": "PCIE_PETP0_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 49 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): ADR 0010 + ADR 0012 §2 zero-DMA USB-only modem lock deliberately leaves PCIe pin 49 (PCIE_PETP0_NC) unrouted on Track B carrier; socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "50",
+      "name": "PCIE_PERST_N_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 50 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): ADR 0010 + ADR 0012 §2 zero-DMA USB-only modem lock deliberately leaves PCIe pin 50 (PCIE_PERST_N_NC) unrouted on Track B carrier; socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "51",
+      "name": "GND_51",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 51 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (GND_51) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "52",
+      "name": "PCIE_CLKREQ_N_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 52 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): ADR 0010 + ADR 0012 §2 zero-DMA USB-only modem lock deliberately leaves PCIe pin 52 (PCIE_CLKREQ_N_NC) unrouted on Track B carrier; socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "53",
+      "name": "PCIE_REFCLKN_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 53 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): ADR 0010 + ADR 0012 §2 zero-DMA USB-only modem lock deliberately leaves PCIe pin 53 (PCIE_REFCLKN_NC) unrouted on Track B carrier; socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "54",
+      "name": "PCIE_PEWAKE_N_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 54 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): ADR 0010 + ADR 0012 §2 zero-DMA USB-only modem lock deliberately leaves PCIe pin 54 (PCIE_PEWAKE_N_NC) unrouted on Track B carrier; socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "55",
+      "name": "PCIE_REFCLKP_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 55 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): ADR 0010 + ADR 0012 §2 zero-DMA USB-only modem lock deliberately leaves PCIe pin 55 (PCIE_REFCLKP_NC) unrouted on Track B carrier; socket contact exists per Foxconn DWG 317-0000-2149 Rev C."
+    },
+    {
+      "pin_id": "56",
+      "name": "RF_COEX_NC_56",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 56 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "MODULE_RESERVED_PENDING_SKU_LOCK (not Foxconn mechanical NC): PCI-SIG M.2 Key-B WWAN reserved/DEVSLP pin 56 (RF_COEX_NC_56); confirm exact per-SKU NC/DNP behavior in RM520N-GL and FN990A28 Hardware Design manuals at G2."
+    },
+    {
+      "pin_id": "57",
+      "name": "GND_57",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 57 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (GND_57) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "58",
+      "name": "RF_COEX_NC_58",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 58 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "MODULE_RESERVED_PENDING_SKU_LOCK (not Foxconn mechanical NC): PCI-SIG M.2 Key-B WWAN reserved/DEVSLP pin 58 (RF_COEX_NC_58); confirm exact per-SKU NC/DNP behavior in RM520N-GL and FN990A28 Hardware Design manuals at G2."
+    },
+    {
+      "pin_id": "59",
+      "name": "ANTCTL0_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 59 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B bench carrier leaves optional WWAN tuner/coex/clk pin 59 (ANTCTL0_NC) unrouted; verify exact unused-pin pull/float rule in RM520N-GL & FN990A28 Hardware Design manuals before G2."
+    },
+    {
+      "pin_id": "60",
+      "name": "COEX3_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 60 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B bench carrier leaves optional WWAN tuner/coex/clk pin 60 (COEX3_NC) unrouted; verify exact unused-pin pull/float rule in RM520N-GL & FN990A28 Hardware Design manuals before G2."
+    },
+    {
+      "pin_id": "61",
+      "name": "ANTCTL1_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 61 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B bench carrier leaves optional WWAN tuner/coex/clk pin 61 (ANTCTL1_NC) unrouted; verify exact unused-pin pull/float rule in RM520N-GL & FN990A28 Hardware Design manuals before G2."
+    },
+    {
+      "pin_id": "62",
+      "name": "COEX_RXD_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 62 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B bench carrier leaves optional WWAN tuner/coex/clk pin 62 (COEX_RXD_NC) unrouted; verify exact unused-pin pull/float rule in RM520N-GL & FN990A28 Hardware Design manuals before G2."
+    },
+    {
+      "pin_id": "63",
+      "name": "ANTCTL2_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 63 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B bench carrier leaves optional WWAN tuner/coex/clk pin 63 (ANTCTL2_NC) unrouted; verify exact unused-pin pull/float rule in RM520N-GL & FN990A28 Hardware Design manuals before G2."
+    },
+    {
+      "pin_id": "64",
+      "name": "COEX_TXD_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 64 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B bench carrier leaves optional WWAN tuner/coex/clk pin 64 (COEX_TXD_NC) unrouted; verify exact unused-pin pull/float rule in RM520N-GL & FN990A28 Hardware Design manuals before G2."
+    },
+    {
+      "pin_id": "65",
+      "name": "ANTCTL3_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 65 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B bench carrier leaves optional WWAN tuner/coex/clk pin 65 (ANTCTL3_NC) unrouted; verify exact unused-pin pull/float rule in RM520N-GL & FN990A28 Hardware Design manuals before G2."
+    },
+    {
+      "pin_id": "66",
+      "name": "UIM1_DETECT",
+      "direction": "input",
+      "power_domain": "UIM1_PWR",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 66 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (UIM1_DETECT) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "67",
+      "name": "RESET_N_MODEM",
+      "direction": "input",
+      "power_domain": "MODEM_1V8",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 67 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (RESET_N_MODEM) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "68",
+      "name": "SUSCLK_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 68 (socket contact present; NOT a mechanical datasheet NC — see nc_datasheet_citation for carrier DNP / module reserved classification)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "POLICY_DNP (not Foxconn mechanical NC): Track B bench carrier leaves optional WWAN tuner/coex/clk pin 68 (SUSCLK_NC) unrouted; verify exact unused-pin pull/float rule in RM520N-GL & FN990A28 Hardware Design manuals before G2."
+    },
+    {
+      "pin_id": "69",
+      "name": "CONFIG_1",
+      "direction": "input",
+      "power_domain": "MODEM_1V8",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 69 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (CONFIG_1) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "70",
+      "name": "VBAT_3V8_3",
+      "direction": "power_in",
+      "power_domain": "VCC_3V8_MODEM",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.4,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 70 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (VBAT_3V8_3) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "71",
+      "name": "GND_71",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 71 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (GND_71) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "72",
+      "name": "VBAT_3V8_4",
+      "direction": "power_in",
+      "power_domain": "VCC_3V8_MODEM",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.4,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 72 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (VBAT_3V8_4) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "73",
+      "name": "GND_73",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 73 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (GND_73) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "74",
+      "name": "VBAT_3V8_5",
+      "direction": "power_in",
+      "power_domain": "VCC_3V8_MODEM",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.4,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 74 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (VBAT_3V8_5) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "75",
+      "name": "CONFIG_2",
+      "direction": "input",
+      "power_domain": "MODEM_1V8",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact 75 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (CONFIG_2) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "MH1",
+      "name": "BOARD_LOCK_1",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact MH1 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (BOARD_LOCK_1) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "MH2",
+      "name": "BOARD_LOCK_2",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+        "page": 1,
+        "table_ref": "Foxconn DWG 317-0000-2149 Rev C mechanical contact MH2 (0.5A/pin max Note 1.1); functional M.2 Key-B WWAN signal (BOARD_LOCK_2) mapped per PCI-SIG M.2 Key-B (per-SKU RM520N-GL / FN990A28 revision lock pending G2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VCC_3V8_MODEM",
+      "v_nom_v": 3.8,
+      "v_min_v": 3.3,
+      "v_max_v": 4.3,
+      "i_typ_ma": 1000.0,
+      "i_max_ma": 4000.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 23.0,
+    "courtyard_y_mm": 54.0,
+    "max_height_mm": 5.0,
+    "tj_max_degc": 80.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "81d7453117e877a192e617b592dfcb5692e68201d4a4ff1b98dd5e0ec7aa5a2b",
+    "revision": "Foxconn DWG 317-0000-2149 Rev C (mechanical socket 67P + 2 bosses, 0.5A/pin); functional M.2 Key-B WWAN pinout per PCI-SIG M.2 Key-B / RM520N-GL & FN990A28 (pending per-SKU revision lock at G2)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "093c49df9c2aab95fa9f0bc9ca4b917628df1e1395499c0c2e6ab4df9ee6ba9b",
+  "mandatory_support_circuits": [
+    "Mechanical provenance separation (C16): Foxconn DWG 317-0000-2149 Rev C (81d74531...) governs physical 67-pin Key-B socket geometry and 0.5 A/pin max contact rating (Note 1.1) ONLY; per-SKU RM520N-GL / FN990A28 functional pin/voltage tables locked at G2 (no NDA artifacts committed)",
+    "Contact current derating (C05): 5x VBAT_3V8 contacts (pins 2/4/70/72/74) x 0.5 A/pin = 2.5 A continuous RMS ceiling (9.5 W @ 3.8 V; 2.0 A one-open derated). Carrier-side bulk capacitance (470 uF + 4x 22 uF at U4 power pins) filters rail ripple and transient impedance but cannot hold up a multi-millisecond burst across the socket contacts; <10 ms duty-bounded RF TX bursts up to 3.5 A follow PCI-SIG M.2 WWAN module norms and require IR contact-temperature qualification on Track A / Track B EVT0 before sustained load sign-off",
+    "USB30_2 (J4 J1-51/53/57/59) + USB20_HOST1 (J4 J1-45/47) ONLY; zero PCIe lanes wired (pins 41/43/47/49/50/52/53/54/55 POLICY_DNP per ADR 0010/0012); UIM1 wired to Nano-SIM socket J9 (SMN-303)",
+    "Pin 25 (DPR* SAR backoff) -> EC PA2 (10k PD default reduced); Pin 26 (W_DISABLE2#) -> SW5; W_DISABLE1# (pin 8) -> Q8 (PB10); RESET# (pin 67) -> Q9 (PA1); SW1 AND PD5 gates U9.EN for true power cut (SW1 never carries 3.5A load)",
+    "Dedicated U9 TPS552882RPMR 3.8 V rail (400 kHz, SISA14BDN-T1-GE3 Q1/Q2, L3) with R103 2 mOhm Kelvin shunt (U32 INA232BIDDFR 0x4a) and 15 A removable links JP4 / JP8"
+  ]
+}

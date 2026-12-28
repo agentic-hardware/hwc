@@ -1,0 +1,97 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "INA232BIDDFR",
+  "manufacturer": "Texas Instruments",
+  "description": "48-V, 16-Bit, High-Precision Current, Voltage, and Power Monitor with I2C/SMBus Interface (Option B: 0x48..0x4b matching openphone_ec_trackb.overlay & Renode), SOT-23-THIN-8 (DDF)",
+  "category": "Integrated Circuits (ICs)",
+  "package": {
+    "name": "SOT-23-THIN-8 (DDF)",
+    "pin_count": 8,
+    "pitch_mm": 0.65,
+    "body_mm": [
+      2.9,
+      1.6,
+      1.1
+    ],
+    "mounting": "smd"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C19189918"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    },
+    {
+      "key": "common_mode_max_v",
+      "value": 48.0,
+      "unit": "V"
+    },
+    {
+      "key": "supply_range_v",
+      "value": "1.7V to 5.5V"
+    },
+    {
+      "key": "adc_resolution_bits",
+      "value": 16
+    },
+    {
+      "key": "address_option",
+      "value": "INA232B (0x48..0x4b per TI SBOSAA2 Table 7-1)"
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C19189918",
+      "in_stock_qty": 2848,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 1.5441
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 1.3834
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 1.2687
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 1.1654
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 1.1163
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 1.0966
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/ina232.pdf",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_TO_SOT_SMD.3dshapes/SOT-23-8.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "57b8122a6292b9044a102ace39584ca5922e51a544c4c67e78f39ad386e3ccca",
+    "fetched_at_utc": "2026-09-29T23:25:02Z"
+  }
+}

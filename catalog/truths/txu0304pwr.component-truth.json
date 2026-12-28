@@ -1,0 +1,328 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "TXU0304PWR",
+  "manufacturer": "Texas Instruments",
+  "role": "bus_isolator",
+  "package": "TSSOP-14",
+  "package_pad_count": 14,
+  "part_record_sha256": "903b51f8d01486efdedcc775a4416d584cf820e4c5531357fe337692d33033dd",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "VCCA",
+      "direction": "power_in",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "A1",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "3",
+      "name": "A2",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "4",
+      "name": "A3",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "5",
+      "name": "A4Y",
+      "direction": "output",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "6",
+      "name": "NC_6",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 6)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "TI SCES935A Fig 6-1 p.4 PW 14-pin TSSOP: Pin 6 NC (no internal connection)."
+    },
+    {
+      "pin_id": "7",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 7)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "OE",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 8)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "9",
+      "name": "NC_9",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 9)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "TI SCES935A Fig 6-1 p.4 PW 14-pin TSSOP: Pin 9 NC (no internal connection)."
+    },
+    {
+      "pin_id": "10",
+      "name": "B4",
+      "direction": "input",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 10)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VDD_3V3_ROT"
+    },
+    {
+      "pin_id": "11",
+      "name": "B3Y",
+      "direction": "output",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 11)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VDD_3V3_ROT"
+    },
+    {
+      "pin_id": "12",
+      "name": "B2Y",
+      "direction": "output",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 12)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VDD_3V3_ROT"
+    },
+    {
+      "pin_id": "13",
+      "name": "B1Y",
+      "direction": "output",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 13)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VDD_3V3_ROT"
+    },
+    {
+      "pin_id": "14",
+      "name": "VCCB",
+      "direction": "power_in",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 14)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "1V8_AON",
+      "v_nom_v": 1.8,
+      "v_min_v": 1.1,
+      "v_max_v": 5.5,
+      "i_typ_ma": 0.01,
+      "i_max_ma": 1.0
+    },
+    {
+      "name": "VDD_3V3_ROT",
+      "v_nom_v": 3.3,
+      "v_min_v": 1.1,
+      "v_max_v": 5.5,
+      "i_typ_ma": 0.01,
+      "i_max_ma": 1.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 7.0,
+    "courtyard_y_mm": 5.5,
+    "max_height_mm": 1.2,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "acdced0f699bb7873520626328c6e8e9aa8db412067e22ffe8a4bd33b6892aac",
+    "revision": "TI SCES935A (Nov 2021)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "19b9b2166b135541d1becff84430790f016da306c8a8b90f925b2e66d0bbaee5",
+  "mandatory_support_circuits": [
+    "Single U11 instance ONLY (W2-D10 C08: U20 deleted \u2014 0.00 ns dual-driver bus contention on U2 TROPIC01): VCCA=1V8_AON, VCCB=VDD_3V3_ROT; 100nF bypass on VCCA and VCCB; 100 kOhm pull-down on OE (pin 8) driven by U69 (SN74LVC1G86DCKR XOR: U11.OE = PB1 XOR PB2) so B-side outputs default Hi-Z in EC reset, unpowered, 00, or 11 fault states",
+    "A-side inputs A1..A3 (CLK/MOSI/CS_N) fed from U44 (TMUX1574PWR BBM mux) D1..D3 with deterministic safe idle pulls on U11.A1..A3 (CS_N 100 kOhm PU to 1V8_AON, SCLK & MOSI 100 kOhm PD to GND) so TXU0304 inputs never float while U44 is disabled or during BBM switchover; B4/A4Y carries U2 MISO back to U44.D4 -> active host"
+  ]
+}

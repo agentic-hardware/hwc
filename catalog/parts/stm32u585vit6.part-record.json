@@ -1,0 +1,81 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "STM32U585VIT6",
+  "manufacturer": "STMicroelectronics",
+  "description": "ARM Cortex-M33 STM32U5 Microcontroller IC 32-Bit 160MHz 2MB Flash 786KB SRAM PKA+SAES 100-LQFP (14x14)",
+  "category": "Integrated Circuits (ICs)",
+  "package": {
+    "name": "100-LQFP (14x14)",
+    "pin_count": 100,
+    "pitch_mm": 0.5,
+    "body_mm": [
+      14.0,
+      14.0,
+      1.6
+    ],
+    "mounting": "smd"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant",
+    "reach": "unaffected"
+  },
+  "parametric_specs": [
+    {
+      "key": "Core Processor",
+      "value": "ARM Cortex-M33 + TrustZone + PKA + SAES"
+    },
+    {
+      "key": "Number of I/O",
+      "value": 82
+    },
+    {
+      "key": "Flash",
+      "value": "2MB"
+    },
+    {
+      "key": "SRAM",
+      "value": "786KB"
+    },
+    {
+      "key": "live_digikey_quote_required_before_po",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "DigiKey (Tray)",
+      "sku": "497-STM32U585VIT6-ND",
+      "in_stock_qty": 0,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 13.55
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 10.59
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 9.4
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 9.04
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://www.st.com/resource/en/datasheet/stm32u585vi.pdf",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_QFP.3dshapes/LQFP-100_14x14mm_P0.5mm.step"
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/st-ds13086-web-verified",
+    "snapshot_sha256": "6483871075d4889d39356648a9c1f1fb34f48dce2ce3e8c5a8d73a73f7e935e3",
+    "fetched_at_utc": "2026-12-27T23:00:00Z"
+  }
+}

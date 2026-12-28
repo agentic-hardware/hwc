@@ -1,0 +1,118 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "SKQGABE010",
+  "manufacturer": "ALPSALPINE",
+  "role": "other",
+  "package": "SMD Tactile 4P (5.2x5.2x1.5)",
+  "package_pad_count": 4,
+  "part_record_sha256": "fbe9c6f0f676acf1d3f9b9226578ac3b68ab2c7f201b6fdbe6ed863c2fa01098",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "A_1",
+      "direction": "passive",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 12.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "21c331e697e12b9abc743804d771b6c4533464aea88150e27110479baa9de249",
+        "page": 1,
+        "table_ref": "ALPSALPINE SKQG Series p.276 (terminal 1, internally tied to 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "A_2",
+      "direction": "passive",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 12.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "21c331e697e12b9abc743804d771b6c4533464aea88150e27110479baa9de249",
+        "page": 1,
+        "table_ref": "ALPSALPINE SKQG Series p.276 (terminal 2, internally tied to 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "B_1",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "21c331e697e12b9abc743804d771b6c4533464aea88150e27110479baa9de249",
+        "page": 1,
+        "table_ref": "ALPSALPINE SKQG Series p.276 (terminal 3, internally tied to 4 -> GND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "B_2",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "21c331e697e12b9abc743804d771b6c4533464aea88150e27110479baa9de249",
+        "page": 1,
+        "table_ref": "ALPSALPINE SKQG Series p.276 (terminal 4, internally tied to 3 -> GND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 6.8,
+    "courtyard_y_mm": 5.8,
+    "max_height_mm": 1.6
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "21c331e697e12b9abc743804d771b6c4533464aea88150e27110479baa9de249",
+    "revision": "ALPSALPINE SKQG Series p.276",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "9b350b7fcf8e4dfb903602044057659e0b1a5d24a367b1b5e244791955935ca5",
+  "mandatory_support_circuits": [
+    "SW6 Power button -> U3 PA3 (EXTI3, active-LOW with internal/10k PU + 100nF debounce/ESD); SW7 Volume button -> U3 PA0 (EXTI0, active-LOW)"
+  ]
+}

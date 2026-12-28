@@ -1,0 +1,88 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "SMBJ24A",
+  "manufacturer": "Littelfuse",
+  "role": "passive",
+  "package": "DO-214AA(SMB)",
+  "package_pad_count": 2,
+  "part_record_sha256": "d20cdfea9a319ea0e948ba3c55cbce1e84fadda540b697ba6fc043f55f2a757f",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "K_VBUS",
+      "direction": "passive",
+      "power_domain": "VBUS_RAW",
+      "abs_min_v": -0.5,
+      "abs_max_v": 38.9,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "d7df155be4b1f612085401e8c946f065e284d65a0e7de22b9225a7b73946e51b",
+        "page": 1,
+        "table_ref": "Littelfuse SMBJ Series Rev JC.07/04/25 v4 terminal 1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "A_GND",
+      "direction": "passive",
+      "power_domain": "GND",
+      "abs_min_v": -0.5,
+      "abs_max_v": 38.9,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "d7df155be4b1f612085401e8c946f065e284d65a0e7de22b9225a7b73946e51b",
+        "page": 1,
+        "table_ref": "Littelfuse SMBJ Series Rev JC.07/04/25 v4 terminal 2",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 6.0,
+    "courtyard_y_mm": 4.2,
+    "max_height_mm": 2.44,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "d7df155be4b1f612085401e8c946f065e284d65a0e7de22b9225a7b73946e51b",
+    "revision": "Littelfuse SMBJ Series Rev JC.07/04/25 v4",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "passive_spec": {
+    "v_rwm_v": 24.0,
+    "v_clamp_v": 38.9,
+    "v_rated_v": 24.0,
+    "bidirectional": false
+  },
+  "mandatory_support_circuits": [
+    "Replaces Rev C 5.5V D2 on VBUS; 24 V standoff survives faulty 20 V USB-PD sources without conduction"
+  ]
+}

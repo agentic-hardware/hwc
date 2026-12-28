@@ -1,0 +1,100 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "SISA14BDN-T1-GE3",
+  "manufacturer": "Vishay Intertech",
+  "description": "30V N-Channel TrenchFET Gen IV MOSFET, RDS(on) <= 7.02 mOhm @ 4.5V (5.4 mOhm typ), Qg = 6.6 nC typ / 10 nC max @ 4.5V, PowerPAK 1212-8PT",
+  "category": "MOSFETs",
+  "package": {
+    "name": "PowerPAK 1212-8PT (3.3x3.3)",
+    "pin_count": 8,
+    "pitch_mm": 0.65,
+    "body_mm": [
+      3.3,
+      3.3,
+      0.75
+    ],
+    "mounting": "qfn"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C3289414"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    },
+    {
+      "key": "vds_max_v",
+      "value": 30.0,
+      "unit": "V"
+    },
+    {
+      "key": "rds_on_max_4v5_mohm",
+      "value": 7.02,
+      "unit": "mOhm"
+    },
+    {
+      "key": "qg_typ_4v5_nc",
+      "value": 6.6,
+      "unit": "nC"
+    },
+    {
+      "key": "qg_max_4v5_nc",
+      "value": 10.0,
+      "unit": "nC"
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C3289414",
+      "in_stock_qty": 2262,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.4803
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 0.4262
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 0.3984
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.3705
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.3541
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.3459
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8590325512661856256",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_SON.3dshapes/VSON-8_3.3x3.3mm_P0.65mm_NexFET.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "8244ade473c9aed1f6353aedee130b9960decd0031bd0436b527de9914db611f",
+    "fetched_at_utc": "2026-11-23T00:11:09Z"
+  }
+}

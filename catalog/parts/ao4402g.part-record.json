@@ -1,0 +1,95 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "AO4402G",
+  "manufacturer": "Alpha Omega Semicon",
+  "description": "20V 20A N-Channel MOSFET, RDS(on) <= 5.9 mOhm @ 4.5V (4.9 mOhm typ) / <= 7.3 mOhm @ 2.5V (5.8 mOhm typ), SOIC-8 (back-to-back Q5/Q12 pair on U12 BQ29700DSET)",
+  "category": "MOSFETs",
+  "package": {
+    "name": "SOIC-8",
+    "pin_count": 8,
+    "pitch_mm": 1.27,
+    "body_mm": [
+      4.9,
+      3.9,
+      1.75
+    ],
+    "mounting": "smd"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C2931062"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    },
+    {
+      "key": "vds_max_v",
+      "value": 20.0,
+      "unit": "V"
+    },
+    {
+      "key": "rds_on_max_4v5_mohm",
+      "value": 5.9,
+      "unit": "mOhm"
+    },
+    {
+      "key": "rds_on_max_2v5_mohm",
+      "value": 7.3,
+      "unit": "mOhm"
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C2931062",
+      "in_stock_qty": 5569,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.3924
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 0.3115
+        },
+        {
+          "qty": 150,
+          "unit_price_usd": 0.2767
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.2335
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.1884
+        },
+        {
+          "qty": 6000,
+          "unit_price_usd": 0.1769
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588954698527621120",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_SO.3dshapes/SOIC-8_3.9x4.9mm_P1.27mm.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "ba22ad82b30bff12b776b0a8a35f95eb277ff0adc1a0c0922139e96f79960393",
+    "fetched_at_utc": "2026-11-19T11:39:42Z"
+  }
+}

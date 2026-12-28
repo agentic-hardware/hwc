@@ -1,0 +1,123 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "WSKW06122L000FEA",
+  "manufacturer": "Vishay Intertech",
+  "role": "passive",
+  "package": "0612-4TERM-KELVIN",
+  "package_pad_count": 4,
+  "part_record_sha256": "8618141053cfc3a1da04fcfd5c4c72bbc0c316d209b83211fb90434138a1f015",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "I_FORCE_POS",
+      "direction": "passive",
+      "power_domain": "SENSE_BUS",
+      "abs_min_v": -10.0,
+      "abs_max_v": 10.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "680334cd6979468bea019d5dce7980271e862fe21ad1ea4ac4a1698992600091",
+        "page": 1,
+        "table_ref": "Vishay Dale Doc 30332 (Oct 2020) terminal 1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "V_SENSE_POS",
+      "direction": "passive",
+      "power_domain": "SENSE_BUS",
+      "abs_min_v": -10.0,
+      "abs_max_v": 10.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "680334cd6979468bea019d5dce7980271e862fe21ad1ea4ac4a1698992600091",
+        "page": 1,
+        "table_ref": "Vishay Dale Doc 30332 (Oct 2020) terminal 2",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "V_SENSE_NEG",
+      "direction": "passive",
+      "power_domain": "SENSE_BUS",
+      "abs_min_v": -10.0,
+      "abs_max_v": 10.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "680334cd6979468bea019d5dce7980271e862fe21ad1ea4ac4a1698992600091",
+        "page": 1,
+        "table_ref": "Vishay Dale Doc 30332 (Oct 2020) terminal 3",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "I_FORCE_NEG",
+      "direction": "passive",
+      "power_domain": "SENSE_BUS",
+      "abs_min_v": -10.0,
+      "abs_max_v": 10.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "680334cd6979468bea019d5dce7980271e862fe21ad1ea4ac4a1698992600091",
+        "page": 1,
+        "table_ref": "Vishay Dale Doc 30332 (Oct 2020) terminal 4",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 2.2,
+    "courtyard_y_mm": 3.6,
+    "max_height_mm": 0.65,
+    "tj_max_degc": 170.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "680334cd6979468bea019d5dce7980271e862fe21ad1ea4ac4a1698992600091",
+    "revision": "Vishay Dale Doc 30332 (Oct 2020)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "passive_spec": {
+    "r_dc_mohm": 2.0,
+    "v_rated_v": 10.0,
+    "bidirectional": true
+  },
+  "mandatory_support_circuits": [
+    "True 4-terminal Kelvin 2.0 mOhm 1W +/-1% shunt on VBUS, VSYS, VCC_SYSIN, VCC_3V8_MODEM, and 1V8_AON"
+  ]
+}

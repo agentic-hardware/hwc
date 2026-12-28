@@ -1,0 +1,89 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "DFE201612E-R47M=P2",
+  "manufacturer": "Murata Electronics",
+  "role": "passive",
+  "package": "0806 (201612, 2.0x1.6x1.2mm)",
+  "package_pad_count": 2,
+  "part_record_sha256": "54e6521bdfe52ca859a1cb3577be94cd86b5802b2160ae6ac0dd4b1080644b8b",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "L1",
+      "direction": "passive",
+      "power_domain": "SW_NODE",
+      "abs_min_v": -20.0,
+      "abs_max_v": 20.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "d4e77d3e1874a13a3e6be4cf447e0d5869ef315b5ae318d4fb67ee46c0384dc6",
+        "page": 2,
+        "table_ref": "Murata Spec J(E)TE243A-0006B-01 p.2 Electrical Specifications (terminal 1, 20V DC withstand)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "L2",
+      "direction": "passive",
+      "power_domain": "SW_NODE",
+      "abs_min_v": -20.0,
+      "abs_max_v": 20.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "d4e77d3e1874a13a3e6be4cf447e0d5869ef315b5ae318d4fb67ee46c0384dc6",
+        "page": 2,
+        "table_ref": "Murata Spec J(E)TE243A-0006B-01 p.2 Electrical Specifications (terminal 2, 20V DC withstand)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 2.4,
+    "courtyard_y_mm": 2.0,
+    "max_height_mm": 1.2,
+    "tj_max_degc": 125.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r3-hw",
+    "datasheet_sha256": "d4e77d3e1874a13a3e6be4cf447e0d5869ef315b5ae318d4fb67ee46c0384dc6",
+    "revision": "Murata Spec No. J(E)TE243A-0006B-01 (DFE201612E)",
+    "extracted_at_utc": "2026-12-28T05:30:00Z"
+  },
+  "vendor_step_sha256": "a228887d369cb228694f9485b1cfb3ef10a014be8ecaec8826133da36b229d49",
+  "passive_spec": {
+    "i_sat_a": 5.5,
+    "r_dc_mohm": 26.0,
+    "v_rated_v": 20.0,
+    "bidirectional": true
+  },
+  "mandatory_support_circuits": [
+    "L4 0.47 uH (+/-20%) shielded metal-alloy power inductor across U52 (TPS63802DLAR) pins L1-L2 (exact TI SLVSEU9D Table 10-2 recommended series DFE201612E; Murata J(E)TE243A-0006B-01 p.2: 5.5 A Isat at 30% L drop >= 4.5 A requirement, 4.5 A Irms at dT=40C on 6L PCB, 26 mOhm max DCR, 20 V DC withstand, -40..+125C operating)"
+  ]
+}

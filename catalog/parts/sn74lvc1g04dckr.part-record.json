@@ -1,0 +1,88 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "SN74LVC1G04DCKR",
+  "manufacturer": "Texas Instruments",
+  "description": "Single Inverter Gate with I_off Partial-Power-Down Protection (1.65V-5.5V), SC-70-5 (DCK) — U70 RoT single-driver mutex INV (U44.EN_N = !(PB1 XOR PB2))",
+  "category": "Logic",
+  "package": {
+    "name": "SC-70-5 (DCK)",
+    "pin_count": 5,
+    "pitch_mm": 0.65,
+    "body_mm": [
+      2.0,
+      1.25,
+      1.1
+    ],
+    "mounting": "smd"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C8207"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    },
+    {
+      "key": "supply_range_v",
+      "value": "1.65V to 5.5V"
+    },
+    {
+      "key": "i_off_supported",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C8207",
+      "in_stock_qty": 79484,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.0858
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.0681
+        },
+        {
+          "qty": 300,
+          "unit_price_usd": 0.0591
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.0499
+        },
+        {
+          "qty": 6000,
+          "unit_price_usd": 0.0445
+        },
+        {
+          "qty": 9000,
+          "unit_price_usd": 0.0418
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/ds/symlink/sn74lvc1g04.pdf",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "64d63a5455de9bb9b267ad810eae7d968d134d85a228daa57616f4eea017b1eb",
+    "fetched_at_utc": "2026-10-15T08:09:36Z"
+  }
+}

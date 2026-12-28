@@ -1,0 +1,159 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "SN74LVC1G86DCKR",
+  "manufacturer": "Texas Instruments",
+  "role": "bus_isolator",
+  "package": "SC-70-5 (DCK)",
+  "package_pad_count": 5,
+  "part_record_sha256": "40610a971106088f3c6d407a7322ad8573ae129ed184bf17166796269c156aa0",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "A",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.5,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "io_domain": "1V8_AON",
+      "provenance": {
+        "source_sha256": "2012506931c5c64be8fd27f2dc73e10b99a41ab00fd5a31fe374f75b5a5a4654",
+        "page": 3,
+        "table_ref": "TI SCES222R Fig 4-3 & Pin Functions p.3, \u00a75.1 p.4 (pin 1 A = EC PB1 rot_ec_oe)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "B",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.5,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "io_domain": "1V8_AON",
+      "provenance": {
+        "source_sha256": "2012506931c5c64be8fd27f2dc73e10b99a41ab00fd5a31fe374f75b5a5a4654",
+        "page": 3,
+        "table_ref": "TI SCES222R Fig 4-3 & Pin Functions p.3, \u00a75.1 p.4 (pin 2 B = EC PB2 rot_ap_oe)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "2012506931c5c64be8fd27f2dc73e10b99a41ab00fd5a31fe374f75b5a5a4654",
+        "page": 3,
+        "table_ref": "TI SCES222R Fig 4-3 & Pin Functions p.3 (pin 3 GND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "Y",
+      "direction": "output",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.5,
+      "abs_max_v": 2.3,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "io_domain": "1V8_AON",
+      "provenance": {
+        "source_sha256": "2012506931c5c64be8fd27f2dc73e10b99a41ab00fd5a31fe374f75b5a5a4654",
+        "page": 3,
+        "table_ref": "TI SCES222R Fig 4-3 & Pin Functions p.3, \u00a75.1 p.4 (pin 4 Y = PB1 XOR PB2 -> U11.OE & U70.A; VCC+0.5V active)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "VCC",
+      "direction": "power_in",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.5,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "2012506931c5c64be8fd27f2dc73e10b99a41ab00fd5a31fe374f75b5a5a4654",
+        "page": 3,
+        "table_ref": "TI SCES222R Fig 4-3 & Pin Functions p.3, \u00a75.1 p.4 (pin 5 VCC = 1V8_AON)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "1V8_AON",
+      "v_nom_v": 1.8,
+      "v_min_v": 1.65,
+      "v_max_v": 5.5,
+      "i_typ_ma": 0.005,
+      "i_max_ma": 0.015
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 2.6,
+    "courtyard_y_mm": 2.6,
+    "max_height_mm": 1.1,
+    "thermal_theta_ja_degc_per_w": 371.0,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r4-hw",
+    "datasheet_sha256": "2012506931c5c64be8fd27f2dc73e10b99a41ab00fd5a31fe374f75b5a5a4654",
+    "revision": "TI SCES222R (Aug 2026)",
+    "extracted_at_utc": "2026-12-28T13:20:00Z"
+  },
+  "vendor_step_sha256": "2860de5b7b085919ff6e952148353f928798588d9f544dc69430545aff2ba908",
+  "mandatory_support_circuits": [
+    "U69 single 2-input XOR gate strictly on 1V8_AON (W2-D10 C08 single-driver RoT SPI mutex): A = EC PB1 (rot_ec_oe, 100 kOhm PD), B = EC PB2 (rot_ap_oe, 100 kOhm PD), Y = PB1 XOR PB2 driving single U11 (TXU0304PWR) OE (with 100 kOhm PD) and U70 (SN74LVC1G04DCKR) input A",
+    "Eliminates dual 3.3V drivers (U20 deleted) and all RC/Schottky delay hacks: PB1/PB2 = 00 or 11 => Y = 0 (U11 Hi-Z, U44 disabled); 10 => EC owns U2 via U44 S1A..S4A -> U11; 01 => AP CM5 SPI0_M2 owns U2 via U44 S1B..S4B -> U11; U44 TMUX1574PWR BBM (t_OPEN(BBM)=0.5 ns MIN) guarantees 0.00 ns dual-driver contention on U2; 100nF local 1V8_AON decoupling"
+  ],
+  "decoupling_rules": [
+    {
+      "pin_id": "5",
+      "min_capacitance_uf": 0.1,
+      "max_distance_mm": 3.0,
+      "dielectric": "X7R"
+    }
+  ]
+}

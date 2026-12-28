@@ -1,0 +1,97 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "0437008.WR",
+  "manufacturer": "Littelfuse",
+  "description": "Littelfuse 437 Series 8 A / 35 V DC (32 V AC) / 50 A Interrupt 1206 Ceramic Fast-Acting SMD Fuse (UL E10480 / CSA 29862 UL 248-14, 8.0 mOhm nom cold R, I2t 7.23 A2s)",
+  "category": "Circuit Protection",
+  "package": {
+    "name": "1206",
+    "pin_count": 2,
+    "body_mm": [
+      3.2,
+      1.6,
+      0.9
+    ],
+    "mounting": "smd"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C206954"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    },
+    {
+      "key": "current_rating_a",
+      "value": 8.0,
+      "unit": "A"
+    },
+    {
+      "key": "voltage_rating_dc_v",
+      "value": 35.0,
+      "unit": "V"
+    },
+    {
+      "key": "interrupt_rating_a",
+      "value": 50.0,
+      "unit": "A"
+    },
+    {
+      "key": "ul_file_number",
+      "value": "E10480"
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C206954",
+      "in_stock_qty": 3577,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.1687
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 0.1313
+        },
+        {
+          "qty": 150,
+          "unit_price_usd": 0.1154
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.0954
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.0866
+        },
+        {
+          "qty": 6000,
+          "unit_price_usd": 0.0812
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588907091943960576"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "848ef7015edd7ead9313c5845a1e25eb193be40d52df738c0fc8bf77797ecfbe",
+    "fetched_at_utc": "2026-10-16T22:22:04Z"
+  }
+}

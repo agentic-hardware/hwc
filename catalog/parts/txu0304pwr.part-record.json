@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "TXU0304PWR",
+  "manufacturer": "Texas Instruments",
+  "description": "-40\u2103~+125\u2103 1 1.08V~5.5V 1.08V~5.5V 200Mbps 4 Level translator Power-off protection\u3001Output enable high-impedance\u3001Integrated pull-up resistor Tri-State Unidirectional TSSOP-14 Translators, Level Shifters ROHS",
+  "category": "Logic",
+  "package": {
+    "name": "TSSOP-14",
+    "mounting": "smd",
+    "pin_count": 14,
+    "pitch_mm": 0.65
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C4364118"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C4364118",
+      "in_stock_qty": 6124,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.8016
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 0.6573
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 0.5852
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.5131
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.4705
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.4492
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "4d0bd05736cba63f8b25bcb612c96e4a889357c0d5df34c22c2687068a09ec76",
+    "fetched_at_utc": "2026-12-10T17:50:49Z"
+  },
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/gpn/txu0304",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step"
+  }
+}

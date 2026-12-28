@@ -1,0 +1,248 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "TPS63802DLAR",
+  "manufacturer": "Texas Instruments",
+  "role": "pmic",
+  "package": "VSON-10-HR(2x3)",
+  "package_pad_count": 10,
+  "part_record_sha256": "38a1730695cb7d598f285a12d0eab34fd4c9828ce6b7bf1193eb682d1a9f5b37",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "EN",
+      "direction": "input",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "be07deca1231c5493957bc64c2dc1cad5543bff330e49ae41caf3286fd80dca6",
+        "page": 4,
+        "table_ref": "TI SLVSEU9D Table 7-1 p.4 & \u00a78.1 p.5 (pin 1 EN)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "MODE",
+      "direction": "input",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "be07deca1231c5493957bc64c2dc1cad5543bff330e49ae41caf3286fd80dca6",
+        "page": 4,
+        "table_ref": "TI SLVSEU9D Table 7-1 p.4 & \u00a78.1 p.5 (pin 2 MODE)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "AGND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "be07deca1231c5493957bc64c2dc1cad5543bff330e49ae41caf3286fd80dca6",
+        "page": 4,
+        "table_ref": "TI SLVSEU9D Table 7-1 p.4 (pin 3 AGND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "FB",
+      "direction": "input",
+      "power_domain": "VDD_3V3_PERIPH",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "be07deca1231c5493957bc64c2dc1cad5543bff330e49ae41caf3286fd80dca6",
+        "page": 4,
+        "table_ref": "TI SLVSEU9D Table 7-1 p.4 & \u00a78.1 p.5 (pin 4 FB, 500mV ref)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "PG",
+      "direction": "open_drain",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "be07deca1231c5493957bc64c2dc1cad5543bff330e49ae41caf3286fd80dca6",
+        "page": 4,
+        "table_ref": "TI SLVSEU9D Table 7-1 p.4 & \u00a78.1 p.5 (pin 5 PG)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "6",
+      "name": "VOUT",
+      "direction": "power_out",
+      "power_domain": "VDD_3V3_PERIPH",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "be07deca1231c5493957bc64c2dc1cad5543bff330e49ae41caf3286fd80dca6",
+        "page": 4,
+        "table_ref": "TI SLVSEU9D Table 7-1 p.4 & \u00a78.1 p.5 (pin 6 VOUT)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "7",
+      "name": "L2",
+      "direction": "output",
+      "power_domain": "VDD_3V3_PERIPH",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "be07deca1231c5493957bc64c2dc1cad5543bff330e49ae41caf3286fd80dca6",
+        "page": 4,
+        "table_ref": "TI SLVSEU9D Table 7-1 p.4 & \u00a78.1 p.5 (pin 7 L2; AC <10ns -3..9V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "be07deca1231c5493957bc64c2dc1cad5543bff330e49ae41caf3286fd80dca6",
+        "page": 4,
+        "table_ref": "TI SLVSEU9D Table 7-1 p.4 (pin 8 GND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "9",
+      "name": "L1",
+      "direction": "output",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "be07deca1231c5493957bc64c2dc1cad5543bff330e49ae41caf3286fd80dca6",
+        "page": 4,
+        "table_ref": "TI SLVSEU9D Table 7-1 p.4 & \u00a78.1 p.5 (pin 9 L1; AC <10ns -3..9V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "10",
+      "name": "VIN",
+      "direction": "power_in",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "be07deca1231c5493957bc64c2dc1cad5543bff330e49ae41caf3286fd80dca6",
+        "page": 4,
+        "table_ref": "TI SLVSEU9D Table 7-1 p.4 & \u00a78.1 p.5 (pin 10 VIN)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VSYS_NVDC",
+      "v_nom_v": 3.85,
+      "v_min_v": 2.3,
+      "v_max_v": 5.5,
+      "i_typ_ma": 250.0,
+      "i_max_ma": 2200.0
+    },
+    {
+      "name": "VDD_3V3_PERIPH",
+      "v_nom_v": 3.3,
+      "v_min_v": 3.2,
+      "v_max_v": 3.4,
+      "i_typ_ma": 225.0,
+      "i_max_ma": 2000.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.6,
+    "courtyard_y_mm": 2.6,
+    "max_height_mm": 1.0,
+    "thermal_theta_ja_degc_per_w": 81.0,
+    "tj_max_degc": 125.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "be07deca1231c5493957bc64c2dc1cad5543bff330e49ae41caf3286fd80dca6",
+    "revision": "TI SLVSEU9D (Jan 2021)",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "ee0ea2d02e2bc495a86d9517d59dcd84d7dd64d201b4cc13b427e56f792207e6",
+  "mandatory_support_circuits": [
+    "Dedicated VSYS-fed 3.3 V / 2.0 A buck-boost (I_out >= 2.0 A at V_in >= 2.3 V per TI SLVSEU9D p.1 & \u00a78.5 p.6) supplying VDD_3V3_PERIPH (930 mA sum burst <= 1,700 mA 85% derated) upstream of kill switches U72 (Wi-Fi), U73 (Cam), U74 (GNSS) and isolation link JP14",
+    "Dedicated 0.47 uH shielded inductor L4 (Murata DFE201612E-R47M=P2, TI SLVSEU9D Table 10-2 recommended: 5.5 A Isat >= 4.5 A, 4.5 A Irms, 26 mOhm max DCR) across L1-L2; >= 5 uF effective VIN cap; >= 8.2 uF effective VOUT cap + FB divider (500 mV ref: 560 kOhm / 100 kOhm -> 3.30 V) strictly upstream of JP14",
+    "EN tied to VSYS via 100k pull-up (AP-unreachable); MODE tied LOW (PFM/PWM auto) or HIGH (FPWM)"
+  ]
+}

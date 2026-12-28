@@ -1,0 +1,229 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "20021221-00010C4LF",
+  "manufacturer": "Amphenol ICC",
+  "role": "connector",
+  "package": "HDR-2x5-1.27mm-SMD-SHROUDED",
+  "package_pad_count": 10,
+  "part_record_sha256": "737c80d57fff1ec154a3bb445705104911b4d27e884dff9b31cfbc1c38ce99ca",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "VTREF_1V8",
+      "direction": "power_out",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 50.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "03d2bcb360ccd11ec3b30d0be12a8a38657c5d54dafa9dc28f245bd5c879be13",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "SWDIO",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 50.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "03d2bcb360ccd11ec3b30d0be12a8a38657c5d54dafa9dc28f245bd5c879be13",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "GND_3",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "03d2bcb360ccd11ec3b30d0be12a8a38657c5d54dafa9dc28f245bd5c879be13",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "SWCLK",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 50.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "03d2bcb360ccd11ec3b30d0be12a8a38657c5d54dafa9dc28f245bd5c879be13",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "GND_5",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "03d2bcb360ccd11ec3b30d0be12a8a38657c5d54dafa9dc28f245bd5c879be13",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "SWO",
+      "direction": "output",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 50.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "03d2bcb360ccd11ec3b30d0be12a8a38657c5d54dafa9dc28f245bd5c879be13",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 6)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "7",
+      "name": "KEY_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "03d2bcb360ccd11ec3b30d0be12a8a38657c5d54dafa9dc28f245bd5c879be13",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 7)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "ARM CoreSight 10-pin Cortex Debug standard: pin 7 is mechanical key / NC."
+    },
+    {
+      "pin_id": "8",
+      "name": "NC_8",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "03d2bcb360ccd11ec3b30d0be12a8a38657c5d54dafa9dc28f245bd5c879be13",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 8)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "ARM CoreSight 10-pin Cortex Debug standard: pin 8 unused / NC."
+    },
+    {
+      "pin_id": "9",
+      "name": "GND_DETECT",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "03d2bcb360ccd11ec3b30d0be12a8a38657c5d54dafa9dc28f245bd5c879be13",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 9)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "10",
+      "name": "NRST",
+      "direction": "open_drain",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 50.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "03d2bcb360ccd11ec3b30d0be12a8a38657c5d54dafa9dc28f245bd5c879be13",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 10)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 12.6,
+    "courtyard_y_mm": 6.5,
+    "max_height_mm": 5.6,
+    "tj_max_degc": 105.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "03d2bcb360ccd11ec3b30d0be12a8a38657c5d54dafa9dc28f245bd5c879be13",
+    "revision": "Amphenol ICC 20021221 Datasheet",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "d287b971aeda48cb67beb9ed000c622650132162ad000815a77524fb92021e0a",
+  "mandatory_support_circuits": [
+    "Shrouded keyed 2x5 1.27mm ARM Cortex-M33 SWD + VTref debug header for EC"
+  ]
+}

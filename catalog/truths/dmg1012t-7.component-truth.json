@@ -1,0 +1,104 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "DMG1012T-7",
+  "manufacturer": "Diodes Incorporated",
+  "role": "power_switch",
+  "package": "SOT-523",
+  "package_pad_count": 3,
+  "part_record_sha256": "0e78c5f30d2ed6ce7a2edfca334930f5915f39bdce7bcdc833b781d288ae2ad8",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "G",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -6.0,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "2f226aaee67a900773753a79c93d565820d01a300a4b1b7409fd07072da8aa40",
+        "page": 1,
+        "table_ref": "Diodes Inc DS31783 Rev 8-2 p.1-2 SOT523 (pin 1 Gate, VGSS +/-6V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "2",
+      "name": "S",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "2f226aaee67a900773753a79c93d565820d01a300a4b1b7409fd07072da8aa40",
+        "page": 1,
+        "table_ref": "Diodes Inc DS31783 Rev 8-2 p.1-2 SOT523 (pin 2 Source)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "D",
+      "direction": "open_drain",
+      "power_domain": "OPEN_DRAIN_20V",
+      "abs_min_v": -0.3,
+      "abs_max_v": 20.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "2f226aaee67a900773753a79c93d565820d01a300a4b1b7409fd07072da8aa40",
+        "page": 1,
+        "table_ref": "Diodes Inc DS31783 Rev 8-2 p.1-2 SOT523 (pin 3 Drain, VDSS 20V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 2.2,
+    "courtyard_y_mm": 2.2,
+    "max_height_mm": 0.9,
+    "thermal_theta_ja_degc_per_w": 452.0,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "2f226aaee67a900773753a79c93d565820d01a300a4b1b7409fd07072da8aa40",
+    "revision": "Diodes Inc DS31783 Rev 8-2 (Feb 2022)",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "acbf75a28fe41aa90efb38cd2b78220968d6eb6ebae1625dfd532dbeb268fece",
+  "mandatory_support_circuits": [
+    "6x low-Vth (0.5-1.0V, 0.7 Ohm max @ 1.8V VGS) open-drain N-FETs: Q6 (PA8 -> U60.OE_N pin 6 fail-safe inverter), Q7 (PD0 -> CM5 U13A-99 PWRON_L ~3.8V), Q8 (PB10 -> M.2 W_DISABLE1#), Q9 (PA1 -> M.2 RESET#), Q10 (PB12 active-HIGH push-pull -> J4.81 ap_int_n), and Q11 (W2-D10 C01 bottom cascode in U6.CE_N cutoff: G=PC3 GPIO_ACTIVE_LOW = physical 0V inhibit with 100 kOhm PD to GND, S=GND, D=Q13 2N7002K-7 Source — zero REGN path to PC3)",
+    "100 kOhm gate pull-downs on Q6-Q11 so every output defaults OFF/Hi-Z (charging inhibited, USB disconnected, modem/AP reset released) in EC reset or unpowered state"
+  ]
+}

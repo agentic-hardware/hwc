@@ -1,0 +1,228 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "W25Q256JWEIM",
+  "manufacturer": "Winbond Electronics",
+  "role": "storage",
+  "package": "WSON-8-EP(8x6)",
+  "package_pad_count": 9,
+  "part_record_sha256": "03d7a9accf6b1034def14a71c04908078b22bd025618ed1a605052c73d7d1ee5",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "mainline",
+      "since_version": "5.10",
+      "driver_path": "drivers/mtd/spi-nor/winbond.c"
+    },
+    "uboot_mainline": {
+      "status": "mainline"
+    },
+    "zephyr_mainline": {
+      "status": "mainline"
+    },
+    "libcamera_supported": false,
+    "notes": "W25Q256JWEIM (-IM) JEDEC ID is EFh 8019h (distinct from -IQ EFh 6019h). Factory default QE=0 enables hardware /WP on pin 3; EC provisioning sets SRP=1 + BP bits so PC2 LOW hardware-locks status registers."
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "CS_N",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.35,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "81703bb0517cfa84442fc0825b0715fe2172263ab52793578ea4186a9b0992c2",
+        "page": 7,
+        "table_ref": "Winbond W25Q256JW-M DTR Rev K p.7 Table 3.1 (pin 1 /CS)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "2",
+      "name": "DO_IO1",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.35,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81703bb0517cfa84442fc0825b0715fe2172263ab52793578ea4186a9b0992c2",
+        "page": 7,
+        "table_ref": "Winbond W25Q256JW-M DTR Rev K p.7 Table 3.1 (pin 2 DO/IO1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "3",
+      "name": "WP_N_IO2",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.35,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "81703bb0517cfa84442fc0825b0715fe2172263ab52793578ea4186a9b0992c2",
+        "page": 7,
+        "table_ref": "Winbond W25Q256JW-M DTR Rev K p.7 Table 3.1 & \u00a77.1.9 p.19 (pin 3 /WP active when QE=0 default on -IM)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "4",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81703bb0517cfa84442fc0825b0715fe2172263ab52793578ea4186a9b0992c2",
+        "page": 7,
+        "table_ref": "Winbond W25Q256JW-M DTR Rev K p.7 Table 3.1 (pin 4 GND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "DI_IO0",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.35,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81703bb0517cfa84442fc0825b0715fe2172263ab52793578ea4186a9b0992c2",
+        "page": 7,
+        "table_ref": "Winbond W25Q256JW-M DTR Rev K p.7 Table 3.1 (pin 5 DI/IO0)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "6",
+      "name": "CLK",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.35,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "81703bb0517cfa84442fc0825b0715fe2172263ab52793578ea4186a9b0992c2",
+        "page": 7,
+        "table_ref": "Winbond W25Q256JW-M DTR Rev K p.7 Table 3.1 (pin 6 CLK)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "7",
+      "name": "HOLD_RESET_N_IO3",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.35,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "81703bb0517cfa84442fc0825b0715fe2172263ab52793578ea4186a9b0992c2",
+        "page": 7,
+        "table_ref": "Winbond W25Q256JW-M DTR Rev K p.7 Table 3.1 (pin 7 /HOLD or /RESET)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "8",
+      "name": "VCC",
+      "direction": "power_in",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.35,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "81703bb0517cfa84442fc0825b0715fe2172263ab52793578ea4186a9b0992c2",
+        "page": 7,
+        "table_ref": "Winbond W25Q256JW-M DTR Rev K p.7 Table 3.1 (pin 8 VCC)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "9",
+      "name": "EP_GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "81703bb0517cfa84442fc0825b0715fe2172263ab52793578ea4186a9b0992c2",
+        "page": 7,
+        "table_ref": "Winbond W25Q256JW-M DTR Rev K p.7 WSON-8 8x6mm exposed center pad (tie to GND or float)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "1V8_AON",
+      "v_nom_v": 1.8,
+      "v_min_v": 1.7,
+      "v_max_v": 1.95,
+      "i_typ_ma": 15.0,
+      "i_max_ma": 25.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 8.5,
+    "courtyard_y_mm": 6.5,
+    "max_height_mm": 0.8,
+    "tj_max_degc": 105.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "81703bb0517cfa84442fc0825b0715fe2172263ab52793578ea4186a9b0992c2",
+    "revision": "Winbond W25Q256JW-M DTR Rev K (Mar 2021)",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "1b09dbb99b3da1089b7640733d2435856296d1c2d3082fda2fa5103888733e47",
+  "mandatory_support_circuits": [
+    "100nF X7R bypass on VCC; 10k pull-up on CS_N and HOLD_N; 10k pull-down on WP_N (EC PC2) so boot flash defaults write-protected",
+    "W25Q256JWEIM (-IM) ships with QE=0 (programmable) and JEDEC ID EFh 8019h (do NOT substitute -IQ which fixes QE=1 and disables /WP); EC provisioning MUST verify QE=0 and program SRP=1 + Block Protect (BP) bits so /WP LOW locks status registers (Winbond Rev K \u00a77.1.5 p.18 & \u00a77.1.9 p.19)"
+  ]
+}

@@ -1,0 +1,437 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "TPD6S300ARUKR",
+  "manufacturer": "Texas Instruments",
+  "role": "bus_isolator",
+  "package": "WQFN-20-EP(3x3)",
+  "package_pad_count": 21,
+  "part_record_sha256": "e5cce1696f8505f3f00ea661a70b2500aab632b208d1fe19bd167062408d6c6e",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "C_SBU1",
+      "direction": "bidir",
+      "power_domain": "USB_CONN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 24.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "TI SLVSEL8 \u00a77.1 Absolute Maximum Ratings (pin 1 C_SBU1 max 24.0V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "C_SBU2",
+      "direction": "bidir",
+      "power_domain": "USB_CONN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 24.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "TI SLVSEL8 \u00a77.1 Absolute Maximum Ratings (pin 2 C_SBU2 max 24.0V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "VBIAS",
+      "direction": "power_out",
+      "power_domain": "TPD_BIAS",
+      "abs_min_v": -0.3,
+      "abs_max_v": 24.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 6,
+        "table_ref": "TI SLVSEL8 \u00a77.1 p.6 Absolute Maximum Ratings (pin 3 VBIAS max 24.0V; internal hiding diode couples C_CCx/C_SBUx short-to-VBUS minus 1 diode drop onto VBIAS)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "C_CC1",
+      "direction": "bidir",
+      "power_domain": "USB_CONN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 24.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "TI SLVSEL8 \u00a77.1 Absolute Maximum Ratings (pin 4 C_CC1 max 24.0V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "C_CC2",
+      "direction": "bidir",
+      "power_domain": "USB_CONN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 24.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "TI SLVSEL8 \u00a77.1 Absolute Maximum Ratings (pin 5 C_CC2 max 24.0V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "RPD_G2",
+      "direction": "bidir",
+      "power_domain": "USB_CONN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 24.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "TI SLVSEL8 \u00a77.1 Absolute Maximum Ratings (pin 6 RPD_G2 max 24.0V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "7",
+      "name": "RPD_G1",
+      "direction": "bidir",
+      "power_domain": "USB_CONN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 24.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "TI SLVSEL8 \u00a77.1 Absolute Maximum Ratings (pin 7 RPD_G1 max 24.0V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "GND_1",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 8)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "9",
+      "name": "FLT_N",
+      "direction": "open_drain",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 9)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "10",
+      "name": "VPWR",
+      "direction": "power_in",
+      "power_domain": "3V3_PD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "TI SLVSEL8 \u00a77.1 Absolute Maximum Ratings (pin 10 VPWR max 5.0V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "11",
+      "name": "CC2",
+      "direction": "bidir",
+      "power_domain": "USB_CC_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 11)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "12",
+      "name": "CC1",
+      "direction": "bidir",
+      "power_domain": "USB_CC_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 12)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "13",
+      "name": "GND_2",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 13)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "14",
+      "name": "SBU2",
+      "direction": "bidir",
+      "power_domain": "USB_SBU_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 14)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "15",
+      "name": "SBU1",
+      "direction": "bidir",
+      "power_domain": "USB_SBU_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 4,
+        "table_ref": "Datasheet Pin Functions (pin 15)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "16",
+      "name": "NC_16",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 5,
+        "table_ref": "Datasheet Pin Functions (pin 16)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "TI SLVSEL8 p.5 Table Pin Functions: Pin 16 N.C. (unused pin; tie to GND on PCB per datasheet guidance)."
+    },
+    {
+      "pin_id": "17",
+      "name": "NC_17",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 5,
+        "table_ref": "Datasheet Pin Functions (pin 17)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "TI SLVSEL8 p.5 Table Pin Functions: Pin 17 N.C. (unused pin; tie to GND on PCB per datasheet guidance)."
+    },
+    {
+      "pin_id": "18",
+      "name": "GND_3",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 5,
+        "table_ref": "Datasheet Pin Functions (pin 18)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "19",
+      "name": "D2",
+      "direction": "bidir",
+      "power_domain": "USB_CONN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 5,
+        "table_ref": "Datasheet Pin Functions (pin 19)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "20",
+      "name": "D1",
+      "direction": "bidir",
+      "power_domain": "USB_CONN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 5,
+        "table_ref": "Datasheet Pin Functions (pin 20)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "21",
+      "name": "EP_GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+        "page": 5,
+        "table_ref": "TI SLVSEL8 p.5 Thermal Pad internally connected to GND",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "3V3_PD",
+      "v_nom_v": 3.3,
+      "v_min_v": 2.7,
+      "v_max_v": 4.5,
+      "i_typ_ma": 0.15,
+      "i_max_ma": 1.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.5,
+    "courtyard_y_mm": 3.5,
+    "max_height_mm": 0.8,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "e0f3f108e67f29d98d52828cbf69ec744f054a902767e3662ff2e1f258bf5b61",
+    "revision": "TI SLVSEL8 (Jun 2018)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "0ee4e1082236390795238cd34b082d96efd160d6292c636cc40201a5a30cdc63",
+  "mandatory_support_circuits": [
+    "0.1uF 50V X7R ESD/short-to-VBUS support cap (C_BIAS) on VBIAS (pin 3) to solid GND (>= 35 VDC minimum rating required, 50 VDC X7R recommended to minimize DC-bias capacitance derating under 20V-minus-diode-drop + ringing CC/SBU shorts per TI SLVSEL8 \u00a7\u00a77.4, 9.2.2.1; effective capacitance >= 0.1 uF nominal)",
+    "Short RPD_G1 to C_CC1 and RPD_G2 to C_CC2 to preserve dead-battery 5.1k Rd sink presentation"
+  ]
+}

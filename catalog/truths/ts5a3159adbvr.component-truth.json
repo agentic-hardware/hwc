@@ -1,0 +1,165 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "TS5A3159ADBVR",
+  "manufacturer": "Texas Instruments",
+  "role": "bus_isolator",
+  "package": "SOT-23-6",
+  "package_pad_count": 6,
+  "part_record_sha256": "a696dfdd624e5bb96e53a91842b8769ab885159a5e5236b4625a631c793a5d87",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "NO",
+      "direction": "bidir",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "066e91a86d05962665c4d820180f8d1ee7c223b887bec5ff6e87bc06a3dfdadd",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "066e91a86d05962665c4d820180f8d1ee7c223b887bec5ff6e87bc06a3dfdadd",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "NC_PORT",
+      "direction": "bidir",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "066e91a86d05962665c4d820180f8d1ee7c223b887bec5ff6e87bc06a3dfdadd",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "COM",
+      "direction": "bidir",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "066e91a86d05962665c4d820180f8d1ee7c223b887bec5ff6e87bc06a3dfdadd",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "V+",
+      "direction": "power_in",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "066e91a86d05962665c4d820180f8d1ee7c223b887bec5ff6e87bc06a3dfdadd",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "IN",
+      "direction": "input",
+      "power_domain": "AVDD_3V3_AUD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "066e91a86d05962665c4d820180f8d1ee7c223b887bec5ff6e87bc06a3dfdadd",
+        "page": 3,
+        "table_ref": "TI SCDS200F \u00a76.6 (V+=3.3V: VIH >= 2.4V, VIL <= 0.8V; pin 6 IN strictly in AVDD_3V3_AUD domain)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "AVDD_3V3_AUD",
+      "v_nom_v": 3.3,
+      "v_min_v": 1.65,
+      "v_max_v": 5.5,
+      "i_typ_ma": 0.001,
+      "i_max_ma": 0.05
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.4,
+    "courtyard_y_mm": 3.2,
+    "max_height_mm": 1.45,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "066e91a86d05962665c4d820180f8d1ee7c223b887bec5ff6e87bc06a3dfdadd",
+    "revision": "TI SCDS200F / ZHCSHG5F (Jan 2018)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "c9fe686b4d1b56927a41fa84a9bc1efb61d8a45a123a3db43bcaa05c2891d635",
+  "mandatory_support_circuits": [
+    "U19 mic-bias hardware kill switch: wires ES8316 MICBIAS -> NO (pin 1), mic jack -> COM (pin 4), GND -> NC_PORT (pin 3), fixing Rev C dead-NO defect; SW3 switches AVDD_3V3_AUD directly to U19.IN (3.3 V >= 2.4 V VIH when ON, 0 V when OFF independent of EC), while U77 (SN74LVC1T45DBVR) level-shifts SW3 status AVDD_3V3_AUD -> 1V8_AON for EC PC8",
+    "U45 audio mux: powered from AVDD_3V3_AUD (VIH >= 2.4 V per TI SCDS200F \u00a76.6); U83 (SN74LVC1T45DBVR) shifts EC PB5 (1V8_AON) -> AVDD_3V3_AUD to drive U45.IN at valid 3.3 V logic levels"
+  ]
+}

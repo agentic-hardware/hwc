@@ -1,0 +1,100 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "DMG1012T-7",
+  "manufacturer": "Diodes Incorporated",
+  "description": "20V 630mA N-Channel Low-Vth (0.5-1.0V) ESD-Protected MOSFET, RDS(on) <= 0.7 Ohm @ 1.8V, SOT-523 (Q6 U60.OE_N inverter, Q7 PWRON_L, Q8 W_DISABLE1#, Q9 RESET#, Q10 ap_int_n, Q11 PC3 CE_N)",
+  "category": "MOSFETs",
+  "package": {
+    "name": "SOT-523",
+    "pin_count": 3,
+    "pitch_mm": 0.5,
+    "body_mm": [
+      1.6,
+      1.6,
+      0.85
+    ],
+    "mounting": "smd"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C20512"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    },
+    {
+      "key": "vds_max_v",
+      "value": 20.0,
+      "unit": "V"
+    },
+    {
+      "key": "vgs_max_v",
+      "value": 6.0,
+      "unit": "V"
+    },
+    {
+      "key": "vgs_th_max_v",
+      "value": 1.0,
+      "unit": "V"
+    },
+    {
+      "key": "rds_on_max_1v8_ohm",
+      "value": 0.7,
+      "unit": "Ohm"
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C20512",
+      "in_stock_qty": 142817,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.1015
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 0.0833
+        },
+        {
+          "qty": 150,
+          "unit_price_usd": 0.0743
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.0676
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.0622
+        },
+        {
+          "qty": 6000,
+          "unit_price_usd": 0.0594
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8586202438936776704",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_TO_SOT_SMD.3dshapes/SOT-323_SC-70.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "6e6d5660d1fe17a8637b5a7315341ed6a90132fb2fe2fea2611e1d58d9eb87e6",
+    "fetched_at_utc": "2026-10-15T08:19:14Z"
+  }
+}

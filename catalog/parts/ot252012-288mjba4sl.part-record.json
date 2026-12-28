@@ -1,0 +1,74 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "OT252012.288MJBA4SL",
+  "manufacturer": "YXC Crystal Oscillators",
+  "description": "-40\u2103~+85\u2103 1.8V~3.3V 12.288MHz CMOS \u00b110ppm \u00b120ppm SMD2520-4P Crystal Oscillators ROHS",
+  "category": "Crystals, Oscillators, Resonators",
+  "package": {
+    "name": "SMD2520-4P",
+    "mounting": "smd",
+    "pin_count": 4
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C2831378"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C2831378",
+      "in_stock_qty": 1297,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.4656
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 0.4164
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 0.3918
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.3672
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.3262
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.318
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "dcc72b469bb7b977e7c964dd21cc057c641593872902fe9813e3795a9a82ebb2",
+    "fetched_at_utc": "2026-11-18T11:22:31Z"
+  },
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8756947682042753024",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Oscillator.3dshapes/Oscillator_SMD_SeikoEpson_SG210-4Pin_2.5x2.0mm.step"
+  }
+}

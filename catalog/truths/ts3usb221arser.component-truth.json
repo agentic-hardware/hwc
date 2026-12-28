@@ -1,0 +1,237 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "TS3USB221ARSER",
+  "manufacturer": "Texas Instruments",
+  "role": "bus_isolator",
+  "package": "UQFN-10(1.5x2)",
+  "package_pad_count": 10,
+  "part_record_sha256": "2ed9e294dedcd582b5f64fabff64c1571c0d1aa3dfe9735065a6721341446c6b",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "1D+",
+      "direction": "bidir",
+      "power_domain": "USB_DP_AP",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "cccebf8c10df605133d24bd3ab3abeb97a19dbf539d3465b53562fc19f7a242e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "1D-",
+      "direction": "bidir",
+      "power_domain": "USB_DM_AP",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "cccebf8c10df605133d24bd3ab3abeb97a19dbf539d3465b53562fc19f7a242e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "2D+",
+      "direction": "bidir",
+      "power_domain": "USB_DP_CHG",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "cccebf8c10df605133d24bd3ab3abeb97a19dbf539d3465b53562fc19f7a242e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "2D-",
+      "direction": "bidir",
+      "power_domain": "USB_DM_CHG",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "cccebf8c10df605133d24bd3ab3abeb97a19dbf539d3465b53562fc19f7a242e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "cccebf8c10df605133d24bd3ab3abeb97a19dbf539d3465b53562fc19f7a242e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "OE_N",
+      "direction": "input",
+      "power_domain": "VDD_3V3_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "cccebf8c10df605133d24bd3ab3abeb97a19dbf539d3465b53562fc19f7a242e",
+        "page": 3,
+        "table_ref": "TI SCDS277C Table 4-1 p.3 (pin 6 OE_N active-LOW enable, pulled HIGH to VDD_3V3_AON via 100k)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "7",
+      "name": "D-",
+      "direction": "bidir",
+      "power_domain": "USB_DM_CONN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "cccebf8c10df605133d24bd3ab3abeb97a19dbf539d3465b53562fc19f7a242e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 7)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "D+",
+      "direction": "bidir",
+      "power_domain": "USB_DP_CONN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "cccebf8c10df605133d24bd3ab3abeb97a19dbf539d3465b53562fc19f7a242e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 8)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "9",
+      "name": "S",
+      "direction": "input",
+      "power_domain": "GND",
+      "abs_min_v": -0.3,
+      "abs_max_v": 7.0,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "cccebf8c10df605133d24bd3ab3abeb97a19dbf539d3465b53562fc19f7a242e",
+        "page": 3,
+        "table_ref": "TI SCDS277C Table 4-1 p.3 & Table 7-1 (pin 9 S tied directly to GND -> selects 1D+/- CM5 path; 2D+/- left NC)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "10",
+      "name": "VCC",
+      "direction": "power_in",
+      "power_domain": "3V3_PD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.6,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "cccebf8c10df605133d24bd3ab3abeb97a19dbf539d3465b53562fc19f7a242e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 10)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "3V3_PD",
+      "v_nom_v": 3.3,
+      "v_min_v": 2.3,
+      "v_max_v": 3.6,
+      "i_typ_ma": 0.03,
+      "i_max_ma": 0.1
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 2.4,
+    "courtyard_y_mm": 2.0,
+    "max_height_mm": 0.6,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "cccebf8c10df605133d24bd3ab3abeb97a19dbf539d3465b53562fc19f7a242e",
+    "revision": "TI SCDS277C (Oct 2024)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "18e8e52c79f660f6db601c893a3ba62a564efea84c0c6dd95908b6b785ca7f2d",
+  "mandatory_support_circuits": [
+    "EC-gated USB-C D+/D- data isolation switch U60 (J1 USB4105-GF-A is USB 2.0 + PD only; CM5 TYPEC0 SS lanes unconnected): OE_N (pin 6, active-LOW enable) pulled HIGH to VDD_3V3_AON via 100k and driven by fail-safe open-drain NFET inverter Q6 (DMG1012T-7, Gate=EC PA8 with 100k PD); pin 9 (S) tied directly to GND so 1D+/1D- (CM5 path) is permanently selected and 2D+/2D- (pins 3/4) are NC",
+    "Fail-safe polarity proof (TI SCDS277C Table 7-1): EC unpowered, EC in reset, or PA8=LOW -> Q6 OFF -> OE_N (pin 6)=HIGH (DISCONNECTED/OPEN); PA8=HIGH -> Q6 ON -> OE_N (pin 6)=LOW (1D+/- CM5 path CONNECTED)"
+  ]
+}

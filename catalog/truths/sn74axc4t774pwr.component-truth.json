@@ -1,0 +1,362 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "SN74AXC4T774PWR",
+  "manufacturer": "Texas Instruments",
+  "role": "bus_isolator",
+  "package": "TSSOP-16",
+  "package_pad_count": 16,
+  "part_record_sha256": "eb1e37bd14b6b31830ef350d222d774cba8e4506c28f01d770091f9e74e70b72",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "DIR1",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "DIR2",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "A1",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "4",
+      "name": "A2",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "5",
+      "name": "A3",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "6",
+      "name": "A4",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 6)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "7",
+      "name": "DIR3",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 7)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "DIR4",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 8)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "9",
+      "name": "OE_N",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 9)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "10",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 10)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "11",
+      "name": "B4",
+      "direction": "bidir",
+      "power_domain": "DOMAIN_B",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 11)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "DOMAIN_B"
+    },
+    {
+      "pin_id": "12",
+      "name": "B3",
+      "direction": "bidir",
+      "power_domain": "DOMAIN_B",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 12)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "DOMAIN_B"
+    },
+    {
+      "pin_id": "13",
+      "name": "B2",
+      "direction": "bidir",
+      "power_domain": "DOMAIN_B",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 13)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "DOMAIN_B"
+    },
+    {
+      "pin_id": "14",
+      "name": "B1",
+      "direction": "bidir",
+      "power_domain": "DOMAIN_B",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 14)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "DOMAIN_B"
+    },
+    {
+      "pin_id": "15",
+      "name": "VCCB",
+      "direction": "power_in",
+      "power_domain": "DOMAIN_B",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 15)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "16",
+      "name": "VCCA",
+      "direction": "power_in",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.2,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 16)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "1V8_AON",
+      "v_nom_v": 1.8,
+      "v_min_v": 0.65,
+      "v_max_v": 3.6,
+      "i_typ_ma": 0.005,
+      "i_max_ma": 1.0
+    },
+    {
+      "name": "DOMAIN_B",
+      "v_nom_v": 1.8,
+      "v_min_v": 0.65,
+      "v_max_v": 3.6,
+      "i_typ_ma": 0.005,
+      "i_max_ma": 1.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 7.0,
+    "courtyard_y_mm": 5.5,
+    "max_height_mm": 1.2,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "d2dffb7067c38d8602b5f66acd639269564b1abae4e9e4794f022cef620cb430",
+    "revision": "TI SCES898C (May 2022)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "6ad5e98224d02a427d9a6b929a28dbc158b9925fba5adec12db05079f1016948",
+  "mandatory_support_circuits": [
+    "TI SCES898C I_off partial-power-down rated (+/-4 uA over -40..+85C, +/-8 uA over -40..+125C) + VCC isolation (outputs Hi-Z when either VCCA or VCCB < 100 mV); 100nF bypass on VCCA and VCCB",
+    "U22 (W2-D10 / W2-D10a C07 / R3-1 lock): strictly VCCA=1V8_AON and VCCB=VCC_1V8_S0 (ZERO VCC_3V3_CM5 connection; 1.8 V port V_IH <= 1.21 V << 1.746 V min VCC_1V8_S0), OE_N tied to GND (always enabled while both rails live), DIR1 tied LOW (B1->A1 translating VCC_1V8_S0 presence to EC PD6 ap_s0_pwr_good), with mandatory external 100 kOhm pull-down on A1/PD6 guaranteeing deterministic LOW when VCC_1V8_S0 is off (A1 Hi-Z); PD6 is an S0 rail-presence indicator (> 0.78 V at 1.20 V S0, NOT a precision >= 1.65 V supervisor) qualified with U10.PG + AP_NPOR + 50 ms ramp window before EC enables PD3 (U21.EN); unused B2-B4/DIR2-DIR4 strapped to GND",
+    "U23: VCCA=1V8_AON and VCCB=VCC_3V3_CM5 carrying all 3.3 V CM5 PMUIO2/VCCIO6 <-> 1.8 V EC crossings (fixed DIR straps + 100 kOhm pull-up on OE_N or OE_N=GND with deterministic output bias)"
+  ]
+}

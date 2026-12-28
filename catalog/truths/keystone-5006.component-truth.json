@@ -1,0 +1,65 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "5006",
+  "manufacturer": "Keystone",
+  "role": "connector",
+  "package": "TP-KEYSTONE-5006-TH",
+  "package_pad_count": 1,
+  "part_record_sha256": "41f142c617f9d9a43f319066c216bfdf73cb2f707e0780eb414b277904cbda24",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "TP",
+      "direction": "passive",
+      "power_domain": "DFT_PROBE",
+      "abs_min_v": -0.3,
+      "abs_max_v": 50.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "90ba77f0f3b002c1c7b51cf52e43d0f94f1b00188f4c08306967904b0260b388",
+        "page": 1,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.5,
+    "courtyard_y_mm": 3.5,
+    "max_height_mm": 6.0,
+    "tj_max_degc": 125.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "90ba77f0f3b002c1c7b51cf52e43d0f94f1b00188f4c08306967904b0260b388",
+    "revision": "Keystone 5006 Datasheet",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "4271a16fe1344e01c4732867408ef1e704e23c786e7a4e35e51c5d96d35b412a",
+  "mandatory_support_circuits": [
+    "Paired rail/GND oscilloscope probe test-point socket"
+  ]
+}

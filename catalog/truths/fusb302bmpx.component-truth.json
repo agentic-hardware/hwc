@@ -1,0 +1,334 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "FUSB302BMPX",
+  "manufacturer": "onsemi",
+  "role": "charger_fuel_gauge",
+  "package": "WFQFN-14-EP(2.5x2.5)",
+  "package_pad_count": 15,
+  "part_record_sha256": "25ffcf2f2f83e68d8c0eb6cc178f0a3267f7fc824321eb470a7fa52e8da6a64f",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "mainline",
+      "since_version": "4.18",
+      "driver_path": "drivers/usb/typec/tcpm/fusb302.c"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "mainline",
+      "since_version": "3.5"
+    },
+    "libcamera_supported": false,
+    "notes": "5 V / 9 V (27 W SPR) sink-only PD policy enforced in EC firmware per ADR 0012 §2; CC1/CC2 protected against 20 V VBUS shorts by TPD6S300ARUKR; INT_N wired to EC."
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "CC2_A",
+      "direction": "bidir",
+      "power_domain": "USB_CC_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "VBUS",
+      "direction": "input",
+      "power_domain": "VBUS_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 28.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "VDD_1",
+      "direction": "power_in",
+      "power_domain": "3V3_PD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "VDD_2",
+      "direction": "power_in",
+      "power_domain": "3V3_PD",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "INT_N",
+      "direction": "open_drain",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "6",
+      "name": "SCL",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 6)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "7",
+      "name": "SDA",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 7)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "8",
+      "name": "GND_1",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 8)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "9",
+      "name": "GND_2",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 9)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "10",
+      "name": "CC1_A",
+      "direction": "bidir",
+      "power_domain": "USB_CC_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 10)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "11",
+      "name": "CC1_B",
+      "direction": "bidir",
+      "power_domain": "USB_CC_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 11)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "12",
+      "name": "VCONN_1",
+      "direction": "power_in",
+      "power_domain": "VDD_3V3_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "onsemi FUSB302B Rev 1.4 p.3 (pin 12 VCONN_1 locked to VDD_3V3_AON 2.7-5.5V operating; NEVER tie to 9V VBUS)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "13",
+      "name": "VCONN_2",
+      "direction": "power_in",
+      "power_domain": "VDD_3V3_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "onsemi FUSB302B Rev 1.4 p.3 (pin 13 VCONN_2 locked to VDD_3V3_AON 2.7-5.5V operating; NEVER tie to 9V VBUS)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "14",
+      "name": "CC2_B",
+      "direction": "bidir",
+      "power_domain": "USB_CC_PROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 14)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "15",
+      "name": "EP_GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+        "page": 3,
+        "table_ref": "FUSB302B Rev 1.4 Fig 5 p.3 Thermal Pad connect to GND",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "3V3_PD",
+      "v_nom_v": 3.3,
+      "v_min_v": 2.7,
+      "v_max_v": 5.5,
+      "i_typ_ma": 0.5,
+      "i_max_ma": 10.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.0,
+    "courtyard_y_mm": 3.0,
+    "max_height_mm": 0.8,
+    "tj_max_degc": 125.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "34f95dbbe09be695b2b9dac4f3a74372f4a4c209f1d2d2dd8c209abc46a3380e",
+    "revision": "onsemi/Fairchild FUSB302B Rev 1.4",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "87c79f888fa130ae597ee6cd19fcfec832fd9fd8c7b5adaac3852b90e528964c",
+  "mandatory_support_circuits": [
+    "TPD6S300ARUKR between USB4105-GF-A CC1/CC2 and FUSB302BMPX CC1/CC2 for 20V VBUS short protection",
+    "INT_N wired to EC PD14 (EXTI14) + 10k pull-up to 1V8_AON; sink-only VCONN_1/VCONN_2 (pins 12-13) tied strictly to VDD_3V3_AON (3.3 V within 2.7-5.5 V operating range; NEVER tied to VBUS which reaches 9 V)"
+  ]
+}

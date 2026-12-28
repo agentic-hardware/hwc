@@ -1,0 +1,87 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "NCP15XH103F03RC",
+  "manufacturer": "Murata Electronics",
+  "role": "passive",
+  "package": "0402",
+  "package_pad_count": 2,
+  "part_record_sha256": "7b33ffa5aa2de5484248d4c25302bb807c538d8150fdfac18412fdbafb671a45",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "T1",
+      "direction": "passive",
+      "power_domain": "NTC_SENSE",
+      "abs_min_v": -5.0,
+      "abs_max_v": 5.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "1098213ede1d288c5bca012a980b916c1728ce072d1836365d475429885328bf",
+        "page": 1,
+        "table_ref": "Murata NTC Thermistors Catalog (NCP15XH103F03RC, 10k +/-1%, B=3380K) terminal 1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "T2",
+      "direction": "passive",
+      "power_domain": "GND",
+      "abs_min_v": -5.0,
+      "abs_max_v": 5.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "1098213ede1d288c5bca012a980b916c1728ce072d1836365d475429885328bf",
+        "page": 1,
+        "table_ref": "Murata NTC Thermistors Catalog (NCP15XH103F03RC, 10k +/-1%, B=3380K) terminal 2",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 1.4,
+    "courtyard_y_mm": 0.9,
+    "max_height_mm": 0.55,
+    "tj_max_degc": 125.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "1098213ede1d288c5bca012a980b916c1728ce072d1836365d475429885328bf",
+    "revision": "Murata NTC Thermistors Catalog (NCP15XH103F03RC, 10k +/-1%, B=3380K)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "passive_spec": {
+    "r_dc_mohm": 10000000.0,
+    "v_rated_v": 5.0,
+    "bidirectional": true
+  },
+  "mandatory_support_circuits": [
+    "3x independent Murata NCP15XH103F03RC (10 kOhm +/-1%, B25/50 = 3380 K +/-1%, PartRecord.category='Thermistors - NTC'): RT1 on EC PD11 (ADC4_IN15), RT2 on U15 (TLV1702AIDGKR REGN-powered ratiometric <=45.0C + open/short window comparator driving Q13/Q11 cascode), and RT3 on U6 BQ25890.TS JEITA input"
+  ]
+}

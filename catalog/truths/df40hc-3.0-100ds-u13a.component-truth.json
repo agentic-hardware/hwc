@@ -1,0 +1,2302 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "DF40HC(3.0)-100DS-0.4V(51)",
+  "manufacturer": "Hirose Electric",
+  "role": "connector",
+  "package": "DF40HC(3.0)-100DS-0.4V(51) (100-pin 0.4mm 3.0mm stack)",
+  "package_pad_count": 100,
+  "part_record_sha256": "43f9827713f445db35d67c296aa5793d95b71fe3ce9075d6e415a18515ccae66",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 2",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "PHY1_MDI3+",
+      "direction": "bidir",
+      "power_domain": "CM5_HSIO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 3",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "CM5_HSIO"
+    },
+    {
+      "pin_id": "4",
+      "name": "PHY1_MDI1+",
+      "direction": "bidir",
+      "power_domain": "CM5_HSIO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 4",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "CM5_HSIO"
+    },
+    {
+      "pin_id": "5",
+      "name": "PHY1_MDI3-",
+      "direction": "bidir",
+      "power_domain": "CM5_HSIO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 5",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "CM5_HSIO"
+    },
+    {
+      "pin_id": "6",
+      "name": "PHY1_MDI1-",
+      "direction": "bidir",
+      "power_domain": "CM5_HSIO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 6",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "CM5_HSIO"
+    },
+    {
+      "pin_id": "7",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 7",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 8",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "9",
+      "name": "PHY1_MDI2-",
+      "direction": "bidir",
+      "power_domain": "CM5_HSIO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 9",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "CM5_HSIO"
+    },
+    {
+      "pin_id": "10",
+      "name": "PHY1_MDI0-",
+      "direction": "bidir",
+      "power_domain": "CM5_HSIO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 10",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "CM5_HSIO"
+    },
+    {
+      "pin_id": "11",
+      "name": "PHY1_MDI2+",
+      "direction": "bidir",
+      "power_domain": "CM5_HSIO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 11",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "CM5_HSIO"
+    },
+    {
+      "pin_id": "12",
+      "name": "PHY1_MDI0+",
+      "direction": "bidir",
+      "power_domain": "CM5_HSIO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 12",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "CM5_HSIO"
+    },
+    {
+      "pin_id": "13",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 13",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "14",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 14",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "15",
+      "name": "PHY1_LED2_Y",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 15",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5"
+    },
+    {
+      "pin_id": "16",
+      "name": "NC_16",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 16",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Radxa CM5 V2.21 pinout xlsx (U13-A pin 16) marks pin as NC (leave unconnected on carrier)."
+    },
+    {
+      "pin_id": "17",
+      "name": "PHY1_LED1_G",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 17",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5"
+    },
+    {
+      "pin_id": "18",
+      "name": "NC_18",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 18",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Radxa CM5 V2.21 pinout xlsx (U13-A pin 18) marks pin as NC (leave unconnected on carrier)."
+    },
+    {
+      "pin_id": "19",
+      "name": "PHY1_LED0_Y1",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 19",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5"
+    },
+    {
+      "pin_id": "20",
+      "name": "HP_INT",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 20",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "REFCLK_OUT",
+        "GPIO0_A0_d"
+      ],
+      "ball_coord": "W38"
+    },
+    {
+      "pin_id": "21",
+      "name": "PWM15_M1",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 21",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "CIF_VSYNC",
+        "BT1120_D9",
+        "I2S1_SDO2_M0",
+        "PCIE20X1_2_BUTTON_RSTN",
+        "I2C7_SDA_M3",
+        "UART8_CTSN_M0",
+        "PWM15_IR_M1",
+        "CAN1_TX_M1",
+        "GPIO4_B3_u"
+      ],
+      "ball_coord": "AV23"
+    },
+    {
+      "pin_id": "22",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 22",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "23",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 23",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "24",
+      "name": "PCIE20X1_2_WAKEN_M0",
+      "direction": "bidir",
+      "power_domain": "CM5_HSIO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 24",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "CM5_HSIO",
+      "mux_functions": [
+        "CIF_D12",
+        "PCIE20X1_2_WAKEN_M0",
+        "HDMI_TX0_SDA_M2",
+        "I2C5_SDA_M0",
+        "UART4_RX_M1",
+        "PWM8_M2",
+        "SPI3_CLK_M3",
+        "GPIO3_D0_u"
+      ],
+      "ball_coord": "AW31"
+    },
+    {
+      "pin_id": "25",
+      "name": "I2C4_SDA_M3_WIFI",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 25",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "VOP_POST_EMPTY",
+        "I2C4_SDA_M3",
+        "UART6_RTSN_M1",
+        "PWM0_M2",
+        "SPI4_CLK_M2",
+        "GPIO1_A2_d"
+      ],
+      "ball_coord": "D38"
+    },
+    {
+      "pin_id": "26",
+      "name": "NC_26",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 26",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Radxa CM5 V2.21 pinout xlsx (U13-A pin 26) marks pin as NC (leave unconnected on carrier)."
+    },
+    {
+      "pin_id": "27",
+      "name": "WIFI_REG_ON_E",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 27",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "PCIE20X1_1_WAKEN_M2",
+        "I2C2_SCL_M4",
+        "UART6_TX_M1",
+        "SPI4_MOSI_M2",
+        "GPIO1_A1_d"
+      ],
+      "ball_coord": "L40"
+    },
+    {
+      "pin_id": "28",
+      "name": "SPIO_MOSI_M1",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 28",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "CIF_D1",
+        "BT1120_D1",
+        "I2S1_SCLK_TX_M0",
+        "PCIE20X1_1_WAKEN_M1",
+        "UART9_CTSN_M1",
+        "SPI0_MOSI_M1",
+        "GPIO4_A1_d"
+      ],
+      "ball_coord": "AW18"
+    },
+    {
+      "pin_id": "29",
+      "name": "GSENSOR_INT",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 29",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "SPI2_MISO_M0",
+        "GPIO1_A4_d"
+      ],
+      "ball_coord": "G37"
+    },
+    {
+      "pin_id": "30",
+      "name": "SPIO_CLK_M1",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 30",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "CIF_D2",
+        "BT1120_D2",
+        "I2S1_LRCK_TX_M0",
+        "PCIE20X1_1_PERSTN_M1",
+        "SPI0_CLK_M1",
+        "GPIO4_A2_d"
+      ],
+      "ball_coord": "AV26"
+    },
+    {
+      "pin_id": "31",
+      "name": "SPIO_CS0M1",
+      "direction": "bidir",
+      "power_domain": "VCC_3V3_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 31",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_3V3_CM5",
+      "mux_functions": [
+        "CIF_HREF",
+        "BT1120_D8",
+        "I2S1_SDO1_M0",
+        "PCIE20X1_1_BUTTON_RSTN",
+        "I2C7_SCL_M3",
+        "UART8_RTSN_M0",
+        "PWM14_M1",
+        "SPI0_CS0_M1",
+        "CAN1_RX_M1",
+        "GPIO4_B2_u"
+      ],
+      "ball_coord": "AT15"
+    },
+    {
+      "pin_id": "32",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 32",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "33",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 33",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "34",
+      "name": "I2S0_SDO0",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 34",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "I2S0_SDO0",
+        "I2C4_SCL_M4",
+        "UART4_CTSN",
+        "GPIO1_C7_d"
+      ],
+      "ball_coord": "P41"
+    },
+    {
+      "pin_id": "35",
+      "name": "I2C8_SCL_M2_CAM",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 35",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "MIPI_CAMERA3_CLK_M0",
+        "I2C8_SCL_M2",
+        "UART1_RTSN_M1",
+        "PWM14_M2",
+        "GPIO1_D6_u"
+      ],
+      "ball_coord": "L37"
+    },
+    {
+      "pin_id": "36",
+      "name": "I2C8_SDA_M2_CAM",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 36",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "MIPI_CAMERA4_CLK_M0",
+        "I2C8_SDA_M2",
+        "UART1_CTSN_M1",
+        "PWM15_IR_M3",
+        "GPIO1_D7_u"
+      ],
+      "ball_coord": "G38"
+    },
+    {
+      "pin_id": "37",
+      "name": "TP_INT_L",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 37",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "UART7_TX_M2",
+        "SPI0_CS1_M2",
+        "GPIO1_B5_u"
+      ],
+      "ball_coord": "D40"
+    },
+    {
+      "pin_id": "38",
+      "name": "MIPI_CAM2_RST_L",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_S0",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 38",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_S0",
+      "mux_functions": [
+        "PDM1_CLK1_M1",
+        "SATA0_ACT_LED_M1",
+        "UART4_TX_M2",
+        "SPI0_CLK_M2",
+        "GPIO1_B3_d"
+      ],
+      "ball_coord": "M37"
+    },
+    {
+      "pin_id": "39",
+      "name": "TP_RST_L",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_S0",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 39",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_S0",
+      "mux_functions": [
+        "PDM1_CLK0_M1",
+        "UART7_RX_M2",
+        "SPI0_CS0_M2",
+        "GPIO1_B4_u"
+      ],
+      "ball_coord": "M39"
+    },
+    {
+      "pin_id": "40",
+      "name": "GPIO1_B1",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_S0",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 40",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_S0",
+      "mux_functions": [
+        "PDM1_SDI2_M1",
+        "SPI0_MISO_M2",
+        "GPIO1_B1_d"
+      ],
+      "ball_coord": "G39"
+    },
+    {
+      "pin_id": "41",
+      "name": "LCD_RESET_L",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 41",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "PDM1_SDI1_M1",
+        "SPI2_CS1_M0",
+        "GPIO1_B0_u"
+      ],
+      "ball_coord": "H39"
+    },
+    {
+      "pin_id": "42",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 42",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "43",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 43",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "44",
+      "name": "GPIO1_B2_CAM1",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_S0",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 44",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_S0",
+      "mux_functions": [
+        "PDM1_SDI3_M1",
+        "UART4_RX_M2",
+        "SPI0_MOSI_M2",
+        "GPIO1_B2_d"
+      ],
+      "ball_coord": "M38"
+    },
+    {
+      "pin_id": "45",
+      "name": "GPIO1_A6_CAM1",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 45",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "SPI2_CLK_M0",
+        "GPIO1_A6_d"
+      ],
+      "ball_coord": "D39"
+    },
+    {
+      "pin_id": "46",
+      "name": "I2S0_SCLK_TX",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 46",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "I2S0_SCLK_TX",
+        "I2C6_SCL_M1",
+        "UART3_CTSN",
+        "PWM7_IR_M2",
+        "SPI4_CS0_M0",
+        "GPIO1_C3_d"
+      ],
+      "ball_coord": "M42"
+    },
+    {
+      "pin_id": "47",
+      "name": "MIPI_CAM2_PDN_L",
+      "direction": "bidir",
+      "power_domain": "CM5_HSIO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 47",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "CM5_HSIO",
+      "mux_functions": [
+        "PDM1_SDI0_M1",
+        "PCIE20X1_1_PERSTN_M2",
+        "PWM3_IR_M3",
+        "SPI2_CS0_M0",
+        "GPIO1_A7_u"
+      ],
+      "ball_coord": "H38"
+    },
+    {
+      "pin_id": "48",
+      "name": "I2S0_LRCK_TX",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 48",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "I2S0_LRCK_TX",
+        "I2C2_SCL_M3",
+        "UART4_RTSN",
+        "GPIO1_C5_d"
+      ],
+      "ball_coord": "P39"
+    },
+    {
+      "pin_id": "49",
+      "name": "I2C4_SCL_M3_WIFI",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 49",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "I2C4_SCL_M3",
+        "UART6_CTSN_M1",
+        "PWM1_M2",
+        "SPI4_CS0_M2",
+        "GPIO1_A3_d"
+      ],
+      "ball_coord": "L39"
+    },
+    {
+      "pin_id": "50",
+      "name": "I2S0_MCLK",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 50",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "I2S0_MCLK",
+        "I2C6_SDA_M1",
+        "UART3_RTSN",
+        "PWM3_IR_M2",
+        "SPI4_CLK_M0",
+        "GPIO1_C2_d"
+      ],
+      "ball_coord": "U36"
+    },
+    {
+      "pin_id": "51",
+      "name": "UART2_RX_M0",
+      "direction": "bidir",
+      "power_domain": "VCC_3V3_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 51",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_3V3_CM5",
+      "mux_functions": [
+        "I2S1_SCLK_TX_M1",
+        "JTAG_TMS_M2",
+        "I2C1_SDA_M0",
+        "UART2_RX_M0",
+        "PCIE20X1_1_WAKEN_M0",
+        "GPIO0_B6_d"
+      ],
+      "ball_coord": "AH40"
+    },
+    {
+      "pin_id": "52",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 52",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "53",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 53",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "54",
+      "name": "I2S0_SDI0",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 54",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "I2S0_SDI0",
+        "GPIO1_D4_d"
+      ],
+      "ball_coord": "N42"
+    },
+    {
+      "pin_id": "55",
+      "name": "UART2_TX_M0",
+      "direction": "bidir",
+      "power_domain": "VCC_3V3_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 55",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_3V3_CM5",
+      "mux_functions": [
+        "I2S1_MCLK_M1",
+        "JTAG_TCK_M2",
+        "I2C1_SCL_M0",
+        "UART2_TX_M0",
+        "PCIE20X1_1_CLKREQN_M0",
+        "GPIO0_B5_d"
+      ],
+      "ball_coord": "AH39"
+    },
+    {
+      "pin_id": "56",
+      "name": "GPIO0_C7",
+      "direction": "bidir",
+      "power_domain": "VCC_3V3_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 56",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_3V3_CM5",
+      "mux_functions": [
+        "I2S1_SDI2_M1",
+        "PDM0_SDI0_M1",
+        "I2C6_SDA_M0",
+        "UART1_RTSN_M2",
+        "PWM6_M0",
+        "SPI0_MISO_M0",
+        "GPIO0_C7_d"
+      ],
+      "ball_coord": "AL40"
+    },
+    {
+      "pin_id": "57",
+      "name": "SDMMC_CLK",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 57",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "SDMMC_CLK",
+        "PDM1_CLK0_M0",
+        "TEST_CLKOUT_M0",
+        "MCU_JTAG_TMS_M0",
+        "CAN0_RX_M1",
+        "UART5_TX_M0",
+        "GPIO4_D5_d"
+      ],
+      "ball_coord": "AR1"
+    },
+    {
+      "pin_id": "58",
+      "name": "GPIO0_D0",
+      "direction": "bidir",
+      "power_domain": "VCC_3V3_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 58",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_3V3_CM5",
+      "mux_functions": [
+        "I2S1_SDI3_M1",
+        "PDM0_SDI1_M1",
+        "I2C6_SCL_M0",
+        "UART1_CTSN_M2",
+        "PWM7_IR_M0",
+        "SPI3_MISO_M2",
+        "GPIO0_D0_d"
+      ],
+      "ball_coord": "AG39"
+    },
+    {
+      "pin_id": "59",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 59",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "60",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 60",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "61",
+      "name": "SDMMC_D3",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 61",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "SDMMC_D3",
+        "PDM1_SDI0_M0",
+        "JTAG_TMS_M0",
+        "I2C8_SDA_M0",
+        "UART5_RTSN_M0",
+        "PWM10_M1",
+        "GPIO4_D3_u"
+      ],
+      "ball_coord": "AT1"
+    },
+    {
+      "pin_id": "62",
+      "name": "SDMMC_CMD",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 62",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "SDMMC_CMD",
+        "PDM1_CLK1_M0",
+        "MCU_JTAG_TCK_M0",
+        "CAN0_TX_M1",
+        "UART5_RX_M0",
+        "PWM7_IR_M1",
+        "GPIO4_D4_u"
+      ],
+      "ball_coord": "AU1"
+    },
+    {
+      "pin_id": "63",
+      "name": "SDMMC_D0",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 63",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "SDMMC_D0",
+        "PDM1_SDI3_M0",
+        "JTAG_TCK_M1",
+        "I2C3_SCL_M4",
+        "UART2_TX_M1",
+        "PWM8_M1",
+        "GPIO4_D0_u"
+      ],
+      "ball_coord": "AV2"
+    },
+    {
+      "pin_id": "64",
+      "name": "NC_64",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 64",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Radxa CM5 V2.21 pinout xlsx (U13-A pin 64) marks pin as NC (leave unconnected on carrier)."
+    },
+    {
+      "pin_id": "65",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 65",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "66",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 66",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "67",
+      "name": "SDMMC_D1",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 67",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "SDMMC_D1",
+        "PDM1_SDI2_M0",
+        "JTAG_TMS_M1",
+        "I2C3_SDA_M4",
+        "UART2_RX_M1",
+        "PWM9_M1",
+        "GPIO4_D1_u"
+      ],
+      "ball_coord": "AR2"
+    },
+    {
+      "pin_id": "68",
+      "name": "NC_68",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 68",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Radxa CM5 V2.21 pinout xlsx (U13-A pin 68) marks pin as NC (leave unconnected on carrier)."
+    },
+    {
+      "pin_id": "69",
+      "name": "SDMMC_D2",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 69",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "SDMMC_D2",
+        "PDM1_SDI1_M0",
+        "JTAG_TCK_M0",
+        "I2C8_SCL_M0",
+        "UART5_CTSN_M0",
+        "GPIO4_D2_u"
+      ],
+      "ball_coord": "AV1"
+    },
+    {
+      "pin_id": "70",
+      "name": "NC_70",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 70",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Radxa CM5 V2.21 pinout xlsx (U13-A pin 70) marks pin as NC (leave unconnected on carrier)."
+    },
+    {
+      "pin_id": "71",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 71",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "72",
+      "name": "NC_72",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 72",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Radxa CM5 V2.21 pinout xlsx (U13-A pin 72) marks pin as NC (leave unconnected on carrier)."
+    },
+    {
+      "pin_id": "73",
+      "name": "VCCIO_FLASH",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 73",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5"
+    },
+    {
+      "pin_id": "74",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 74",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "75",
+      "name": "SD_PWR_ON",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 75",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "CIF_D10",
+        "SPI3_MISO_M3",
+        "GPIO3_C6_u"
+      ],
+      "ball_coord": "AV30"
+    },
+    {
+      "pin_id": "76",
+      "name": "NC_76",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 76",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Radxa CM5 V2.21 pinout xlsx (U13-A pin 76) marks pin as NC (leave unconnected on carrier)."
+    },
+    {
+      "pin_id": "77",
+      "name": "VCC_SYSIN",
+      "direction": "power_in",
+      "power_domain": "VCC_SYSIN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 U13-A pin 77",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "78",
+      "name": "GPIO_VREF_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 schematic p.4/p.17 + pinout xlsx U13-A pin 78",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Radxa CM5 V2.21 schematic (p.4, p.17): R95031=0R shorts U13A-78 (GPIO_VREF) directly to on-module VCC_3V3_S3; carrier MUST leave U13A-78 NC and treat VCCIO6 as 3.3 V."
+    },
+    {
+      "pin_id": "79",
+      "name": "VCC_SYSIN",
+      "direction": "power_in",
+      "power_domain": "VCC_SYSIN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 U13-A pin 79",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "80",
+      "name": "I2C7_SCL_M2",
+      "direction": "bidir",
+      "power_domain": "VCC_3V3_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 80",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_3V3_CM5",
+      "mux_functions": [
+        "CIF_D14",
+        "I2C7_SCL_M2",
+        "UART9_RTSN_M2",
+        "SPI0_MOSI_M3",
+        "GPIO3_D2_d"
+      ],
+      "ball_coord": "AY30"
+    },
+    {
+      "pin_id": "81",
+      "name": "VCC_SYSIN",
+      "direction": "power_in",
+      "power_domain": "VCC_SYSIN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 U13-A pin 81",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "82",
+      "name": "I2C7_SDA_M2",
+      "direction": "bidir",
+      "power_domain": "VCC_3V3_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 82",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_3V3_CM5",
+      "mux_functions": [
+        "CIF_D15",
+        "I2C7_SDA_M2",
+        "UART9_CTSN_M2",
+        "PWM10_M2",
+        "SPI0_CLK_M3",
+        "GPIO3_D3_d"
+      ],
+      "ball_coord": "AY31"
+    },
+    {
+      "pin_id": "83",
+      "name": "VCC_SYSIN",
+      "direction": "power_in",
+      "power_domain": "VCC_SYSIN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 U13-A pin 83",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "84",
+      "name": "VCC_3V3_S3",
+      "direction": "power_out",
+      "power_domain": "VCC_3V3_S3",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 U13-A pin 84",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "85",
+      "name": "VCC_SYSIN",
+      "direction": "power_in",
+      "power_domain": "VCC_SYSIN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 U13-A pin 85",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "86",
+      "name": "VCC_3V3_S3",
+      "direction": "power_out",
+      "power_domain": "VCC_3V3_S3",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 U13-A pin 86",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "87",
+      "name": "VCC_SYSIN",
+      "direction": "power_in",
+      "power_domain": "VCC_SYSIN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 U13-A pin 87",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "88",
+      "name": "VCC_1V8_S0",
+      "direction": "power_out",
+      "power_domain": "VCC_1V8_S0",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 U13-A pin 88",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "89",
+      "name": "PWM4_M0",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 89",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "I2S1_SDI0_M1",
+        "GPU_AVS",
+        "UART0_TX_M0",
+        "I2C4_SCL_M2",
+        "PWM4_M0",
+        "GPIO0_C5_u"
+      ],
+      "ball_coord": "AG38"
+    },
+    {
+      "pin_id": "90",
+      "name": "VCC_1V8_S0",
+      "direction": "power_out",
+      "power_domain": "VCC_1V8_S0",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 U13-A pin 90",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "91",
+      "name": "HOST_WAKE_BT_H",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 91",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "I2S1_SDI1_M1",
+        "NPU_AVS",
+        "UART0_RTSN",
+        "PWM5_M1",
+        "SPI0_CLK_M0",
+        "SATA_CP_POD",
+        "GPIO0_C6_u"
+      ],
+      "ball_coord": "AH42"
+    },
+    {
+      "pin_id": "92",
+      "name": "RESET_L",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 92",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "NPOR"
+      ],
+      "ball_coord": "V42"
+    },
+    {
+      "pin_id": "93",
+      "name": "SARADC_VIN0_BOOT",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 93",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "SARADC_IN0_BOOT"
+      ],
+      "ball_coord": "AW15"
+    },
+    {
+      "pin_id": "94",
+      "name": "NC_94",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 94",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Radxa CM5 V2.21 pinout xlsx (U13-A pin 94) marks pin as NC (leave unconnected on carrier)."
+    },
+    {
+      "pin_id": "95",
+      "name": "WIFI_LED",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 95",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "CIF_D9",
+        "FSPI_CS1N_M2",
+        "CAN2_TX_M0",
+        "UART5_RX_M1",
+        "SPI3_CS1_M3",
+        "GPIO3_C5_u"
+      ],
+      "ball_coord": "AV34"
+    },
+    {
+      "pin_id": "96",
+      "name": "SARADC_VIN4",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 96",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "SARADC_IN4"
+      ],
+      "ball_coord": "AY15"
+    },
+    {
+      "pin_id": "97",
+      "name": "USB_HOST_PWREN_H",
+      "direction": "bidir",
+      "power_domain": "CM5_HSIO",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 97",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "CM5_HSIO",
+      "mux_functions": [
+        "PCIE20X1_1_CLKREQN_M2",
+        "DP0_HPDIN_M2",
+        "I2C2_SDA_M4",
+        "UART6_RX_M1",
+        "SPI4_MISO_M2",
+        "GPIO1_A0_d"
+      ],
+      "ball_coord": "G40"
+    },
+    {
+      "pin_id": "98",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+        "page": 6,
+        "table_ref": "Hirose DF40HC(3.0) + Radxa CM5 U13-A pin 98",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "99",
+      "name": "PWRON_L",
+      "direction": "bidir",
+      "power_domain": "VCCA_VSYS",
+      "abs_min_v": -0.3,
+      "abs_max_v": 5.5,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 Schematic p.18 (U13A-99 PWRON_L pulled up internally inside RK806-1 to VCCA/VSYS ~3.8V, abs max 5.5V; drive strictly via open-drain NFET Q7 from EC PD0)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCCA_VSYS"
+    },
+    {
+      "pin_id": "100",
+      "name": "SPIO_MISO_M1",
+      "direction": "bidir",
+      "power_domain": "VCC_1V8_CM5",
+      "abs_min_v": -0.3,
+      "abs_max_v": 2.1,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "8bb5882064ee8d18831c8ccf91323d745e70d4f0553c8d532103df669d16c1a2",
+        "page": 4,
+        "table_ref": "Radxa CM5 V2.21 pinout xlsx U13-A pin 100",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VCC_1V8_CM5",
+      "mux_functions": [
+        "CIF_D0",
+        "BT1120_D0",
+        "I2S1_MCLK_M0",
+        "PCIE20X1_1_CLKREQN_M1",
+        "UART9_RTSN_M1",
+        "SPI0_MISO_M1",
+        "GPIO4_A0_d"
+      ],
+      "ball_coord": "AV19"
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VCC_SYSIN",
+      "v_nom_v": 4.0,
+      "v_min_v": 3.8,
+      "v_max_v": 5.25,
+      "i_typ_ma": 1500.0,
+      "i_max_ma": 4000.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 23.1,
+    "courtyard_y_mm": 4.28,
+    "max_height_mm": 3.05,
+    "tj_max_degc": 85.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "b806e4a9a488507525fbc3174b2ad9273a08efcd24d151c45a3ccb3db540e19f",
+    "revision": "Hirose DF40 Catalog Aug.1.2019 p.6 + Radxa CM5 V2.21 U13A (pins 1-100)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "98e9fb7a7c29b98ce5f4c7697ae1204568ef6706b4c466818d28e65c9762ddd2",
+  "mandatory_support_circuits": [
+    "Hirose DF40HC(3.0) land pattern: 0.20x0.70mm pads, 3.78mm outer / 2.38mm inner, 0.92mm MAX center unmasked window (Note 3 resist coating)",
+    "Non-polarized connector (Note 4): silkscreen Pin-1 triangle + asymmetric 3-connector (U13A/U13B/J1) + 4x M2.5 3.0mm standoff keying",
+    "U13A-78 GPIO_VREF strictly NC (on-module R95031=0R to VCC_3V3_S3)"
+  ]
+}

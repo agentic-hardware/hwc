@@ -1,0 +1,80 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "B3P-VH(LF)(SN)",
+  "manufacturer": "JST",
+  "description": "JST VH Series 3-Position 3.96mm Pitch 10A / 250V Through-Hole Vertical Header (UL E60389, PA66 UL94V-0) for 1S Li-Po Battery Pack / Simulator Connector J8",
+  "category": "Connectors",
+  "package": {
+    "name": "JST VH 1x3P 3.96mm THT Vertical",
+    "pin_count": 3,
+    "pitch_mm": 3.96,
+    "body_mm": [
+      11.82,
+      8.5,
+      9.4
+    ],
+    "mounting": "through_hole"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C160316"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C160316",
+      "in_stock_qty": 119856,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.0886
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 0.0722
+        },
+        {
+          "qty": 150,
+          "unit_price_usd": 0.0638
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.0577
+        },
+        {
+          "qty": 2000,
+          "unit_price_usd": 0.0527
+        },
+        {
+          "qty": 5000,
+          "unit_price_usd": 0.0502
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588890096874999809",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_Phoenix_MSTB.3dshapes/PhoenixContact_MSTBVA_2,5_3-G-5,08_1x03_P5.08mm_Vertical.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "e12481c61b879a4872097340029c446557e969259961df6df6a6bd304ec1978f",
+    "fetched_at_utc": "2026-10-16T15:49:50Z"
+  }
+}

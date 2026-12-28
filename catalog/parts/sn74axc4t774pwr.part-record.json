@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "SN74AXC4T774PWR",
+  "manufacturer": "Texas Instruments",
+  "description": "-40\u2103~+125\u2103 1 310Mbps 4 650mV~3.6V 650mV~3.6V Bidirectional Level translator Power-off protection\u3001Output enable high-impedance Tri-State TSSOP-16 Translators, Level Shifters ROHS",
+  "category": "Logic",
+  "package": {
+    "name": "TSSOP-16",
+    "mounting": "smd",
+    "pin_count": 16,
+    "pitch_mm": 0.65
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C1849453"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C1849453",
+      "in_stock_qty": 2912,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 1.2261
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 1.0212
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 0.9097
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.7835
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.6426
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.6164
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "c1491f6c443c71b75bf17012e92ece197cfa095adf68de220b144b5aba60f982",
+    "fetched_at_utc": "2026-11-05T00:38:49Z"
+  },
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/gpn/sn74axc4t774",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_SO.3dshapes/TSSOP-16_4.4x5mm_P0.65mm.step"
+  }
+}

@@ -1,0 +1,377 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "MIKROE-6559",
+  "manufacturer": "MikroElektronika",
+  "role": "root_of_trust",
+  "package": "mikroBUS Click 2x8 2.54mm Socket (TROPIC01 + DNP QFN-32 reservation)",
+  "package_pad_count": 16,
+  "part_record_sha256": "339a28e8e647c6363eceef4ff1095b0ab028db4a514eb75f3c964d1a6aebbf98",
+  "errata_audit_status": "mitigated",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "partial"
+    },
+    "uboot_mainline": {
+      "status": "partial"
+    },
+    "zephyr_mainline": {
+      "status": "partial"
+    },
+    "libcamera_supported": false,
+    "notes": "Mounted in 2x 1x8 2.54mm mikroBUS socket on Track B; parallel DNP QFN-32 (5x5mm, 0.5mm pitch, 32+EP) footprint reserved on Track B for bare TROPIC01 bring-up once FU-007 allocation arrives. EC verifies firmware signatures; TROPIC01 holds monotonic counters & device secrets in separate EC/AP pairing slots with published slot 0 invalidated."
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "AN_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Secure Tropic Click v101 schematic p.1: mikroBUS pin 1 (AN) unconnected on Click board."
+    },
+    {
+      "pin_id": "2",
+      "name": "RST_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Secure Tropic Click v101 schematic p.1: mikroBUS pin 2 (RST) unconnected on Click board."
+    },
+    {
+      "pin_id": "3",
+      "name": "SPI_CSN",
+      "direction": "input",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1 (TROPIC01 pin 8)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "esd_clamp_to_rail": true,
+      "io_domain": "VDD_3V3_ROT"
+    },
+    {
+      "pin_id": "4",
+      "name": "SPI_SCK",
+      "direction": "input",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1 (TROPIC01 pin 7)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "esd_clamp_to_rail": true,
+      "io_domain": "VDD_3V3_ROT"
+    },
+    {
+      "pin_id": "5",
+      "name": "SPI_SDO",
+      "direction": "output",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1 (TROPIC01 pin 6)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "esd_clamp_to_rail": true,
+      "io_domain": "VDD_3V3_ROT"
+    },
+    {
+      "pin_id": "6",
+      "name": "SPI_SDI",
+      "direction": "input",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1 (TROPIC01 pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "esd_clamp_to_rail": true,
+      "io_domain": "VDD_3V3_ROT"
+    },
+    {
+      "pin_id": "7",
+      "name": "VDD_3V3",
+      "direction": "power_in",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1 (TROPIC01 VCC 1/11/24)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "GND_1",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "9",
+      "name": "GND_2",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "10",
+      "name": "5V_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Secure Tropic Click v101 schematic p.1: mikroBUS pin 10 (+5V) unconnected; Click board powered strictly from 3.3 V pin 7."
+    },
+    {
+      "pin_id": "11",
+      "name": "SDA_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Secure Tropic Click v101 schematic p.1: mikroBUS pin 11 (SDA) unconnected; TROPIC01 uses SPI only."
+    },
+    {
+      "pin_id": "12",
+      "name": "SCL_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Secure Tropic Click v101 schematic p.1: mikroBUS pin 12 (SCL) unconnected; TROPIC01 uses SPI only."
+    },
+    {
+      "pin_id": "13",
+      "name": "TX_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Secure Tropic Click v101 schematic p.1: mikroBUS pin 13 (TX) unconnected."
+    },
+    {
+      "pin_id": "14",
+      "name": "RX_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Secure Tropic Click v101 schematic p.1: mikroBUS pin 14 (RX) unconnected."
+    },
+    {
+      "pin_id": "15",
+      "name": "INT_GPO",
+      "direction": "output",
+      "power_domain": "VDD_3V3_ROT",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1 (TROPIC01 GPO; unavailable in Start-up mode per ODD_TR01 Rev A.11 §7)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "VDD_3V3_ROT"
+    },
+    {
+      "pin_id": "16",
+      "name": "PWM_NC",
+      "direction": "nc",
+      "power_domain": "NC",
+      "abs_min_v": 0.0,
+      "abs_max_v": 0.0,
+      "active_low": false,
+      "signal_polarity": "na",
+      "provenance": {
+        "source_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+        "page": 1,
+        "table_ref": "Secure Tropic Click v101 p.1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "nc_datasheet_citation": "Secure Tropic Click v101 schematic p.1: mikroBUS pin 16 (PWM) unconnected."
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VDD_3V3_ROT",
+      "v_nom_v": 3.3,
+      "v_min_v": 3.0,
+      "v_max_v": 3.6,
+      "i_typ_ma": 12.0,
+      "i_max_ma": 30.0,
+      "max_ripple_mvpp": 50.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 42.9,
+    "courtyard_y_mm": 25.4,
+    "max_height_mm": 12.0,
+    "tj_max_degc": 85.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "5eb1e91bebb3694eaf34aad0fd4f3570d2135e9b7944a600f0f6fa178483c2f0",
+    "revision": "Secure Tropic Click Schematic v101 + ODD_TR01 Rev A.11",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "ea08834e672b1f96115f4d51e8db44b9d653dd2798afb956a0277425663d5832",
+  "mandatory_support_circuits": [
+    "EC-controlled TPS22918DBVR load switch (U71, EN=PD1) feeding VDD_3V3_ROT from U51 VDD_3V3_AON (unreachable by AP)",
+    "Single TXU0304PWR SPI translator U11 (VCCA=1V8_AON <-> VCCB=VDD_3V3_ROT; U20 deleted -> 0.00 ns dual-driver contention) behind 1.8V BBM mux U44 (TMUX1574PWR, TI ZHCSIX6B §6.7 t_OPEN(BBM)=0.5 ns MIN, S1A..S4A EC SPI1 / S1B..S4B CM5 SPI0_M2 U13A-38/40/44/39) hardware-interlocked via U69 (SN74LVC1G86DCKR XOR: U11.OE = PB1 XOR PB2) + U70 (SN74LVC1G04DCKR INV: U44.EN_N = !(PB1 XOR PB2), U44.SEL = PB2; 00/11/reset->OFF)",
+    "Hosted in 2x 1x8 2.54mm female header sockets J13/J14 (PM254-1-08-Z-8.5) + parallel DNP QFN-32-1EP (5x5mm, 0.5mm pitch) bare TROPIC01 footprint reservation per ADR 0012 §2 & FU-007"
+  ],
+  "errata": [
+    {
+      "erratum_id": "ODD_TR01-RevA11-Sec7-GPO",
+      "severity": "major",
+      "summary": "TROPIC01 GPO interrupt (mikroBUS pin 15) is unavailable in Start-up mode on TR01-B2/C2 silicon.",
+      "affected_peripherals": [
+        "GPO"
+      ],
+      "mitigated": true,
+      "mitigation": "AP reset-hold owned by EC + SN74LVC1G74DCUR latch + SN74LVC1G08DBVR AND gate; EC polls TROPIC01 SPI readiness."
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "INA232BIDDFR",
+  "manufacturer": "Texas Instruments",
+  "role": "sensor",
+  "package": "SOT-23-THIN-8 (DDF)",
+  "package_pad_count": 8,
+  "part_record_sha256": "5cf08e665eea0b10d94b50c9270fdcb4a893e05d8d8c9a8657e9aaf962a7a9c9",
+  "errata_audit_status": "mitigated",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "mainline",
+      "since_version": "6.1",
+      "driver_path": "drivers/hwmon/ina238.c"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "mainline",
+      "driver_path": "drivers/sensor/ti/ina23x/"
+    },
+    "libcamera_supported": false,
+    "notes": "Locked Option B (INA232BIDDFR, TI SBOSAA2 Table 7-1: A0=GND/VS/SDA/SCL -> 0x48/0x49/0x4a/0x4b) matching openphone_ec_trackb.overlay, Renode, and frozen Rev B protocol."
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "IN+",
+      "direction": "input",
+      "power_domain": "VBUS_SENSE",
+      "abs_min_v": -0.3,
+      "abs_max_v": 50.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "681ab74ffec4b3b19e30363ca9be52adc75fad089d3ddad59204ebfd52574153",
+        "page": 3,
+        "table_ref": "TI SBOSAA2 Table 5-1 Pin Functions (pin 1 IN+, abs max Table 6.1 p.4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "IN-",
+      "direction": "input",
+      "power_domain": "VBUS_SENSE",
+      "abs_min_v": -0.3,
+      "abs_max_v": 50.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "681ab74ffec4b3b19e30363ca9be52adc75fad089d3ddad59204ebfd52574153",
+        "page": 3,
+        "table_ref": "TI SBOSAA2 Table 5-1 Pin Functions (pin 2 IN-, abs max Table 6.1 p.4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "681ab74ffec4b3b19e30363ca9be52adc75fad089d3ddad59204ebfd52574153",
+        "page": 3,
+        "table_ref": "TI SBOSAA2 Table 5-1 Pin Functions (pin 3 GND)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "VS",
+      "direction": "power_in",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "681ab74ffec4b3b19e30363ca9be52adc75fad089d3ddad59204ebfd52574153",
+        "page": 3,
+        "table_ref": "TI SBOSAA2 Table 5-1 Pin Functions (pin 4 VS, abs max Table 6.1 p.4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "SCL",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "681ab74ffec4b3b19e30363ca9be52adc75fad089d3ddad59204ebfd52574153",
+        "page": 3,
+        "table_ref": "TI SBOSAA2 Table 5-1 Pin Functions (pin 5 SCL, abs max Table 6.1 p.4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "6",
+      "name": "SDA",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "681ab74ffec4b3b19e30363ca9be52adc75fad089d3ddad59204ebfd52574153",
+        "page": 3,
+        "table_ref": "TI SBOSAA2 Table 5-1 Pin Functions (pin 6 SDA, abs max Table 6.1 p.4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "7",
+      "name": "A0",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "681ab74ffec4b3b19e30363ca9be52adc75fad089d3ddad59204ebfd52574153",
+        "page": 3,
+        "table_ref": "TI SBOSAA2 Table 5-1 Pin Functions (pin 7 A0; Option B decodes 0x48..0x4b per Table 7-1 p.15)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    },
+    {
+      "pin_id": "8",
+      "name": "ALERT",
+      "direction": "open_drain",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "681ab74ffec4b3b19e30363ca9be52adc75fad089d3ddad59204ebfd52574153",
+        "page": 3,
+        "table_ref": "TI SBOSAA2 Table 5-1 Pin Functions (pin 8 ALERT, abs max Table 6.1 p.4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      },
+      "io_domain": "1V8_AON"
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "1V8_AON",
+      "v_nom_v": 1.8,
+      "v_min_v": 1.7,
+      "v_max_v": 5.5,
+      "i_typ_ma": 0.3,
+      "i_max_ma": 0.5
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.4,
+    "courtyard_y_mm": 3.4,
+    "max_height_mm": 1.1,
+    "thermal_theta_ja_degc_per_w": 146.8,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "681ab74ffec4b3b19e30363ca9be52adc75fad089d3ddad59204ebfd52574153",
+    "revision": "TI SBOSAA2 (Dec 2022)",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "b9dc5b435d49868df7491668d5322debfe5d699dbb41c2ad93a41518ec9b5007",
+  "mandatory_support_circuits": [
+    "0.1 uF X7R decoupling capacitor placed close to VS (pin 4) and GND (pin 3)",
+    "Symmetric Kelvin sense pair routed from inner pads of 2 mOhm 4-terminal shunt (WSKW06122L000FEA) to IN+ (pin 1) and IN- (pin 2)",
+    "Locked Option B address map (TI SBOSAA2 Table 7-1 p.15): U30=0x48 (A0=GND), U31=0x49 (A0=VS), U32=0x4a (A0=SDA), U33=0x4b (A0=SCL) with EC I2C1 TIMINGR=0x30962939 (t_HD;DAT >= 150 ns)"
+  ],
+  "errata": [
+    {
+      "erratum_id": "TI-SBOSAA2-7.5.1-A0-SDA-HOLD",
+      "severity": "major",
+      "summary": "When A0 is tied to SDA (0x4a on INA232B U32), TI SBOSAA2 Section 7.5.1 p.15 requires >= 100 ns additional SDA hold time on the MSB of the I2C target address byte.",
+      "affected_peripherals": [
+        "I2C1"
+      ],
+      "mitigated": true,
+      "mitigation": "EC STM32U585VIT6 I2C1 enforces TIMINGR=0x30962939 (t_HD;DAT >= 150 ns at 400 kHz / 160 MHz kernel clock)."
+    }
+  ],
+  "decoupling_rules": [
+    {
+      "pin_id": "4",
+      "min_capacitance_uf": 0.1,
+      "max_distance_mm": 3.0,
+      "dielectric": "X7R"
+    }
+  ]
+}

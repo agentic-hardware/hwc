@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "GRM32ER71H106KA12L",
+  "manufacturer": "Murata Electronics",
+  "description": "10uF 50V X7R \u00b110% 1210 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS",
+  "category": "Capacitors",
+  "package": {
+    "name": "1210",
+    "mounting": "smd",
+    "pin_count": 2
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C77102"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C77102",
+      "in_stock_qty": 25163,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.2335
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 0.1912
+        },
+        {
+          "qty": 150,
+          "unit_price_usd": 0.1705
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.1497
+        },
+        {
+          "qty": 2000,
+          "unit_price_usd": 0.1446
+        },
+        {
+          "qty": 5000,
+          "unit_price_usd": 0.1415
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "5eb7664026b7b877ce1bed5dba85e52411259e43cbf230803f15f64926051069",
+    "fetched_at_utc": "2026-10-15T08:40:23Z"
+  },
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588906284729454592"
+  }
+}

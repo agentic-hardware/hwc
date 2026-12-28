@@ -1,0 +1,82 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "DB2EK-5.08-2P-GN-S",
+  "manufacturer": "DORABO",
+  "role": "connector",
+  "package": "Pluggable Terminal Plug 1x2P 5.08mm",
+  "package_pad_count": 2,
+  "part_record_sha256": "c64499a019b7865baccaa92df21e386597a8ef068eb21002be2d648c588fb205",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "TERM_1",
+      "direction": "passive",
+      "power_domain": "POWER_RAIL",
+      "abs_min_v": -0.3,
+      "abs_max_v": 30.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "18b9159a3f026e800b475dd15ab5945f29e611da3ab9ecc1b0bf5834f33dc524",
+        "page": 1,
+        "table_ref": "DORABO DB2EK-5.08-XXP-C-S Rev T0-1 p.1 (pin 1, 15A UL)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "TERM_2",
+      "direction": "passive",
+      "power_domain": "POWER_RAIL",
+      "abs_min_v": -0.3,
+      "abs_max_v": 30.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "18b9159a3f026e800b475dd15ab5945f29e611da3ab9ecc1b0bf5834f33dc524",
+        "page": 1,
+        "table_ref": "DORABO DB2EK-5.08-XXP-C-S Rev T0-1 p.1 (pin 2, 15A UL)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 10.8,
+    "courtyard_y_mm": 15.8,
+    "max_height_mm": 18.5
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "18b9159a3f026e800b475dd15ab5945f29e611da3ab9ecc1b0bf5834f33dc524",
+    "revision": "DORABO DB2EK-5.08-XXP-C-S Rev T0-1 (2022.11.23)",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "3a0d37570e8effa4c30a293b3b5430e75bd56ddc43e5a8aae899662b215df377",
+  "mandatory_support_circuits": [
+    "Mating 15 A pluggable screw-terminal plugs (P1, P2, P3, P4, P8, P13, P14, P15) for DB2EVC-5.08-2P-GN headers (incl. W2-D10a C10 JP15/P15 U6.BAT isolation link); wire with 16 AWG shorting loop when closed or direct PSU/SMU banana-to-ferrule test leads during EVT0 bring-up"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "SN74LVC1G08DBVR",
+  "manufacturer": "Texas Instruments",
+  "description": "-40\u2103~+125\u2103 1 1.2V\u30011.9V\u30012.3V\u30013.8V 1.65V~5.5V 1.7V\u30012V 10uA 2 300mV\u3001450mV\u3001550mV 32mA 32mA 4ns@5V,50pF 700mV\u3001800mV 74LVC Series AND Gate Overvoltage-tolerant input\u3001Rear drive protection\u3001Level shifting\u3001Local shutdown mode\u3001Live insertion protection SOT-23-5 Logic Gates ROHS",
+  "category": "Logic",
+  "package": {
+    "name": "SOT-23-5",
+    "mounting": "smd",
+    "pin_count": 5,
+    "pitch_mm": 0.95
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C7666"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C7666",
+      "in_stock_qty": 72536,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.0451
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.0361
+        },
+        {
+          "qty": 300,
+          "unit_price_usd": 0.0315
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.0276
+        },
+        {
+          "qty": 6000,
+          "unit_price_usd": 0.0263
+        },
+        {
+          "qty": 9000,
+          "unit_price_usd": 0.0255
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "c4da197408760bb1735e65800c974d095a996a1e2f335043e2b2427146eb65ed",
+    "fetched_at_utc": "2026-10-15T08:09:36Z"
+  },
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/gpn/sn74lvc1g08",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"
+  }
+}

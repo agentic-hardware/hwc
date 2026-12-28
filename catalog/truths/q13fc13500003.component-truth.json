@@ -1,0 +1,82 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "Q13FC13500003",
+  "manufacturer": "Seiko Epson",
+  "role": "other",
+  "package": "SMD3215-2P (3.2x1.5)",
+  "package_pad_count": 2,
+  "part_record_sha256": "295ef86e6d27b4f71e54606940b86499860586f2560643b98f5a7160f897d935",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "X1",
+      "direction": "passive",
+      "power_domain": "VBAT_EC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "815d7706dc152f34257244cf745e830725470515b93af28546d9678c4e41eb06",
+        "page": 1,
+        "table_ref": "Seiko Epson FC-135 Datasheet p.1 (pin 1 PC14-OSC32_IN)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "X2",
+      "direction": "passive",
+      "power_domain": "VBAT_EC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "815d7706dc152f34257244cf745e830725470515b93af28546d9678c4e41eb06",
+        "page": 1,
+        "table_ref": "Seiko Epson FC-135 Datasheet p.1 (pin 2 PC15-OSC32_OUT)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.8,
+    "courtyard_y_mm": 2.1,
+    "max_height_mm": 0.9
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "815d7706dc152f34257244cf745e830725470515b93af28546d9678c4e41eb06",
+    "revision": "Seiko Epson FC-135 (9 pF, 70 kOhm ESR)",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "70191ff5204d0ce50e154f75b1186923e3123cfdb58d647b5cce319de5485701",
+  "mandatory_support_circuits": [
+    "32.768 kHz LSE crystal (CL=9 pF, ESR<=70 kOhm) wired to U3 PC14-OSC32_IN / PC15-OSC32_OUT with two 12 pF C0G/NP0 load capacitors (~3 pF stray -> CL_eff = 9 pF) and local GND guard ring"
+  ]
+}

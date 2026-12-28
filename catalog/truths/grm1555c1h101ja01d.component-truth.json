@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "GRM1555C1H101JA01D",
+  "manufacturer": "Murata Electronics",
+  "role": "passive",
+  "package": "C_0402",
+  "package_pad_count": 2,
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    }
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "P1",
+      "direction": "passive",
+      "power_domain": "PASSIVE",
+      "abs_max_v": 50.0,
+      "active_low": false,
+      "provenance": {
+        "source_sha256": "9f801be5cbbfc36cca0838e64d57f664e7a7ce26af2be5ebbf15cf8bdc0b9107",
+        "page": 1,
+        "table_ref": "GRM155 100 pF 50V C0G (COMP HF cap)",
+        "cross_checked_via": [
+          "manual_verified"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "P2",
+      "direction": "passive",
+      "power_domain": "PASSIVE",
+      "abs_max_v": 50.0,
+      "active_low": false,
+      "provenance": {
+        "source_sha256": "9f801be5cbbfc36cca0838e64d57f664e7a7ce26af2be5ebbf15cf8bdc0b9107",
+        "page": 1,
+        "table_ref": "GRM155 100 pF 50V C0G (COMP HF cap)",
+        "cross_checked_via": [
+          "manual_verified"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "errata": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 1.6,
+    "courtyard_y_mm": 0.9,
+    "max_height_mm": 0.6
+  },
+  "provenance": {
+    "source_tool": "passive-spec-table",
+    "datasheet_sha256": "9f801be5cbbfc36cca0838e64d57f664e7a7ce26af2be5ebbf15cf8bdc0b9107",
+    "revision": "spec-1",
+    "extracted_at_utc": "2026-12-28T00:00:00Z"
+  }
+}

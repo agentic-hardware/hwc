@@ -1,0 +1,345 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "TMUX1574PWR",
+  "manufacturer": "Texas Instruments",
+  "role": "bus_isolator",
+  "package": "TSSOP-16",
+  "package_pad_count": 16,
+  "part_record_sha256": "19c4100105ede515f09d7313ac5f52cea3105919784c9abff6c0d05218581eec",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "SEL",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "S1A",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "S1B",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "D1",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "S2A",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "S2B",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 6)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "7",
+      "name": "D2",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 7)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 8)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "9",
+      "name": "D3",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 9)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "10",
+      "name": "S3B",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 10)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "11",
+      "name": "S3A",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 11)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "12",
+      "name": "D4",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 12)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "13",
+      "name": "S4B",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 13)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "14",
+      "name": "S4A",
+      "direction": "bidir",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 14)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "15",
+      "name": "EN_N",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": true,
+      "signal_polarity": "active_low",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 15)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "16",
+      "name": "VDD",
+      "direction": "power_in",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 4.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 16)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "1V8_AON",
+      "v_nom_v": 1.8,
+      "v_min_v": 1.5,
+      "v_max_v": 3.6,
+      "i_typ_ma": 0.01,
+      "i_max_ma": 0.1
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 7.0,
+    "courtyard_y_mm": 5.5,
+    "max_height_mm": 1.2,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "602519313c9185c0c1b6b141d6d953ceb530519b7c53fef53e3ea7da4a58e4c0",
+    "revision": "TI SCDS395 / ZHCSIX6B (Sep 2019)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "6ad5e98224d02a427d9a6b929a28dbc158b9925fba5adec12db05079f1016948",
+  "mandatory_support_circuits": [
+    "U43 (SPI NOR ownership mux: EC SPI3 vs AP FSPI -> U24 W25Q256JWEIM; SEL=PB3, EN_N=PB4) and U44 (W2-D10 C08 RoT SPI single-driver BBM mux: S1A..S4A = EC SPI1, S1B..S4B = CM5 SPI0_M2 U13A-38/40/44/39, D1..D4 -> single U11 TXU0304PWR A1..A4 -> U2 TROPIC01; SEL=PB2 with 100 kOhm PD, EN_N=U70.Y = !(PB1 XOR PB2) with 100 kOhm PU to 1V8_AON so U44 defaults OFF/Hi-Z in reset/unpowered/00/11 states)",
+    "TI ZHCSIX6B \u00a76.7 guaranteed break-before-make across VDD=1.5-5.5V, -40..+125C: t_OPEN(BBM) = 0.5 ns MIN (VS=1V, RL=200 Ohm, CL=15pF), t_ON(EN) = 12 us typ / 35 us max, t_OFF(EN) = 50 ns typ / 95 ns max, t_TRAN = 180 ns typ / 580 ns max (VDD < 2.5V), powered-off isolation \u2014 guarantees 0.00 ns dual-driver bus contention on U2 without any RC/Schottky delay hack; 100nF local 1V8_AON bypass on VDD pin 16"
+  ]
+}

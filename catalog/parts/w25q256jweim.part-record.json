@@ -1,0 +1,90 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "W25Q256JWEIM",
+  "manufacturer": "Winbond Electronics",
+  "description": "FLASH - NOR Memory IC 256Mbit 1.8V SPI/Dual/Quad/QPI/DTR 133 MHz WSON-8-EP (8x6) (-IM variant: QE=0 factory default enabling hardware /WP write-protect pin; JEDEC ID EFh 8019h)",
+  "category": "Memory",
+  "package": {
+    "name": "WSON-8-EP(8x6)",
+    "mounting": "qfn",
+    "pin_count": 9,
+    "pitch_mm": 1.27,
+    "body_mm": [
+      8.0,
+      6.0,
+      0.8
+    ]
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant",
+    "reach": "unaffected"
+  },
+  "parametric_specs": [
+    {
+      "key": "qe_factory_default",
+      "value": 0
+    },
+    {
+      "key": "jedec_id_hex",
+      "value": "EF8019"
+    },
+    {
+      "key": "supply_range_v",
+      "value": "1.7V to 1.95V"
+    },
+    {
+      "key": "hw_wp_pin_functional",
+      "value": true
+    },
+    {
+      "key": "live_quote_required_before_po",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "DigiKey (Tray)",
+      "sku": "256-W25Q256JWEIM-TRAY-ND",
+      "in_stock_qty": 30,
+      "moq": 1,
+      "lead_time_days": 252,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 10.3
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 9.575
+        },
+        {
+          "qty": 25,
+          "unit_price_usd": 9.2824
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 9.0612
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 8.8411
+        },
+        {
+          "qty": 480,
+          "unit_price_usd": 8.351
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://www.winbond.com/resource-files/W25Q256JW_DTR%20RevK%2003172021.pdf",
+    "step_url": "https://raw.githubusercontent.com/issus/altium-library/master/STEP/SON/WINBOND%20WSON-8%208x6MM%20E.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (kb.sqlite DigiKey API v4 cache)",
+    "snapshot_sha256": "88d2beabdc6391a96371e8154e1f593969f59b2071019669105d54492439dd67",
+    "fetched_at_utc": "2026-12-22T04:21:05Z"
+  }
+}

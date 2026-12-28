@@ -1,0 +1,80 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "PM254-1-08-Z-8.5",
+  "manufacturer": "HCTL",
+  "description": "HCTL PM254-1-08-Z-8.5 1x8-Pin 2.54mm Pitch 3A Female Header Socket (8.5mm height, PA6T UL94V-0) — J13/J14 mikroBUS Click Socket for U2 MIKROE-6559",
+  "category": "Connectors",
+  "package": {
+    "name": "Female Header 1x8P 2.54mm THT (H=8.5mm)",
+    "pin_count": 8,
+    "pitch_mm": 2.54,
+    "body_mm": [
+      20.72,
+      2.5,
+      8.5
+    ],
+    "mounting": "through_hole"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C2897371"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C2897371",
+      "in_stock_qty": 5186,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.1715
+        },
+        {
+          "qty": 60,
+          "unit_price_usd": 0.1346
+        },
+        {
+          "qty": 288,
+          "unit_price_usd": 0.1122
+        },
+        {
+          "qty": 576,
+          "unit_price_usd": 0.0923
+        },
+        {
+          "qty": 2880,
+          "unit_price_usd": 0.0836
+        },
+        {
+          "qty": 6048,
+          "unit_price_usd": 0.0782
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588945211786973184",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x08_P2.54mm_Vertical.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "5e4ac5edfc6b31bd3e7790a1963a45192c3630aaa9e4627be96298bd5a995929",
+    "fetched_at_utc": "2026-11-19T01:24:09Z"
+  }
+}

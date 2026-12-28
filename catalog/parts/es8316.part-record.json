@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "ES8316",
+  "manufacturer": "Everest Semiconductor",
+  "description": "-40\u2103~+85\u2103 1.8V~3.3V 2 24 26MHz 96000Hz Audio Analog-to-Digital Converter\u3001Audio Decoder I2S QFN-32-EP(4x4) ADCs/DACs - Special Purpose ROHS",
+  "category": "Data Acquisition",
+  "package": {
+    "name": "QFN-32-EP(4x4)",
+    "mounting": "qfn",
+    "pin_count": 33,
+    "pitch_mm": 0.4
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C365735"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C365735",
+      "in_stock_qty": 5078,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.9147
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 0.736
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 0.6459
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.5573
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.4951
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.4672
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "6570a5140fb925770d5ac604b8fef3aa837adc24cb35c371db72c878a5d3d339",
+    "fetched_at_utc": "2026-10-17T21:52:15Z"
+  },
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588883895215394816",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_DFN_QFN.3dshapes/QFN-32-1EP_4x4mm_P0.4mm_EP2.65x2.65mm.step"
+  }
+}

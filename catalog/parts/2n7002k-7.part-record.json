@@ -1,0 +1,110 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "2N7002K-7",
+  "manufacturer": "Diodes Incorporated",
+  "description": "60V 380mA N-Channel ESD-Protected Enhancement MOSFET (Vgs(th)=1.0-2.5V @ 25C / >=0.85V @ 85C Fig. 3, Idss<=1uA, RDS(on)<=3.0 Ohm @ 5V), SOT-23 — Q13 top cascode in U15/Q13/Q11 U6.CE_N hardware cutoff",
+  "category": "MOSFETs",
+  "package": {
+    "name": "SOT-23",
+    "pin_count": 3,
+    "pitch_mm": 0.95,
+    "body_mm": [
+      2.9,
+      1.3,
+      1.15
+    ],
+    "mounting": "smd"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C85047"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    },
+    {
+      "key": "vds_max_v",
+      "value": 60.0,
+      "unit": "V"
+    },
+    {
+      "key": "vgs_max_v",
+      "value": 20.0,
+      "unit": "V"
+    },
+    {
+      "key": "vgs_th_min_25c_v",
+      "value": 1.0,
+      "unit": "V"
+    },
+    {
+      "key": "vgs_th_max_25c_v",
+      "value": 2.5,
+      "unit": "V"
+    },
+    {
+      "key": "idss_max_25c_ua",
+      "value": 1.0,
+      "unit": "uA"
+    },
+    {
+      "key": "rds_on_max_5v_ohm",
+      "value": 3.0,
+      "unit": "Ohm"
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C85047",
+      "in_stock_qty": 881882,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.0797
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 0.0643
+        },
+        {
+          "qty": 150,
+          "unit_price_usd": 0.0563
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.0497
+        },
+        {
+          "qty": 3000,
+          "unit_price_usd": 0.0425
+        },
+        {
+          "qty": 6000,
+          "unit_price_usd": 0.0409
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8586181546256027648",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_TO_SOT_SMD.3dshapes/SOT-23.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "00c22173efdca4aa7c41d6b296c8760b4398c9bb24788f88fa4a0d9e836abb58",
+    "fetched_at_utc": "2026-10-15T21:58:00Z"
+  }
+}

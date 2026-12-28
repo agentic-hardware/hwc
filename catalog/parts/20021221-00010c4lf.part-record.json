@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "20021221-00010C4LF",
+  "manufacturer": "Amphenol ICC",
+  "description": "1.27mm 1.27mm 10P 2 2x5P 5 5.5mm 5.6mm Black Copper alloy Gold Surface Mount,Vertical UL94V-0 SMD,P=1.27mm,\u5367\u8d34 Wire To Board Connector ROHS",
+  "category": "Connectors",
+  "package": {
+    "name": "HDR-2x5-1.27mm-SMD-SHROUDED",
+    "mounting": "smd",
+    "pin_count": 10,
+    "pitch_mm": 1.27
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C180221"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C180221",
+      "in_stock_qty": 7954,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 1.1048
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 0.9081
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 0.8098
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.7131
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.654
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.6245
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "e4e7cc7473fc805f2bc5703ffaa157d1867f61b58264707868fb22c2e73c0604",
+    "fetched_at_utc": "2026-10-16T22:06:11Z"
+  },
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588909578587688960",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_1.27mm.3dshapes/PinHeader_2x05_P1.27mm_Vertical_SMD.step"
+  }
+}

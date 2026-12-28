@@ -1,0 +1,87 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "0466005.NRHF",
+  "manufacturer": "Littelfuse",
+  "role": "passive",
+  "package": "1206",
+  "package_pad_count": 2,
+  "part_record_sha256": "cd19674999e5a4a9099380260659f33edda1919ccbb3ae8efde61eeeca2a35b6",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "F1_IN",
+      "direction": "passive",
+      "power_domain": "VBAT_PACK",
+      "abs_min_v": -32.0,
+      "abs_max_v": 32.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "c08f5686d773c27b9e2bdb432263b02dcbf3b910c988eb5c39aa60229c258a5f",
+        "page": 1,
+        "table_ref": "Littelfuse 466 Series Rev 05/18/15 terminal 1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "F2_OUT",
+      "direction": "passive",
+      "power_domain": "VSYS_FUSED",
+      "abs_min_v": -32.0,
+      "abs_max_v": 32.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "c08f5686d773c27b9e2bdb432263b02dcbf3b910c988eb5c39aa60229c258a5f",
+        "page": 1,
+        "table_ref": "Littelfuse 466 Series Rev 05/18/15 terminal 2",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 4.0,
+    "courtyard_y_mm": 2.2,
+    "max_height_mm": 0.7,
+    "tj_max_degc": 90.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "c08f5686d773c27b9e2bdb432263b02dcbf3b910c988eb5c39aa60229c258a5f",
+    "revision": "Littelfuse 466 Series Rev 05/18/15",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "passive_spec": {
+    "v_rated_v": 32.0,
+    "r_dc_mohm": 11.0,
+    "bidirectional": true
+  },
+  "mandatory_support_circuits": [
+    "F2 VBUS_IN board-level 5 A / 32 V / 50 A-interrupt UL 248-14 fast-acting SMD fuse (11.0 mOhm nominal cold resistance per Littelfuse 466 Series p.1; F1 VBAT_PACK upgraded to 8 A Littelfuse 0437008.WR because 466 series ends at 5 A)"
+  ]
+}

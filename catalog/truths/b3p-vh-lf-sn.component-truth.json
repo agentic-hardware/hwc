@@ -1,0 +1,109 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "B3P-VH(LF)(SN)",
+  "manufacturer": "JST",
+  "role": "connector",
+  "package": "JST VH 1x3P 3.96mm THT Vertical",
+  "package_pad_count": 3,
+  "part_record_sha256": "e8d9e1650e98f6f77baa5df5b85a20ad391758b5889b62da4a01667c69bfa774",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "VBAT_PACK_POS",
+      "direction": "power_in",
+      "power_domain": "VBAT_PACK",
+      "abs_min_v": -0.3,
+      "abs_max_v": 12.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "e56433cbd0a1651a92aab60252d5ce465ab336f56f01ffd0d298de52befd2eea",
+        "page": 1,
+        "table_ref": "JST VH Catalog p.1 (pin 1 VBAT+, 10A rated)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "PACK_NTC_ID",
+      "direction": "input",
+      "power_domain": "VBAT_PACK",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "e56433cbd0a1651a92aab60252d5ce465ab336f56f01ffd0d298de52befd2eea",
+        "page": 1,
+        "table_ref": "JST VH Catalog p.1 (pin 2 pack thermistor / ID tap)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "PACK_GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "e56433cbd0a1651a92aab60252d5ce465ab336f56f01ffd0d298de52befd2eea",
+        "page": 1,
+        "table_ref": "JST VH Catalog p.1 (pin 3 PACK_GND, 10A rated)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VBAT_PACK",
+      "v_nom_v": 3.85,
+      "v_min_v": 2.5,
+      "v_max_v": 4.4,
+      "i_typ_ma": 3000.0,
+      "i_max_ma": 10000.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 12.5,
+    "courtyard_y_mm": 9.2,
+    "max_height_mm": 10.5
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "e56433cbd0a1651a92aab60252d5ce465ab336f56f01ffd0d298de52befd2eea",
+    "revision": "JST VH Series Catalog (10A / 250V, UL E60389)",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "4a9eef7b8b9c2ecf22efbc2cb599597960353112ffb88dc7cf46d667e55490f9",
+  "mandatory_support_circuits": [
+    "10 A / 250 V keyed 3-pin battery pack / simulator header J8 (exceeds >= 6 A cont / 8.5 A peak requirement) feeding F1 (8 A 0437008.WR) and U12/Q5/Q12 secondary protector; off-board 1S Li-Po pack BT1 mates here"
+  ]
+}

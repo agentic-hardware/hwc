@@ -1,0 +1,109 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "3000",
+  "manufacturer": "Keystone",
+  "role": "connector",
+  "package": "SMT 12mm Coin Cell Retainer (CR1220)",
+  "package_pad_count": 3,
+  "part_record_sha256": "accd99bd6a335fd65d858ed8bce77bd715d6f8c7eea4e88b13fe298757b6d49b",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "POS_1",
+      "direction": "power_out",
+      "power_domain": "VBAT_COIN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "58aa74ce778e2b3315b3388ff3feda6831b9b99ba4c1696358a7644b6d87c39a",
+        "page": 1,
+        "table_ref": "Keystone Cat. 3000 p.9 Fig. 3 (pad 1 positive retainer tab)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "POS_2",
+      "direction": "power_out",
+      "power_domain": "VBAT_COIN",
+      "abs_min_v": -0.3,
+      "abs_max_v": 3.6,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "58aa74ce778e2b3315b3388ff3feda6831b9b99ba4c1696358a7644b6d87c39a",
+        "page": 1,
+        "table_ref": "Keystone Cat. 3000 p.9 Fig. 3 (pad 2 positive retainer tab)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "NEG_PAD",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "58aa74ce778e2b3315b3388ff3feda6831b9b99ba4c1696358a7644b6d87c39a",
+        "page": 1,
+        "table_ref": "Keystone Cat. 3000 p.9 Fig. 3 (center ENIG negative PCB contact pad 3.96mm sq min)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VBAT_COIN",
+      "v_nom_v": 3.0,
+      "v_min_v": 2.0,
+      "v_max_v": 3.3,
+      "i_typ_ma": 0.001,
+      "i_max_ma": 0.1
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 19.5,
+    "courtyard_y_mm": 13.8,
+    "max_height_mm": 3.3
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "58aa74ce778e2b3315b3388ff3feda6831b9b99ba4c1696358a7644b6d87c39a",
+    "revision": "Keystone Electronics Cat. 3000 p.9",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "af247e2a7612350c60eaf155059fd08ca772d8d33c3dc42561ae78de3c3847c1",
+  "mandatory_support_circuits": [
+    "Holds CR1220 3.0 V lithium coin cell feeding D3 (BAT54C,215) anode 2 for power-off STM32U585 PC13 TAMP_IN1 tamper & RTC backup; center exposed ENIG PCB pad provides negative GND contact"
+  ]
+}

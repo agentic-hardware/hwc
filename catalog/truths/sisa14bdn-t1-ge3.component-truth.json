@@ -1,0 +1,203 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "SISA14BDN-T1-GE3",
+  "manufacturer": "Vishay Intertech",
+  "role": "power_switch",
+  "package": "PowerPAK 1212-8PT (3.3x3.3)",
+  "package_pad_count": 8,
+  "part_record_sha256": "9e1d8aafd8d6cad9b1823b23c6853ab9fa51a33311b1c40bea9ab9a5ec6298ea",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "S_1",
+      "direction": "passive",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 30.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "3b385ef503ac28d170e77dd257801565e2c81811d6c7a571da73621c5836846c",
+        "page": 1,
+        "table_ref": "Vishay Doc 63185 S21-1222-Rev.A p.1 PowerPAK 1212-8PT (pin 1 Source)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "S_2",
+      "direction": "passive",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 30.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "3b385ef503ac28d170e77dd257801565e2c81811d6c7a571da73621c5836846c",
+        "page": 1,
+        "table_ref": "Vishay Doc 63185 S21-1222-Rev.A p.1 PowerPAK 1212-8PT (pin 2 Source)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "S_3",
+      "direction": "passive",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 30.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "3b385ef503ac28d170e77dd257801565e2c81811d6c7a571da73621c5836846c",
+        "page": 1,
+        "table_ref": "Vishay Doc 63185 S21-1222-Rev.A p.1 PowerPAK 1212-8PT (pin 3 Source)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "G",
+      "direction": "input",
+      "power_domain": "TPS_GATE",
+      "abs_min_v": -16.0,
+      "abs_max_v": 20.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "3b385ef503ac28d170e77dd257801565e2c81811d6c7a571da73621c5836846c",
+        "page": 1,
+        "table_ref": "Vishay Doc 63185 S21-1222-Rev.A p.1 PowerPAK 1212-8PT (pin 4 Gate, VGS +20/-16V)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "D_1",
+      "direction": "passive",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 30.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "3b385ef503ac28d170e77dd257801565e2c81811d6c7a571da73621c5836846c",
+        "page": 1,
+        "table_ref": "Vishay Doc 63185 S21-1222-Rev.A p.1 PowerPAK 1212-8PT (pin 5 Drain)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "6",
+      "name": "D_2",
+      "direction": "passive",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 30.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "3b385ef503ac28d170e77dd257801565e2c81811d6c7a571da73621c5836846c",
+        "page": 1,
+        "table_ref": "Vishay Doc 63185 S21-1222-Rev.A p.1 PowerPAK 1212-8PT (pin 6 Drain)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "7",
+      "name": "D_3",
+      "direction": "passive",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 30.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "3b385ef503ac28d170e77dd257801565e2c81811d6c7a571da73621c5836846c",
+        "page": 1,
+        "table_ref": "Vishay Doc 63185 S21-1222-Rev.A p.1 PowerPAK 1212-8PT (pin 7 Drain)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "8",
+      "name": "D_4",
+      "direction": "passive",
+      "power_domain": "VSYS_NVDC",
+      "abs_min_v": -0.3,
+      "abs_max_v": 30.0,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "3b385ef503ac28d170e77dd257801565e2c81811d6c7a571da73621c5836846c",
+        "page": 1,
+        "table_ref": "Vishay Doc 63185 S21-1222-Rev.A p.1 PowerPAK 1212-8PT (pin 8 Drain)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "VSYS_NVDC",
+      "v_nom_v": 3.85,
+      "v_min_v": 2.7,
+      "v_max_v": 30.0,
+      "i_typ_ma": 3000.0,
+      "i_max_ma": 21000.0
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.8,
+    "courtyard_y_mm": 3.8,
+    "max_height_mm": 0.8,
+    "thermal_theta_ja_degc_per_w": 33.0,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-r2-parts",
+    "datasheet_sha256": "3b385ef503ac28d170e77dd257801565e2c81811d6c7a571da73621c5836846c",
+    "revision": "Vishay Doc 63185 S21-1222-Rev. A (Dec 2021)",
+    "extracted_at_utc": "2026-12-28T00:15:00Z"
+  },
+  "vendor_step_sha256": "ef5b6870f2b458d06d1c0f345e493bb17d32ad40b634d8f80fa9a12843fcec86",
+  "mandatory_support_circuits": [
+    "Low-Qg 30V buck-side half-bridge N-FETs (Q1/Q2 on U9 modem 3.8V, Q3/Q4 on U10 SYSIN 4.0V) replacing DMN3008SFG-7 (41 nC): Qg = 6.6 nC typ / 10 nC max @ 4.5V; RDS(on) production-guaranteed only at VGS=4.5V (5.40 mOhm typ / 7.02 mOhm max) and 10V (3.70/5.38 mOhm), VGS(th)=1.1-2.2V (Vishay Doc 63185 p.2)",
+    "At locked f_SW = 400 kHz: 2 x Qg x 400 kHz = 5.28 mA typ / 8.00 mA max @ 4.5V (~9.24 mA scaled estimate at 5.2V VCC), using <= 15.4% of TPS552882 60 mA min internal VCC LDO",
+    "Low-VGS operating check (C06): under VIN=3.5V / VOUT=3.8-4.0V, TPS552882 §7.3.1 supplies VCC from VOUT minus LDO dropout (~20-170 mV) -> real VGS ~ 3.5-3.95V. Vishay Doc 63185 p.4 typical curve gives RDS(on) ~ 6.2 mOhm (25C) / 8.4 mOhm (125C) @ VGS=4.0V and ~9-10 mOhm (25C) / 11-12 mOhm (125C) @ VGS=3.5V (on the curve knee with steep rise below 3.5V and no guaranteed max below 4.5V). Conduction loss at 5.08A input (~0.31W typ hot, RthJA=33C/W <=10s / 63C/W steady) has healthy typical thermal margin, but high-VGS(th) (2.2V) corner lots require W2-M3 ngspice + Track B EVT0 bench gate-drive/thermal qualification (or 2.5V-rated FET / external 5V VCC option if margin is tight)"
+  ]
+}

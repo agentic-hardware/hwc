@@ -1,0 +1,792 @@
+schema_version = "0.1.0"
+
+[models."0437008.WR"]
+kind = "jumper_link"
+r_ohm = 0.012
+closed = true
+pin_a = "1"
+pin_b = "2"
+
+[models."0466005.NRHF"]
+kind = "jumper_link"
+r_ohm = 0.011
+closed = true
+pin_a = "1"
+pin_b = "2"
+
+[models."20021221-00010C4LF"]
+kind = "connector"
+is_external = false
+is_debug = true
+
+[models."2N7002K-7"]
+kind = "mosfet"
+polarity = "nmos"
+gate_pins = ["1"]
+source_pins = ["2"]
+drain_pins = ["3"]
+v_th_min_v = 1.0
+v_th_max_v = 2.5
+r_ds_on_mohm = 1600.0
+i_dss_ua_25c = 0.05
+i_dss_ua_85c = 1.0
+
+[models."AO4402G"]
+kind = "mosfet"
+polarity = "nmos"
+gate_pins = ["4"]
+source_pins = ["1", "2", "3"]
+drain_pins = ["5", "6", "7", "8"]
+v_th_min_v = 1.4
+v_th_max_v = 2.6
+r_ds_on_mohm = 4.0
+i_dss_ua_25c = 0.1
+i_dss_ua_85c = 1.0
+
+[models."AS0BC21-S30BB-7H"]
+kind = "connector"
+is_external = true
+is_debug = false
+
+[models."B-2100S03P-A110"]
+kind = "connector"
+is_external = false
+is_debug = false
+
+[models."B2B-PH-K-S(LF)(SN)"]
+kind = "connector"
+is_external = false
+is_debug = false
+
+[models."B3P-VH(LF)(SN)"]
+kind = "connector"
+is_external = false
+is_debug = false
+
+[models."BAT54C,215"]
+kind = "diode"
+anode_pins = ["1", "2"]
+cathode_pins = ["3"]
+v_fwd_v = 0.32
+i_rev_ua_25c = 0.1
+i_rev_ua_85c = 2.0
+
+[models."BQ25890RTWR"]
+kind = "charger"
+vbus_pins = ["1"]
+bat_pins = ["13", "14"]
+sys_pins = ["15", "16"]
+ce_pin = "9"
+ce_active_low = true
+regn_pin = "22"
+ts_pin = "11"
+vbus_abs_max_v = 22.0
+vbus_op_max_v = 14.0
+
+[models."BQ29700DSET"]
+kind = "ic"
+vcc_pins = ["5"]
+i_off_supported = false
+
+[models."BZT52C5V1S-7-F"]
+kind = "zener"
+anode_pins = ["2"]
+cathode_pins = ["1"]
+v_fwd_v = 0.9
+v_zener_v = 5.1
+v_zener_min_v = 4.8
+v_zener_max_v = 5.4
+i_rev_ua_25c = 0.1
+i_rev_ua_85c = 1.0
+
+[models."CRCW04020000Z0ED"]
+kind = "jumper_link"
+r_ohm = 0.02
+closed = true
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW0402100KFKED"]
+kind = "resistor"
+r_ohm = 100000.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW040210K0FKED"]
+kind = "resistor"
+r_ohm = 10000.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW040211K5FKED"]
+kind = "resistor"
+r_ohm = 11500.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW040211K8FKED"]
+kind = "resistor"
+r_ohm = 11800.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW0402120KFKED"]
+kind = "resistor"
+r_ohm = 120000.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW0402162RFKED"]
+kind = "resistor"
+r_ohm = 162.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW040216K2FKED"]
+kind = "resistor"
+r_ohm = 16200.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW04021K00FKED"]
+kind = "resistor"
+r_ohm = 1000.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW04021M00FKED"]
+kind = "resistor"
+r_ohm = 1000000.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW040222K0FKED"]
+kind = "resistor"
+r_ohm = 22000.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW04022K20FKED"]
+kind = "resistor"
+r_ohm = 2200.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW040230K1FKED"]
+kind = "resistor"
+r_ohm = 30100.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW0402330RFKED"]
+kind = "resistor"
+r_ohm = 330.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW040233K2FKED"]
+kind = "resistor"
+r_ohm = 33200.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW040238K3FKED"]
+kind = "resistor"
+r_ohm = 38300.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW040239K2FKED"]
+kind = "resistor"
+r_ohm = 39200.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW040246K4FKED"]
+kind = "resistor"
+r_ohm = 46400.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW040247K5FKED"]
+kind = "resistor"
+r_ohm = 47500.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW04024K70FKED"]
+kind = "resistor"
+r_ohm = 4700.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW04024M70FKED"]
+kind = "resistor"
+r_ohm = 4700000.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW040251K1FKED"]
+kind = "resistor"
+r_ohm = 51100.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW0402560KFKED"]
+kind = "resistor"
+r_ohm = 560000.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW040256K0FKED"]
+kind = "resistor"
+r_ohm = 56000.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW04025K23FKED"]
+kind = "resistor"
+r_ohm = 5230.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."CRCW0402909RFKED"]
+kind = "resistor"
+r_ohm = 909.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
+[models."DB2EK-5.08-2P-GN-S"]
+kind = "connector"
+is_external = false
+is_debug = false
+
+[models."DB2EVC-5.08-2P-GN"]
+kind = "connector"
+is_external = false
+is_debug = false
+
+[models."DF40HC(3.0)-100DS-0.4V(51)"]
+kind = "connector"
+is_external = false
+is_debug = false
+
+[models."DFE201612E-R47M=P2"]
+kind = "inductor"
+l_uh = 0.47
+r_dc_mohm = 21.0
+i_sat_a = 6.4
+pin_a = "1"
+pin_b = "2"
+
+[models."DMG1012T-7"]
+kind = "mosfet"
+polarity = "nmos"
+gate_pins = ["1"]
+source_pins = ["2"]
+drain_pins = ["3"]
+v_th_min_v = 0.5
+v_th_max_v = 1.0
+r_ds_on_mohm = 350.0
+i_dss_ua_25c = 0.05
+i_dss_ua_85c = 1.0
+
+[models."EEEFK0J471P"]
+kind = "capacitor"
+c_uf = 470.0
+v_rated_v = 6.3
+esr_mohm = 45.0
+dielectric = "Al_Elec"
+pin_a = "1"
+pin_b = "2"
+
+[models."ERA2AEB4222X"]
+kind = "resistor"
+r_ohm = 42200.0
+tol_pct = 0.1
+pin_a = "1"
+pin_b = "2"
+
+[models."ES8316"]
+kind = "ic"
+vcc_pins = ["3", "4", "14", "22"]
+i2c_pins = ["1", "32"]
+i_off_supported = false
+
+[models."F254D-02-PT-B"]
+kind = "connector"
+is_external = false
+is_debug = false
+
+[models."FUSB302BMPX"]
+kind = "ic"
+vcc_pins = ["3", "4"]
+i2c_pins = ["6", "7"]
+i_off_supported = false
+
+[models."GRM1555C1H101JA01D"]
+kind = "capacitor"
+c_uf = 0.0001
+v_rated_v = 50.0
+esr_mohm = 50.0
+dielectric = "C0G"
+pin_a = "1"
+pin_b = "2"
+
+[models."GRM1555C1H391JA01D"]
+kind = "capacitor"
+c_uf = 0.00039
+v_rated_v = 50.0
+esr_mohm = 30.0
+dielectric = "C0G"
+pin_a = "1"
+pin_b = "2"
+
+[models."GRM155R71H103KA88D"]
+kind = "capacitor"
+c_uf = 0.01
+v_rated_v = 50.0
+esr_mohm = 18.0
+dielectric = "X7R"
+pin_a = "1"
+pin_b = "2"
+
+[models."GRM155R71H104KE14D"]
+kind = "capacitor"
+c_uf = 0.1
+v_rated_v = 50.0
+esr_mohm = 15.0
+dielectric = "X7R"
+pin_a = "1"
+pin_b = "2"
+
+[models."GRM155R71H682KA88D"]
+kind = "capacitor"
+c_uf = 0.0068
+v_rated_v = 50.0
+esr_mohm = 20.0
+dielectric = "X7R"
+pin_a = "1"
+pin_b = "2"
+
+[models."GRM188R61A106KAALD"]
+kind = "capacitor"
+c_uf = 10.0
+v_rated_v = 10.0
+esr_mohm = 8.0
+dielectric = "X5R"
+pin_a = "1"
+pin_b = "2"
+
+[models."GRM32ER71H106KA12L"]
+kind = "capacitor"
+c_uf = 10.0
+v_rated_v = 50.0
+esr_mohm = 6.0
+dielectric = "X7R"
+pin_a = "1"
+pin_b = "2"
+
+[models."IHLP2525CZER2R2M01"]
+kind = "inductor"
+l_uh = 2.2
+r_dc_mohm = 13.7
+i_sat_a = 14.0
+pin_a = "1"
+pin_b = "2"
+
+[models."INA232BIDDFR"]
+kind = "ic"
+vcc_pins = ["4"]
+i2c_pins = ["5", "6"]
+i_off_supported = false
+
+[models."3000"]
+kind = "connector"
+is_external = false
+is_debug = false
+
+[models."5006"]
+kind = "connector"
+is_external = false
+is_debug = false
+
+[models."MIKROE-6559"]
+kind = "ic"
+vcc_pins = ["7"]
+spi_pins = ["3", "4", "5", "6"]
+i_off_supported = false
+
+[models."NCP15XH103F03RC"]
+kind = "ntc_thermistor"
+r25_ohm = 10000.0
+beta_k = 3380.0
+r_hot_ohm = 1000.0
+r_cold_ohm = 42000.0
+tol_pct = 1.0
+pin_a = "1"
+pin_b = "2"
+
+[models."OT252012.288MJBA4SL"]
+kind = "ic"
+vcc_pins = ["4"]
+en_pin = "1"
+i_off_supported = false
+
+[models."PCM12SMTR"]
+kind = "spdt_switch"
+poles = [{ com_pin = "2", throws = ["1", "3"] }]
+
+[models."PJ-327C-4A"]
+kind = "connector"
+is_external = true
+is_debug = false
+
+[models."PM254-1-08-Z-8.5"]
+kind = "connector"
+is_external = false
+is_debug = false
+
+[models."PZ254V-11-02P"]
+kind = "connector"
+is_external = false
+is_debug = false
+
+[models."PZ254V-11-04P"]
+kind = "connector"
+is_external = false
+is_debug = false
+
+[models."Q13FC13500003"]
+kind = "ic"
+i_off_supported = false
+
+[models."SISA14BDN-T1-GE3"]
+kind = "mosfet"
+polarity = "nmos"
+gate_pins = ["4"]
+source_pins = ["1", "2", "3"]
+drain_pins = ["5", "6", "7", "8"]
+v_th_min_v = 1.1
+v_th_max_v = 2.2
+r_ds_on_mohm = 6.5
+i_dss_ua_25c = 0.1
+i_dss_ua_85c = 1.0
+
+[models."SKQGABE010"]
+kind = "momentary_switch"
+pin_a = ["1", "2"]
+pin_b = ["3", "4"]
+
+[models."SMBJ24A"]
+kind = "tvs"
+anode_pins = ["2"]
+cathode_pins = ["1"]
+v_rwm_v = 24.0
+v_clamp_v = 38.9
+bidirectional = false
+
+[models."SMN-303"]
+kind = "connector"
+is_external = true
+is_debug = false
+
+[models."SN74AXC4T774PWR"]
+kind = "isolator"
+vcca_pins = ["16"]
+vccb_pins = ["15"]
+en_pin = "9"
+en_active_low = true
+dir_pins = ["1", "2", "7", "8"]
+i_off_supported = true
+open_drain_safe = false
+max_leakage_ua_25c = 1.0
+max_leakage_ua_85c = 5.0
+channels = [{ a = "3", b = "14", dir = "bidir" }, { a = "4", b = "13", dir = "bidir" }, { a = "5", b = "12", dir = "bidir" }, { a = "6", b = "11", dir = "bidir" }]
+
+[models."SN74LVC1G04DCKR"]
+kind = "logic_gate"
+op = "not"
+vcc_pin = "5"
+in_pins = ["2"]
+out_pins = ["4"]
+i_off_supported = true
+i_off_ua_25c = 0.5
+i_off_ua_85c = 1.0
+
+[models."SN74LVC1G08DBVR"]
+kind = "logic_gate"
+op = "and"
+vcc_pin = "5"
+in_pins = ["1", "2"]
+out_pins = ["4"]
+i_off_supported = true
+i_off_ua_25c = 0.5
+i_off_ua_85c = 1.0
+
+[models."SN74LVC1G74DCUR"]
+kind = "logic_gate"
+op = "dff"
+vcc_pin = "8"
+in_pins = ["1", "2", "6", "7"]
+out_pins = ["3", "5"]
+i_off_supported = true
+i_off_ua_25c = 0.5
+i_off_ua_85c = 1.0
+
+[models."SN74LVC1G86DCKR"]
+kind = "logic_gate"
+op = "xor"
+vcc_pin = "5"
+in_pins = ["1", "2"]
+out_pins = ["4"]
+i_off_supported = true
+i_off_ua_25c = 0.5
+i_off_ua_85c = 1.0
+
+[models."SN74LVC1T45DBVR"]
+kind = "isolator"
+vcca_pins = ["1"]
+vccb_pins = ["6"]
+dir_pins = ["5"]
+i_off_supported = true
+open_drain_safe = false
+max_leakage_ua_25c = 1.0
+max_leakage_ua_85c = 4.0
+channels = [{ a = "3", b = "4", dir = "bidir" }]
+
+[models."STM32U575RIT6"]
+kind = "mcu"
+vdd_pins = ["19", "32", "64"]
+reset_pin = "7"
+swd_pins = ["46", "49"]
+mcu_profile = "stm32u575rit6"
+
+[models."STM32U585VIT6"]
+kind = "mcu"
+vdd_pins = ["11", "28", "50", "75", "100"]
+reset_pin = "14"
+swd_pins = ["72", "76"]
+mcu_profile = "stm32u585vit6"
+
+[models."TCA9803DGKR"]
+kind = "isolator"
+vcca_pins = ["1"]
+vccb_pins = ["8"]
+en_pin = "5"
+en_active_low = false
+i_off_supported = true
+open_drain_safe = true
+max_leakage_ua_25c = 1.0
+max_leakage_ua_85c = 5.0
+channels = [{ a = "2", b = "7", dir = "bidir" }, { a = "3", b = "6", dir = "bidir" }]
+
+[models."TLV1702AIDGKR"]
+kind = "comparator"
+vcc_pin = "8"
+open_drain = true
+v_uvlo_min_v = 2.2
+vos_max_mv = 5.5
+vol_max_v = 0.9
+channels = [{ inp = "3", inm = "2", out = "1" }, { inp = "5", inm = "6", out = "7" }]
+
+[models."TMUX1574PWR"]
+kind = "isolator"
+vcca_pins = ["16"]
+en_pin = "15"
+en_active_low = true
+sel_pin = "1"
+i_off_supported = true
+open_drain_safe = false
+max_leakage_ua_25c = 0.5
+max_leakage_ua_85c = 2.0
+channels = [{ a = "4", b = "2", dir = "bidir" }, { a = "4", b = "3", dir = "bidir" }, { a = "7", b = "5", dir = "bidir" }, { a = "7", b = "6", dir = "bidir" }, { a = "9", b = "10", dir = "bidir" }, { a = "9", b = "11", dir = "bidir" }, { a = "12", b = "13", dir = "bidir" }, { a = "12", b = "14", dir = "bidir" }]
+
+[models."TMUXHS4212IRKSR"]
+kind = "isolator"
+vcca_pins = ["6", "1", "10"]
+en_pin = "2"
+en_active_low = true
+sel_pin = "9"
+i_off_supported = true
+open_drain_safe = false
+max_leakage_ua_25c = 1.0
+max_leakage_ua_85c = 5.0
+channels = [{ a = "3", b = "19", dir = "bidir" }, { a = "4", b = "18", dir = "bidir" }, { a = "7", b = "17", dir = "bidir" }, { a = "8", b = "16", dir = "bidir" }, { a = "3", b = "15", dir = "bidir" }, { a = "4", b = "14", dir = "bidir" }, { a = "7", b = "13", dir = "bidir" }, { a = "8", b = "12", dir = "bidir" }]
+
+[models."TPD1E10B06DPYR"]
+kind = "tvs"
+anode_pins = ["2"]
+cathode_pins = ["1"]
+v_rwm_v = 5.5
+v_clamp_v = 14.0
+bidirectional = true
+
+[models."TPD6S300ARUKR"]
+kind = "protection_ic"
+vpwr_pins = ["10"]
+protected_pairs = [["4", "12"], ["5", "11"], ["1", "15"], ["2", "14"]]
+hv_abs_max_v = 24.0
+lv_abs_max_v = 6.0
+
+[models."TPS22918DBVR"]
+kind = "load_switch"
+vin_pins = ["1"]
+vout_pins = ["6"]
+en_pin = "3"
+en_active_low = false
+en_vil_max_v = 0.4
+en_vih_min_v = 1.0
+qod_pin = "5"
+r_on_mohm = 52.0
+i_sd_ua_25c = 0.5
+i_sd_ua_85c = 1.0
+
+[models."TPS259470ARPWR"]
+kind = "efuse"
+vin_pins = ["5"]
+vout_pins = ["6"]
+en_uvlo_pin = "1"
+ovlo_pin = "2"
+v_ref_v = 1.2
+abs_max_vin_v = 28.0
+en_abs_max_v = 6.5
+i_off_ua_25c = 1.0
+i_off_ua_85c = 3.0
+
+[models."TPS3808G18DBVR"]
+kind = "ic"
+vcc_pins = ["6"]
+i_off_supported = false
+
+[models."TPS552882RPMR"]
+kind = "regulator"
+vin_pins = ["3"]
+vout_pins = ["11", "12", "13", "26"]
+en_pin = "4"
+en_active_low = false
+en_vil_max_v = 0.4
+en_vih_min_v = 1.2
+fb_pin = "14"
+v_ref_v = 1.2
+pg_pin = "5"
+dr_high_pin = "2"
+dr_low_pin = "1"
+sw_pin = "23"
+i_off_ua_25c = 2.0
+i_off_ua_85c = 5.0
+abs_max_vin_v = 40.0
+
+[models."TPS63802DLAR"]
+kind = "regulator"
+vin_pins = ["10"]
+vout_pins = ["6"]
+en_pin = "1"
+en_active_low = false
+en_vil_max_v = 0.4
+en_vih_min_v = 1.2
+fb_pin = "4"
+v_ref_v = 0.5
+pg_pin = "5"
+i_off_ua_25c = 1.0
+i_off_ua_85c = 3.0
+abs_max_vin_v = 6.0
+
+[models."TPS7A2018PDBVR"]
+kind = "regulator"
+vin_pins = ["1"]
+vout_pins = ["5"]
+en_pin = "3"
+en_active_low = false
+en_vil_max_v = 0.4
+en_vih_min_v = 1.0
+v_out_fixed_v = 1.8
+active_discharge_ohm = 200.0
+i_off_ua_25c = 0.2
+i_off_ua_85c = 1.0
+abs_max_vin_v = 6.5
+
+[models."TPS7A2033PDBVR"]
+kind = "regulator"
+vin_pins = ["1"]
+vout_pins = ["5"]
+en_pin = "3"
+en_active_low = false
+en_vil_max_v = 0.4
+en_vih_min_v = 1.0
+v_out_fixed_v = 3.3
+active_discharge_ohm = 200.0
+i_off_ua_25c = 0.2
+i_off_ua_85c = 1.0
+abs_max_vin_v = 6.5
+
+[models."TS3USB221ARSER"]
+kind = "isolator"
+vcca_pins = ["10"]
+en_pin = "6"
+en_active_low = true
+sel_pin = "9"
+i_off_supported = true
+open_drain_safe = false
+max_leakage_ua_25c = 0.5
+max_leakage_ua_85c = 2.0
+channels = [{ a = "8", b = "1", dir = "bidir" }, { a = "7", b = "2", dir = "bidir" }, { a = "8", b = "3", dir = "bidir" }, { a = "7", b = "4", dir = "bidir" }]
+
+[models."TS5A3159ADBVR"]
+kind = "spdt_switch"
+poles = [{ com_pin = "4", throws = ["1", "3"] }]
+
+[models."TXU0304PWR"]
+kind = "isolator"
+vcca_pins = ["1"]
+vccb_pins = ["14"]
+en_pin = "8"
+en_active_low = false
+i_off_supported = true
+open_drain_safe = false
+max_leakage_ua_25c = 1.0
+max_leakage_ua_85c = 5.0
+channels = [{ a = "2", b = "13", dir = "a_to_b" }, { a = "3", b = "12", dir = "a_to_b" }, { a = "4", b = "11", dir = "a_to_b" }, { a = "5", b = "10", dir = "b_to_a" }]
+
+[models."USB4105-GF-A"]
+kind = "connector"
+is_external = true
+is_debug = false
+
+[models."W25Q256JWEIM"]
+kind = "ic"
+vcc_pins = ["8"]
+spi_pins = ["1", "2", "5", "6"]
+i_off_supported = false
+
+[models."WSKW06122L000FEA"]
+kind = "resistor"
+r_ohm = 0.002
+tol_pct = 1.0
+pin_a = "1"
+pin_b = "4"

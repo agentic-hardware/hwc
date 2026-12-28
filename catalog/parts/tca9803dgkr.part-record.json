@@ -1,0 +1,83 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "TCA9803DGKR",
+  "manufacturer": "Texas Instruments",
+  "description": "-40\u2103~+125\u2103 1 1.65V~3.6V 2 800mV~3.6V Bidirectional Power-Off Protection VSSOP-8-0.65mm Translators, Level Shifters ROHS",
+  "category": "Logic",
+  "package": {
+    "name": "VSSOP-8-0.65mm",
+    "mounting": "smd",
+    "pin_count": 8,
+    "pitch_mm": 0.65
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C2687966"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C2687966",
+      "in_stock_qty": 5693,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 1.0163
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 0.8294
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 0.7344
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.6409
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.5098
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.4819
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "e1bb14d73ed2e6b7a6d959c4afc3edde5eb16766f410a6ba93a2c5b4759e4c01",
+    "fetched_at_utc": "2026-11-16T21:33:19Z"
+  },
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/gpn/tca9803",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_SO.3dshapes/MSOP-8_3x3mm_P0.65mm.step"
+  },
+  "pin_compatible_alternates": [
+    {
+      "mpn": "TCA9800DGKR",
+      "manufacturer": "Texas Instruments",
+      "verified": true,
+      "notes": "Pin-compatible 0.5 mA B-side current source variant (LCSC C2677364)"
+    }
+  ]
+}

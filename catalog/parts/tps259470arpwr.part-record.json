@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "TPS259470ARPWR",
+  "manufacturer": "Texas Instruments",
+  "description": "-40\u2103~+125\u2103 1 1mm 2.7V~23V 28.3m\u03a9 2mm 2mm Integrated FET Surface Mount QFN-10(2x2) Surge Protection Devices (SPDs) ROHS",
+  "category": "Circuit Protection",
+  "package": {
+    "name": "VQFN-10-HR(2x2)",
+    "mounting": "qfn",
+    "pin_count": 10,
+    "pitch_mm": 0.45
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C3662799"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C3662799",
+      "in_stock_qty": 3643,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 1.3769
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 1.1474
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 1.0212
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.8786
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.8147
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.7868
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "c264f749c6293e677088ff09dc59b618c5189c3c123de692592e6ba7d373e881",
+    "fetched_at_utc": "2026-11-27T20:04:19Z"
+  },
+  "assets": {
+    "datasheet_url": "https://www.ti.com/lit/gpn/tps25947",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Package_DFN_QFN.3dshapes/Texas_RUN0010A_WQFN-10_2x2mm_P0.5mm.step"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "IHLP2525CZER2R2M01",
+  "manufacturer": "Vishay Intertech",
+  "description": "14A 18m\u03a9 2.2uH 8A \u00b120% SMD,6.9x6.5mm Power Inductors ROHS",
+  "category": "Inductors, Coils, Chokes",
+  "package": {
+    "name": "SMD-6.9x6.5mm",
+    "mounting": "smd",
+    "pin_count": 2
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C540967"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C540967",
+      "in_stock_qty": 26958,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.6327
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 0.5131
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 0.4541
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.3934
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.3213
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.3033
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "0bb0495d3b6f387afff66faeb7460bb2ae96dae7a75fa2c2dcfb15845770dace",
+    "fetched_at_utc": "2026-10-19T17:25:20Z"
+  },
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588905581696860160"
+  }
+}

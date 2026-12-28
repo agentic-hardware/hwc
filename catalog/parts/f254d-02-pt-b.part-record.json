@@ -1,0 +1,85 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "F254D-02-PT-B",
+  "manufacturer": "XFCN",
+  "description": "XFCN F254D-02-PT-B 2.54mm 1x2 3A Open-Top Jumper Shunt Cap (PBT UL94V-0, <= 20 mOhm) — Mating Shunts SH5-SH7, SH9-SH12 for <= 2A Links JP5-JP7, JP9-JP12",
+  "category": "Connectors",
+  "package": {
+    "name": "Jumper Shunt 1x2P 2.54mm (H=6.0mm)",
+    "pin_count": 2,
+    "pitch_mm": 2.54,
+    "body_mm": [
+      5.0,
+      2.4,
+      6.0
+    ],
+    "mounting": "other"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C501335"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    },
+    {
+      "key": "current_rating_a",
+      "value": 3.0,
+      "unit": "A"
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C501335",
+      "in_stock_qty": 171297,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.0161
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.0127
+        },
+        {
+          "qty": 2000,
+          "unit_price_usd": 0.0106
+        },
+        {
+          "qty": 4000,
+          "unit_price_usd": 0.0094
+        },
+        {
+          "qty": 24000,
+          "unit_price_usd": 0.0084
+        },
+        {
+          "qty": 50000,
+          "unit_price_usd": 0.0079
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8770630026599239680",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x02_P2.54mm_Vertical.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "9ae0887da63970d1f163eec4cc7ad9f53e93664e9a97b8bc05d2e782dfd0881c",
+    "fetched_at_utc": "2026-10-18T21:43:13Z"
+  }
+}

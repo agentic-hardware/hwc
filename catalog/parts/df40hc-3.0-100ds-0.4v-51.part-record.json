@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "DF40HC(3.0)-100DS-0.4V(51)",
+  "manufacturer": "Hirose Electric",
+  "description": "-35\u2103~+85\u2103 0.4mm 100P 2 300mA Gold Slot Type Butting Surface Mount,Vertical SMD,P=0.4mm Board-to-Board and Backplane Connector ROHS",
+  "category": "Connectors",
+  "package": {
+    "name": "DF40HC(3.0)-100DS-0.4V(51)",
+    "mounting": "smd",
+    "pin_count": 100,
+    "pitch_mm": 0.4
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C424649"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C424649",
+      "in_stock_qty": 9168,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 1.726
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 1.5457
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 1.3769
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 1.249
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 1.1261
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 1.0999
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "cbef350edaedae3befda1757c0750b77f32ee8a2dc683b2e23b70f8527ae44ba",
+    "fetched_at_utc": "2026-10-18T14:29:35Z"
+  },
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588894288130551808",
+    "step_url": "https://raw.githubusercontent.com/GeorgeIoak/3D_Component_Models/master/DF40HC(3.0)-100DS-0.4V.stp"
+  }
+}

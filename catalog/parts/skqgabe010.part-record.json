@@ -1,0 +1,87 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "SKQGABE010",
+  "manufacturer": "ALPSALPINE",
+  "description": "ALPSALPINE SKQGABE010 5.2x5.2mm SMD Tactile Switch (SPST-NO, 1.57N, 50mA / 12V DC, 1.5mm stem) — SW6 Power (PA3) & SW7 Volume (PA0)",
+  "category": "Switches",
+  "package": {
+    "name": "SMD Tactile 4P (5.2x5.2x1.5)",
+    "pin_count": 4,
+    "body_mm": [
+      5.2,
+      5.2,
+      1.5
+    ],
+    "mounting": "smd"
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C115351"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C115351",
+      "in_stock_qty": 46155,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.124
+        },
+        {
+          "qty": 50,
+          "unit_price_usd": 0.0989
+        },
+        {
+          "qty": 150,
+          "unit_price_usd": 0.0863
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.0768
+        },
+        {
+          "qty": 2500,
+          "unit_price_usd": 0.0687
+        },
+        {
+          "qty": 4000,
+          "unit_price_usd": 0.065
+        },
+        {
+          "qty": 8000,
+          "unit_price_usd": 0.0641
+        },
+        {
+          "qty": 20000,
+          "unit_price_usd": 0.0636
+        }
+      ]
+    }
+  ],
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588899036380745728",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Button_Switch_SMD.3dshapes/SW_SPST_SKQG_WithStem.step"
+  },
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "6c3eb84ec24f8d0570be8b125b808652bcc412d0d0d682e3f0fe5be30b19128c",
+    "fetched_at_utc": "2026-10-15T22:32:02Z"
+  }
+}

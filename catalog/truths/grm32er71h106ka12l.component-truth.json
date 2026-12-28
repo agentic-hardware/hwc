@@ -1,0 +1,91 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "GRM32ER71H106KA12L",
+  "manufacturer": "Murata Electronics",
+  "role": "passive",
+  "package": "1210",
+  "package_pad_count": 2,
+  "part_record_sha256": "2e79e7d2aa6af94f8c7258022286a0e9e3cb405c922bc76303f7ffefb8081041",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "P1",
+      "direction": "passive",
+      "power_domain": "VBUS_RAW",
+      "abs_min_v": -50.0,
+      "abs_max_v": 50.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "9a8a89cd730ba1b1b678b51bad5ab28083f45ed6a8d1ee61fcf7180834feebb5",
+        "page": 1,
+        "table_ref": "Murata C02E Catalog (Nov 2017) terminal 1",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "P2",
+      "direction": "passive",
+      "power_domain": "GND",
+      "abs_min_v": -50.0,
+      "abs_max_v": 50.0,
+      "active_low": false,
+      "signal_polarity": "analog",
+      "provenance": {
+        "source_sha256": "9a8a89cd730ba1b1b678b51bad5ab28083f45ed6a8d1ee61fcf7180834feebb5",
+        "page": 1,
+        "table_ref": "Murata C02E Catalog (Nov 2017) terminal 2",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 4.0,
+    "courtyard_y_mm": 3.0,
+    "max_height_mm": 2.7,
+    "tj_max_degc": 125.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "9a8a89cd730ba1b1b678b51bad5ab28083f45ed6a8d1ee61fcf7180834feebb5",
+    "revision": "Murata C02E Catalog (Nov 2017)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "passive_spec": {
+    "c_eff_at_v_bias_uf": 7.4,
+    "v_bias_v": 9.0,
+    "v_rated_v": 50.0,
+    "bidirectional": true,
+    "r_dc_mohm": 5.0,
+    "dielectric": "X7R"
+  },
+  "mandatory_support_circuits": [
+    "C69 (1x 10 uF) placed strictly upstream of U13 TPS259470ARPWR to comply with USB-C <= 10 uF sink-attach inrush limit; C70 (1x 10 uF) placed strictly downstream of U13 soft-start on VBUS_PROT",
+    "DC-bias note: Murata C02E catalog specifies nominal 10 uF / 50 V X7R 1210; passive_spec.c_eff_at_v_bias_uf = 7.4 uF @ 9 V is a conservative engineering derating assumption pending Murata SimSurfing DC-bias sweep export at G2"
+  ]
+}

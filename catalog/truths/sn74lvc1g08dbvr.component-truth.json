@@ -1,0 +1,147 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "SN74LVC1G08DBVR",
+  "manufacturer": "Texas Instruments",
+  "role": "other",
+  "package": "SOT-23-5",
+  "package_pad_count": 5,
+  "part_record_sha256": "b09566bba1b7e5cf52b6d4861c001cc1f4d946693617fa1b046f32debe592b04",
+  "errata_audit_status": "verified_clean",
+  "openness": {
+    "tier": "O1",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    },
+    "libcamera_supported": false
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "A",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "6539a3fc8feea1ec0f10650dc658297ad126251e2533f58abb8663956767fa36",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 1)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "B",
+      "direction": "input",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "6539a3fc8feea1ec0f10650dc658297ad126251e2533f58abb8663956767fa36",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 2)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "3",
+      "name": "GND",
+      "direction": "ground",
+      "power_domain": "GND",
+      "abs_min_v": -0.1,
+      "abs_max_v": 0.1,
+      "active_low": false,
+      "signal_polarity": "ground",
+      "provenance": {
+        "source_sha256": "6539a3fc8feea1ec0f10650dc658297ad126251e2533f58abb8663956767fa36",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 3)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "4",
+      "name": "Y",
+      "direction": "output",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "active_high",
+      "provenance": {
+        "source_sha256": "6539a3fc8feea1ec0f10650dc658297ad126251e2533f58abb8663956767fa36",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 4)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    },
+    {
+      "pin_id": "5",
+      "name": "VCC",
+      "direction": "power_in",
+      "power_domain": "1V8_AON",
+      "abs_min_v": -0.3,
+      "abs_max_v": 6.5,
+      "active_low": false,
+      "signal_polarity": "power",
+      "provenance": {
+        "source_sha256": "6539a3fc8feea1ec0f10650dc658297ad126251e2533f58abb8663956767fa36",
+        "page": 3,
+        "table_ref": "Datasheet Pin Functions (pin 5)",
+        "cross_checked_via": [
+          "datasheet_pdf"
+        ]
+      }
+    }
+  ],
+  "power_rails": [
+    {
+      "name": "1V8_AON",
+      "v_nom_v": 1.8,
+      "v_min_v": 1.65,
+      "v_max_v": 5.5,
+      "i_typ_ma": 0.005,
+      "i_max_ma": 0.2
+    }
+  ],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 3.4,
+    "courtyard_y_mm": 3.2,
+    "max_height_mm": 1.45,
+    "tj_max_degc": 150.0
+  },
+  "provenance": {
+    "source_tool": "cellphone-greenfield/w2-m2-prereqs-v2",
+    "datasheet_sha256": "6539a3fc8feea1ec0f10650dc658297ad126251e2533f58abb8663956767fa36",
+    "revision": "TI SCES217AA (Aug 2026)",
+    "extracted_at_utc": "2026-12-27T23:00:00Z"
+  },
+  "vendor_step_sha256": "720a6eab0024069bbee68e7cb4c3ff1149468a34611225cdc852662c5d0ec2b7",
+  "mandatory_support_circuits": [
+    "3x hardware AND gates strictly on 1V8_AON (W2-D10 C10): U18 (EC PB0 AND U53 boot-latch Q -> AP NPOR), U49 (SW1 AND U9.PG -> EC PA12 bb_pwr_good_sw), and U84 (SW1 AND EC PD5 modem_bb_en -> U9.EN, ensuring hardware modem kill SW1 cannot be overridden by EC firmware)",
+    "100nF local 1V8_AON VCC decoupling capacitor per gate; 100 kOhm pull-down on PD5 so U84 output defaults LOW in EC reset"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "WSKW06122L000FEA",
+  "manufacturer": "Vishay Intertech",
+  "description": "1W 2m\u03a9 Current Sense Resistor SMD \u00b11% \u00b1150ppm/\u2103 0612 Current Sense Resistors / Shunt Resistors ROHS",
+  "category": "Resistors",
+  "package": {
+    "name": "0612-4TERM-KELVIN",
+    "mounting": "smd",
+    "pin_count": 4
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C1517424"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C1517424",
+      "in_stock_qty": 4855,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 1.3654
+        },
+        {
+          "qty": 10,
+          "unit_price_usd": 1.1556
+        },
+        {
+          "qty": 30,
+          "unit_price_usd": 1.0409
+        },
+        {
+          "qty": 100,
+          "unit_price_usd": 0.9097
+        },
+        {
+          "qty": 500,
+          "unit_price_usd": 0.8524
+        },
+        {
+          "qty": 1000,
+          "unit_price_usd": 0.8262
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "e99133f952cb1940d54981d1e866e5743ed55b23d0bd3424cb3119d5888002c0",
+    "fetched_at_utc": "2026-10-31T16:12:21Z"
+  },
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8589032160044572673"
+  }
+}

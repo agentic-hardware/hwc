@@ -1,0 +1,37 @@
+schema_version = "0.1.0"
+mpn = "STM32U585VIT6"
+package = "100-LQFP (14x14)"
+io_bank_nominal_v = 1.8
+io_bank_tol_v = 0.05
+exti_prefix = "P"
+exti_max_line = 15
+max_iwdg_ms = 2000
+low_power_wake_i2c = ["i2c3"]
+tamper_pins = ["PC13"]
+af_required_signals = [
+  "i2c1_scl", "i2c1_sda", "i2c2_scl", "i2c2_sda", "i2c3_scl", "i2c3_sda",
+  "spi1_nss", "spi1_sck", "spi1_miso", "spi1_mosi",
+  "spi3_sck", "spi3_miso", "spi3_mosi",
+  "usart1_tx", "usart1_rx",
+]
+inverting_driver_signals = ["chg_ce_n", "ap_int_n", "ap_pwron_l"]
+
+[wake_i2c_pins]
+i2c3 = ["PC0", "PC1"]
+
+[valid_afs]
+"AF4:I2C1_SCL" = "PB6"
+"AF4:I2C1_SDA" = "PB7"
+"AF4:I2C2_SCL" = "PB13"
+"AF4:I2C2_SDA" = "PB14"
+"AF4:I2C3_SCL" = "PC0"
+"AF4:I2C3_SDA" = "PC1"
+"AF5:SPI1_NSS" = "PA4"
+"AF5:SPI1_SCK" = "PA5"
+"AF5:SPI1_MISO" = "PA6"
+"AF5:SPI1_MOSI" = "PA7"
+"AF6:SPI3_SCK" = "PC10"
+"AF6:SPI3_MISO" = "PC11"
+"AF6:SPI3_MOSI" = "PC12"
+"AF7:USART1_TX" = "PA9"
+"AF7:USART1_RX" = "PA10"

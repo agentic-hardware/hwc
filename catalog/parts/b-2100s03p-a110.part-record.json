@@ -1,0 +1,75 @@
+{
+  "schema_version": "0.1.0",
+  "mpn": "B-2100S03P-A110",
+  "manufacturer": "Ckmtw Shenzhen Cankemeng",
+  "description": "-40\u2103~+105\u2103 1 1x3P 2.54mm 2.54mm 3A 3P 3mm 6mm Black Brass Pin Header Through Hole \u63d2\u4ef6,P=2.54mm Pin Headers ROHS",
+  "category": "Connectors",
+  "package": {
+    "name": "HDR-1x3-2.54mm-TH",
+    "mounting": "through_hole",
+    "pin_count": 3,
+    "pitch_mm": 2.54
+  },
+  "lifecycle": "active",
+  "compliance": {
+    "rohs": "compliant"
+  },
+  "parametric_specs": [
+    {
+      "key": "lcsc_code",
+      "value": "C124376"
+    },
+    {
+      "key": "jlcpcb_pcba_tier",
+      "value": "extended"
+    },
+    {
+      "key": "offline_mirror_stale",
+      "value": true
+    }
+  ],
+  "offers": [
+    {
+      "distributor": "LCSC",
+      "sku": "C124376",
+      "in_stock_qty": 52164,
+      "moq": 1,
+      "currency": "USD",
+      "price_breaks": [
+        {
+          "qty": 1,
+          "unit_price_usd": 0.0343
+        },
+        {
+          "qty": 200,
+          "unit_price_usd": 0.0276
+        },
+        {
+          "qty": 600,
+          "unit_price_usd": 0.0237
+        },
+        {
+          "qty": 5000,
+          "unit_price_usd": 0.0182
+        },
+        {
+          "qty": 10000,
+          "unit_price_usd": 0.0163
+        },
+        {
+          "qty": 20000,
+          "unit_price_usd": 0.0153
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_tool": "electronics-part-finder (jlcpcb offline sqlite ro)",
+    "snapshot_sha256": "ddbb6c855112ddc57c254dd3277a78a5872f8996487e30b2642e9868675d3580",
+    "fetched_at_utc": "2026-10-16T08:01:06Z"
+  },
+  "assets": {
+    "datasheet_url": "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588892460298194944",
+    "step_url": "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/master/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x03_P2.54mm_Vertical.step"
+  }
+}
