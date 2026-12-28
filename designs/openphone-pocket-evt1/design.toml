@@ -56,12 +56,14 @@ id = "dom_mic"
 class = "microphone"
 max_openness = "O1"
 untrusted = false
+requires_kill_switch = true
 
 [[domains]]
 id = "dom_cam"
 class = "camera"
 max_openness = "O1"
 untrusted = false
+requires_kill_switch = true
 
 [[kill_switches]]
 id = "kill_sw_cell"

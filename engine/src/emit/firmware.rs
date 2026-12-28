@@ -92,6 +92,14 @@ fn define_controller(
             let t = hex_literal(&format!("{}.timingr_hex", bus.bus_id), t)?;
             let _ = writeln!(s, "#define {p}_{name}_TIMINGR {t}U");
         }
+        if let Some(mhz) = bus.kernel_clock_mhz {
+            let hz = scaled(
+                &format!("{}.kernel_clock_mhz", bus.bus_id),
+                mhz,
+                1_000_000.0,
+            )?;
+            let _ = writeln!(s, "#define {p}_{name}_KERNEL_HZ {hz}U");
+        }
         if bus.peripheral_name == cc.host_i2c_bus
             && let Some(dev) = bus.devices.first()
         {

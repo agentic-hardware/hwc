@@ -34,6 +34,7 @@ typedef struct mock_ctx {
     uint8_t nor_bp;
     uint32_t deadtime_us;
     uint32_t chg_wr_calls;
+    uint32_t chg_rd_calls;
     uint32_t iwdg_kicks;
 } mock_ctx_t;
 
@@ -54,7 +55,12 @@ static int m_chg_wr(void *c, uint8_t r, uint8_t v) {
     m->regs[r] = v;
     return 0;
 }
-static int m_chg_rd(void *c, uint8_t r, uint8_t *v) { *v = ((mock_ctx_t *)c)->regs[r]; return 0; }
+static int m_chg_rd(void *c, uint8_t r, uint8_t *v) {
+    mock_ctx_t *m = c;
+    m->chg_rd_calls++;
+    *v = m->regs[r];
+    return 0;
+}
 static int m_dpr(void *c, bool red) { mock_ctx_t *m = c; m->dpr_n = red; push_evt(m, 1); return 0; }
 static int m_u9(void *c, bool en) { mock_ctx_t *m = c; m->u9_en = en; push_evt(m, 2); return 0; }
 static int m_rot(void *c, bool ec, bool ap) { (void)ec; (void)ap; push_evt(c, 3); return 0; }
@@ -90,6 +96,57 @@ static void assert_ce_fault(const ec_safety_state_t *st, int rc) {
     assert((st->chg_faults & EC_CHG_FAULT_CE_ACTUATOR) != 0U);
 }
 
+/* After a failed inhibit the AP cannot raise the limit until the charger is configured again. */
+static void test_stuck_ce_blocks_limit_raise(ec_safety_state_t *st, mock_ctx_t *m) {
+    const uint8_t raise[4] = {0x40U, 0x10U, 0x00U, 0x08U}; /* 4160 mV, 2048 mA */
+    uint8_t resp[4];
+    size_t rlen = 0U;
+    st->charge_cap_mv = EC_CHARGER_VREG_MV;
+    st->charge_cap_ma = 2048U;
+    assert(ec_charger_configure_4160_and_nowdog(st) == EC_RC_OK);
+    assert(m->regs[EC_BQ25890_REG06_VREG] == 0x52U && m->regs[EC_BQ25890_REG04_ICHG] == 0x20U);
+    assert(ec_charger_apply_conservative_limit(st, 4000U, 1024U) == EC_RC_OK);
+    assert(ec_charger_configure_4160_and_nowdog(st) == EC_RC_OK);
+    assert(ec_charger_eval(st, true, 250, false, 9000U, false) == EC_RC_OK && !m->ce_n);
+
+    m->fail_ce = true;
+    assert_ce_fault(st, ec_charger_eval(st, false, 250, false, 9000U, false));
+    m->chg_wr_calls = 0U;
+    m->chg_rd_calls = 0U;
+    /* 0: CE_N still stuck; 1: CE_N works again; 2: one more eval tick, but no recovery yet. */
+    for (int step = 0; step < 3; step++) {
+        if (step == 1) { m->fail_ce = false; }
+        if (step == 2) {
+            assert(ec_charger_eval(st, true, 250, false, 9000U, false) == EC_RC_OK);
+            assert(st->chg_ce_n && m->ce_n);
+        }
+        assert(ec_protocol_handle_cmd(st, EC_OP_SET_CHARGE_LIMIT_CONSERVATIVE, raise, 4U,
+                                      resp, sizeof(resp), &rlen) == EC_ERR_BAD_STATE);
+        assert(m->chg_wr_calls == 0U && m->chg_rd_calls == 0U);
+        assert(m->regs[EC_BQ25890_REG06_VREG] == 0x2AU &&
+               m->regs[EC_BQ25890_REG04_ICHG] == 0x10U);
+        assert(st->charge_cap_mv == 4000U && st->charge_cap_ma == 1024U);
+        assert((st->chg_faults & EC_CHG_FAULT_CE_ACTUATOR) != 0U && !st->chg_regs_verified);
+    }
+    /* A confirmed inhibit alone is not a recovery: the registers must verify as well. */
+    m->fail_reg04 = true;
+    assert(ec_charger_configure_4160_and_nowdog(st) == EC_RC_ERR_IO);
+    assert((st->chg_faults & EC_CHG_FAULT_CE_ACTUATOR) != 0U);
+    m->fail_reg04 = false;
+    assert(ec_charger_configure_4160_and_nowdog(st) == EC_RC_OK);
+    assert((st->chg_faults & EC_CHG_FAULT_CE_ACTUATOR) == 0U && st->charge_cap_mv == 4000U);
+    assert(ec_charger_apply_conservative_limit(st, 4160U, 2048U) == EC_RC_OK && m->ce_n);
+    assert(ec_charger_eval(st, true, 250, false, 9000U, false) == EC_RC_OK && !m->ce_n);
+
+    /* Without a CE_N driver no limit may change. */
+    ec_hal_t no_ce = *st->hal;
+    const ec_hal_t *saved = st->hal;
+    no_ce.charger_set_ce_n = NULL;
+    st->hal = &no_ce;
+    assert(ec_charger_apply_conservative_limit(st, 4000U, 1024U) == EC_RC_ERR_ARG);
+    st->hal = saved;
+}
+
 static void test_ce_actuator_failure(const ec_hal_t *base, mock_ctx_t *m) {
     ec_hal_t hal = *base;
     hal.iwdg_kick = m_iwdg;
@@ -123,14 +180,15 @@ static void test_ce_actuator_failure(const ec_hal_t *base, mock_ctx_t *m) {
     m->fail_ce = true;
     assert_ce_fault(&st, ec_charger_eval(&st, true, 250, false, 9000U, false));
 
-    /* limit update: a register error whose fail-closed inhibit also fails. */
+    /* limit update: CE_N fails before any register is touched. */
     m->fail_ce = false;
     assert(ec_charger_configure_4160_and_nowdog(&st) == EC_RC_OK);
     m->fail_ce = true;
-    m->fail_reg04 = true;
+    m->chg_wr_calls = 0U;
     assert_ce_fault(&st, ec_charger_apply_conservative_limit(&st, 4000U, 1024U));
-    m->fail_reg04 = false;
+    assert(m->chg_wr_calls == 0U);
     m->fail_ce = false;
+    test_stuck_ce_blocks_limit_raise(&st, m);
 }
 
 int main(void) {
@@ -169,9 +227,10 @@ int main(void) {
     assert(st.chg_ce_n && st.dpr_reduced_power && !st.usb_data_enabled);
 
     /* 1. I2C1 TIMINGR SDA hold >= 100 ns check. */
-    assert(ec_i2c1_verify_timingr(&st, EC_I2C1_TIMINGR, 160000000U) == EC_RC_OK);
+    assert(EC_I2C1_KERNEL_HZ == 160000000U);
+    assert(ec_i2c1_verify_timingr(&st, EC_I2C1_TIMINGR, EC_I2C1_KERNEL_HZ) == EC_RC_OK);
     assert(st.sda_hold_ns == 150U && st.sda_hold_ns >= EC_I2C1_MIN_SDA_HOLD_NS);
-    assert(ec_i2c1_verify_timingr(&st, 0x00000000U, 160000000U) == EC_RC_ERR_I2C_HOLD);
+    assert(ec_i2c1_verify_timingr(&st, 0x00000000U, EC_I2C1_KERNEL_HZ) == EC_RC_ERR_I2C_HOLD);
 
     /* 2. Charger 4.160 V + WATCHDOG=00 preserving EN_TERM/EN_TIMER/BATLOWV + 45 C cutoff. */
     assert(ec_charger_eval(&st, true, 250, false, 9000U, false) == EC_RC_OK);
@@ -240,6 +299,7 @@ int main(void) {
     assert(st.tamper_latched);
 
     /* 7. Protocol rejects unknown opcode 0xFE, blocks > 4.160 V, writes conservative limit via HAL. */
+    assert(ec_charger_configure_4160_and_nowdog(&st) == EC_RC_OK);
     assert(ec_protocol_handle_cmd(&st, 0xFEU, NULL, 0U, resp, sizeof(resp), &rlen) == EC_ERR_UNSUPPORTED);
     uint8_t bad_mv[4] = {0x70U, 0x10U, 0x00U, 0x04U}; /* 4208 mV > 4160 mV */
     assert(ec_protocol_handle_cmd(&st, EC_OP_SET_CHARGE_LIMIT_CONSERVATIVE, bad_mv, 4U, resp, sizeof(resp), &rlen) == EC_ERR_INVALID_ARG);
@@ -261,7 +321,7 @@ int main(void) {
     assert(!st.chg_regs_verified && st.chg_ce_n && m.ce_n);
     m.fail_reg04 = false;
     /* P3-3: REG06 write failure must also fail closed and inhibit charging. */
-    st.chg_regs_verified = true;
+    assert(ec_charger_configure_4160_and_nowdog(&st) == EC_RC_OK);
     st.chg_ce_n = false;
     m.fail_reg06 = true;
     m.ce_n = false;

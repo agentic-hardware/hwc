@@ -1,25 +1,40 @@
 .title Track B kill-switch barrier leakage: SW1 interlocks, USB2/USB3 isolators and mated-modem ESD returns
 * @hwc-fault-override: i_u47_oz=20u
+* @hwc-bind: r90_val=R90.r_ohm
+* @hwc-bind: r270_val=R270.r_ohm
+* @hwc-bind: r299_val=R299.r_ohm
+* @hwc-bind: r300_val=R300.r_ohm
 * ==============================================================================
 * Limits  : <= 50 uA per kill domain (49.9 uA guardband); USB isolation sub-budget <= 3.5 uA at
 *           27 C and <= 15.0 uA at 85 C; unpowered modem rails < 0.05 V; isolator enables stay open.
 * Values  : off-state leakage currents are the 25 C and 85 C maxima in catalog/models.toml.
 *           They are datasheet-derived bounds, not bench measurements.
 * Topology: matches subsystems/som_modem_audio.toml and subsystems/power_pd.toml.
-*   U84  U9_EN = SW1_MODEM_EN AND EC_MODEM_BB_EN (R49, R51, R90 = 100k pull-downs)
+*   U84  U9_EN = SW1_MODEM_EN AND EC_MODEM_BB_EN (R49, R51 = 100k pull-downs)
+*   SW1  pole SW1_MODEM_EN: R90 = 10k to GND, R270 = 100k to the EC sense pin EC_KILL_SW_CELL
+*   SW5  pole SW5_GNSS_EN: R299 = 10k to GND, R300 = 100k to the EC sense pin EC_KILL_SW_GNSS
 *   U86  BB_PWR_GOOD_SW = SW1_MODEM_EN AND U9_PG (R120 = 100k pull-down) drives Q14 and Q15
 *   U95  TS3USB221A USB2 and U47 TMUXHS4212 USB3 isolators, enables pulled up to VDD_3V3_AON
 *   U90  1.8 V modem I/O LDO fed only from VCC_3V8_MODEM, 200 Ohm active discharge when off
 *   U75-U80  six I_off level shifters on the modem control pins (VCCB = VCC_1V8_MODEM_IO)
-*   The USB3 RX pair is modelled DC-coupled, which is worse than the fitted C208/C209.
+*   C206/C207 block DC between U47 and the modem RX pins. The SoM RX pair is modelled
+*   DC-coupled, which is worse than the fitted C208/C209.
 * Corners : A 27 C SW1=OFF; B 85 C SW1=OFF with EC override; C SW3 mic path fitted vs open;
-*           D U21 enable ramp; E 85 C SW1=ON with EC_MODEM_BB_EN low.
+*           D U21 enable ramp; E 85 C SW1=ON with EC_MODEM_BB_EN low;
+*           F 85 C SW1 between contacts with EC_KILL_SW_CELL and EC_MODEM_BB_EN driven high.
 * The fault override raises the U47 off-state leakage above the USB sub-budget.
 * ==============================================================================
 
 .param sw1_v=0.0
 .param pd5_v=0.0
 .param sw5_v=0.0
+.param r90_val=10k
+.param r270_val=100k
+.param r299_val=10k
+.param r300_val=100k
+.param r_sw1_con=10m
+.param pc6_v=0.0
+.param sw5_sns_v=0.0
 .param r_u19_nc=10m
 .param i_u9_off=2.0u
 .param i_u90_off=0.2u
@@ -47,12 +62,18 @@ V_1v8_aon v1v8_aon  0        DC 1.80
 V_bt2     vbat_coin 0        DC 3.00
 
 * --- Physical kill-switch poles SW1, SW5 & EC modem enable PD5 ---
-V_sw1_ctl sw1_pole  0        DC {sw1_v}
-R90_pd    sw1_pole  0        100k
+* SW1 contact: 10 mOhm closed, 1 GOhm between contacts. The EC sense pin can drive R270.
+V_sw1_src sw1_src   0        DC {sw1_v}
+R_sw1_con sw1_src   sw1_pole {r_sw1_con}
+R90_pd    sw1_pole  0        {r90_val}
+V_pc6_ctl pc6_node  0        DC {pc6_v}
+R270_sens pc6_node  sw1_pole {r270_val}
 V_pd5_ctl pd5_node  0        DC {pd5_v}
 R51_pd    pd5_node  0        100k
 V_sw5_ctl sw5_pole  0        DC {sw5_v}
-R_sw5_pd  sw5_pole  0        100k
+R_sw5_pd  sw5_pole  0        {r299_val}
+V_sw5_sns sw5_sns   0        DC {sw5_sns_v}
+R300_sens sw5_sns   sw5_pole {r300_val}
 
 * --- U84 (SN74LVC1G08DBVR on 1V8_AON): SW1 AND PD5 -> U9_EN ---
 B_u84_y   u84_y     0        V={ 1.80 * (0.5 * (1.0 + tanh(20.0 * (V(sw1_pole) - 0.90)))) * (0.5 * (1.0 + tanh(20.0 * (V(pd5_node) - 0.90)))) }
@@ -122,14 +143,17 @@ R_u4_u2dp  u4_u2dp  mod_gnd  100k
 R_u4_u2dm  u4_u2dm  mod_gnd  100k
 
 * U47 (TMUXHS4212IRKSR):
-*   Host TX+/- (1.2 V CM) -> C206/C207 (AC-cap DC block, 100 Meg insulation R) -> U47 -> U4 RX+/-
+*   Host TX+/- (1.2 V CM) -> U47 -> C206/C207 (AC-cap DC block, 100 Meg insulation R) -> U4 RX+/-
+*   U47 off-state leakage on that pair stops once the capacitor side reaches the host voltage.
 *   Host RX+/- (1.2 V CM) <- DC-coupled via U47 <- U4 TX+/- (module internal 220 nF caps)
 V_host_txp host_txp 0        DC 1.20
 V_host_txn host_txn 0        DC 1.20
-R_c206_lk  host_txp u47_a0p  100Meg
-R_c207_lk  host_txn u47_a0n  100Meg
-S_u47_txp  u47_a0p  u47_o_rxp u47_oen 0 SW_USB_OEN
-S_u47_txn  u47_a0n  u47_o_rxn u47_oen 0 SW_USB_OEN
+S_u47_txp  host_txp u47_o_rxp u47_oen 0 SW_USB_OEN
+S_u47_txn  host_txn u47_o_rxn u47_oen 0 SW_USB_OEN
+B_u47_txp  host_txp u47_o_rxp I={ i_u47_oz * k_u47 * tanh(20.0 * V(host_txp, u47_o_rxp)) }
+B_u47_txn  host_txn u47_o_rxn I={ i_u47_oz * k_u47 * tanh(20.0 * V(host_txn, u47_o_rxn)) }
+R_c206_lk  u47_o_rxp c206_o  100Meg
+R_c207_lk  u47_o_rxn c207_o  100Meg
 
 V_host_rxp host_rxp 0        DC 1.20
 V_host_rxn host_rxn 0        DC 1.20
@@ -137,8 +161,8 @@ S_u47_rxp  host_rxp u47_o_txp u47_oen 0 SW_USB_OEN
 S_u47_rxn  host_rxn u47_o_txn u47_oen 0 SW_USB_OEN
 I_u47_rxp  host_rxp u47_o_txp DC {i_u47_oz * k_u47}
 I_u47_rxn  host_rxn u47_o_txn DC {i_u47_oz * k_u47}
-V_smu_u47_1 u47_o_rxp u4_rxp DC 0.0
-V_smu_u47_2 u47_o_rxn u4_rxn DC 0.0
+V_smu_u47_1 c206_o   u4_rxp DC 0.0
+V_smu_u47_2 c207_o   u4_rxn DC 0.0
 V_smu_u47_3 u47_o_txp u4_txp DC 0.0
 V_smu_u47_4 u47_o_txn u4_txn DC 0.0
 * Mated modem U4 USB3 pins: ESD clamp diodes into unpowered VCC_1V8_MODEM_IO + pin bleed to mod_gnd
@@ -456,6 +480,44 @@ V_smu_j15  j15_ret   0         DC 0.0
     else
       set all_ok = 0
       set fail_reason = "$fail_reason corner_e(u84=$s_u84_e,pg=$s_pg_e,u86=$s_u86_e,u95=$s_u95_e,u47=$s_u47_e,usb=$s_usb_e,tot=$s_tot_e,v38=$s_v38_e,v18=$s_v18_e)"
+    end
+  end
+
+  * ============================================================================
+  * CORNER F: 85 C wc, SW1 between contacts (1 GOhm), firmware drives PC6 and PD5 high
+  * R90/R270 must hold the pole below 0.25 V so that U84 and U86 keep the modem domain off.
+  * ============================================================================
+  alterparam sw1_v=1.80
+  alterparam r_sw1_con=1G
+  alterparam pc6_v=1.80
+  alterparam pd5_v=1.80
+  reset
+  option temp=85
+  op
+  let i_tot_f  = abs(i(v_smu_mod_gnd)) * 1e6
+  let v_pole_f = v(sw1_pole)
+  let v_u84_f  = v(u84_y)
+  let v_u86_f  = v(bb_pg_sw)
+  let v_3v8_f  = v(vcc_3v8_mod)
+  let v_1v8_f  = v(vdd_1v8_mod)
+
+  set s_tot_f  = ( $&i_tot_f )
+  set s_pole_f = ( $&v_pole_f )
+  set s_u84_f  = ( $&v_u84_f )
+  set s_u86_f  = ( $&v_u86_f )
+  set s_v38_f  = ( $&v_3v8_f )
+  set s_v18_f  = ( $&v_1v8_f )
+  echo "CORNER_F_85C_SW1_BBM_OPEN_PC6HIGH_PD5HIGH: sw1_pole=$s_pole_f V u84_y=$s_u84_f V u86_y=$s_u86_f V sw1_tot=$s_tot_f uA (<=49.9) v_3v8_mod=$s_v38_f V v_1v8_mod=$s_v18_f V"
+
+  if ( $#s_tot_f <> 1 ) | ( $#s_pole_f <> 1 ) | ( $#s_u84_f <> 1 ) | ( $#s_u86_f <> 1 ) | ( $#s_v38_f <> 1 ) | ( $#s_v18_f <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason corner_f:missing_vec"
+  else
+    if ( $s_pole_f < 0.25 ) & ( $s_u84_f < 0.05 ) & ( $s_u86_f < 0.05 ) & ( $s_v38_f < 0.05 ) & ( $s_v18_f < 0.05 ) & ( $s_tot_f <= 49.9 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason corner_f(pole=$s_pole_f,u84=$s_u84_f,u86=$s_u86_f,tot=$s_tot_f,v38=$s_v38_f,v18=$s_v18_f)"
     end
   end
 

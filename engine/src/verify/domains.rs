@@ -158,13 +158,15 @@ fn check_timing_register(bus: &I2cBusSpec) -> Option<Diagnostic> {
     let Ok(value) = u32::from_str_radix(digits, 16) else {
         return Some(fail(format!("`{raw}` is not a 32-bit hex value")));
     };
-    if !(bus.kernel_clock_mhz > 0.0 && bus.kernel_clock_mhz.is_finite()) {
-        return Some(fail(format!(
-            "kernel clock {} MHz is not valid",
-            bus.kernel_clock_mhz
-        )));
+    let Some(clock_mhz) = bus.kernel_clock_mhz else {
+        return Some(fail(
+            "kernel_clock_mhz is not declared, so the hold time is unknown".to_string(),
+        ));
+    };
+    if !(clock_mhz > 0.0 && clock_mhz.is_finite()) {
+        return Some(fail(format!("kernel clock {clock_mhz} MHz is not valid")));
     }
-    let hold = register_hold_ns(value, bus.kernel_clock_mhz);
+    let hold = register_hold_ns(value, clock_mhz);
     let declared = bus
         .sda_hold_ns
         .map_or(0.0, |ns| f64::from(ns) * SDA_HOLD_SHARE);

@@ -38,14 +38,16 @@ static int chg_actuator_fault(ec_safety_state_t *st) {
     return EC_RC_ERR_IO;
 }
 
-/* Inhibit charging; EC_RC_OK only when the HAL confirms the pin was driven. */
+/*
+ * Inhibit charging; EC_RC_OK only when the HAL confirms the pin was driven. A latched actuator
+ * fault stays latched: only a complete ec_charger_configure_4160_and_nowdog() clears it.
+ */
 static int chg_inhibit(ec_safety_state_t *st) {
     if (st->hal->charger_set_ce_n == NULL ||
         st->hal->charger_set_ce_n(st->hal->ctx, true) != 0) {
         return chg_actuator_fault(st);
     }
     st->chg_ce_n = true;
-    st->chg_faults &= ~EC_CHG_FAULT_CE_ACTUATOR;
     return EC_RC_OK;
 }
 
@@ -110,18 +112,28 @@ int ec_charger_configure_4160_and_nowdog(ec_safety_state_t *st) {
     }
     st->charge_cap_mv = target_mv;
     st->charge_cap_ma = target_ma;
+    st->chg_faults &= ~EC_CHG_FAULT_CE_ACTUATOR;
     st->chg_regs_verified = true;
     return EC_RC_OK;
 }
 
 int ec_charger_apply_conservative_limit(ec_safety_state_t *st, uint16_t mv, uint16_t ma) {
     if (st == NULL || st->hal == NULL ||
+        st->hal->charger_set_ce_n == NULL ||
         st->hal->charger_write_reg == NULL ||
         st->hal->charger_read_reg == NULL) {
         return EC_RC_ERR_ARG;
     }
     if (mv < 3840U || mv > EC_CHARGER_VREG_MV || ma < 64U || ma > 2048U) {
         return EC_RC_ERR_ARG;
+    }
+    /* An unverified charger or a stuck CE_N needs a full reconfiguration first. */
+    if (!st->chg_regs_verified || (st->chg_faults & EC_CHG_FAULT_CE_ACTUATOR) != 0U) {
+        return EC_RC_ERR_BAD_STATE;
+    }
+    /* Never change a limit while charging; the next ec_charger_eval() may enable it again. */
+    if (chg_inhibit(st) != EC_RC_OK) {
+        return EC_RC_ERR_IO;
     }
     uint8_t r6 = 0U;
     if (st->hal->charger_read_reg(st->hal->ctx, EC_BQ25890_REG06_VREG, &r6) != 0) {
@@ -160,7 +172,8 @@ int ec_charger_eval(ec_safety_state_t *st,
     if (st == NULL || st->hal == NULL || st->hal->charger_set_ce_n == NULL) {
         return EC_RC_ERR_ARG;
     }
-    uint32_t faults = 0U;
+    /* A failed CE_N drive stays latched until the charger is configured again. */
+    uint32_t faults = st->chg_faults & EC_CHG_FAULT_CE_ACTUATOR;
     if (por_event) {
         st->chg_regs_verified = false;
     }

@@ -7,6 +7,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use hwc_engine::contract::diagnostic::DiagnosticCode;
 use hwc_engine::ir::device_model::DeviceModel;
 use hwc_engine::ir::loader::{LoadedDesign, load_design};
 use hwc_engine::ir::model::Instance;
@@ -415,7 +416,71 @@ pub fn edited(edit: impl FnOnce(&mut LoadedDesign)) -> LoadedDesign {
     d
 }
 
+/// A SuperSpeed link between two headers. Each transmit line crosses to the receive line of the
+/// other header through its own coupling capacitor: `C90` has `uf`, `C91` to `C93` have 0.1 uF.
+pub fn superspeed(uf: f64) -> LoadedDesign {
+    edited(|d| {
+        for (refdes, domain, side) in [("J90", "usb", "A"), ("J91", "ctl", "B")] {
+            let mut j = part(d, "J4").clone();
+            j.refdes = refdes.to_string();
+            j.domain = domain.to_string();
+            for (pin, line) in [("1", "TX_P"), ("2", "TX_N"), ("3", "RX_P"), ("4", "RX_N")] {
+                j.pins.insert(pin.to_string(), format!("SS_{side}_{line}"));
+            }
+            d.manifest.instances.push(j);
+            // The header borrows its pinout from a power header, so make every pin a signal.
+            change_model(d, refdes, |_| {});
+            let mpn = part(d, refdes).mpn.clone();
+            for pin in &mut d.truths_by_mpn.get_mut(&mpn).unwrap().pins {
+                pin.direction = "bidir".to_string();
+                pin.name = format!("IO{}", pin.pin_id);
+            }
+        }
+        for (refdes, tx, rx, uf) in [
+            ("C90", "SS_A_TX_P", "SS_B_RX_P", uf),
+            ("C91", "SS_A_TX_N", "SS_B_RX_N", 0.1),
+            ("C92", "SS_B_TX_P", "SS_A_RX_P", 0.1),
+            ("C93", "SS_B_TX_N", "SS_A_RX_N", 0.1),
+        ] {
+            add(d, refdes, tx, rx, capacitor(uf));
+        }
+        let mut bus = d.manifest.high_speed_buses[0].clone();
+        bus.id = "usb3".to_string();
+        bus.protocol = "usb3".to_string();
+        bus.nets = ["SS_A_TX_P", "SS_A_TX_N", "SS_A_RX_P", "SS_A_RX_N"]
+            .map(String::from)
+            .to_vec();
+        d.manifest.high_speed_buses.push(bus);
+    })
+}
+
+/// The link with both pairs of one header swapped. Plus still meets plus.
+pub fn swapped_superspeed() -> LoadedDesign {
+    let mut d = superspeed(0.1);
+    for (refdes, pin, net) in [
+        ("C90", "2", "SS_B_TX_P"),
+        ("C91", "2", "SS_B_TX_N"),
+        ("C92", "1", "SS_B_RX_P"),
+        ("C93", "1", "SS_B_RX_N"),
+    ] {
+        wire(&mut d, refdes, pin, net);
+    }
+    d
+}
+
 // ---- Verdicts ----
+
+/// The check `id` fails with an `ERC_ERROR` that contains `text`.
+pub fn assert_erc(d: &LoadedDesign, id: &str, text: &str) {
+    assert_says(d, id, text);
+    let errors = verify_design(d).report.errors;
+    assert!(
+        errors
+            .iter()
+            .any(|e| e.code == DiagnosticCode::ErcError && e.message.contains(text)),
+        "no ERC_ERROR with `{text}`: {errors:?}"
+    );
+}
 
 /// The check `id` ran and passed, whatever the rest of the design does.
 pub fn assert_passes(d: &LoadedDesign, id: &str) {

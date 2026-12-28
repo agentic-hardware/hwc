@@ -10,6 +10,10 @@
 * @hwc-bind: r233_val=R233.r_ohm
 * @hwc-bind: r240_val=R240.r_ohm
 * @hwc-bind: r241_val=R241.r_ohm
+* @hwc-bind: r232_tol=R232.tol_pct
+* @hwc-bind: r233_tol=R233.tol_pct
+* @hwc-bind: r240_tol=R240.tol_pct
+* @hwc-bind: r241_tol=R241.tol_pct
 * @hwc-bind: r_ilim_val=R236.r_ohm
 * @hwc-bind: r_ilim_val=R244.r_ohm
 * Limits  : both rails within +/-3% loaded; U9 dynamic minimum >= 3.55 V; U10 dynamic minimum
@@ -58,6 +62,14 @@
 .param r233_val=46.4k
 .param r240_val=100k
 .param r241_val=42.2k
+* Fitted tolerances in percent; wc_dir_u10 = -1 / +1 moves U10 to its lowest / highest setpoint
+.param r232_tol=1.0
+.param r233_tol=1.0
+.param r240_tol=0.1
+.param r241_tol=0.1
+.param wc_dir_u10=0.0
+.param r240_eff={r240_val * (1.0 + wc_dir_u10 * r240_tol / 100.0)}
+.param r241_eff={r241_val * (1.0 - wc_dir_u10 * r241_tol / 100.0)}
 .param r_ilim_val=33.2k
 * Link impedance & load step parameters
 .param r_link_u9=12m
@@ -215,7 +227,7 @@ V_vcc_u10  vcc_u10   0         DC {v_gs_drv}
 
 * --- Instantiate BOTH U9 (3.80 V Modem) AND U10 (4.00 V CM5) on shared VSYS_DIST ---
 X_u9  vsys_dist vout_u9_up  vout_u9_ld  ramp_v vcc_u9  vref_u9  0 TPS552882_BB PARAMS: r_fb_top={r232_val} r_fb_bot={r233_val} r_ilim={r_ilim_val} r_comp={r_comp_val} c_comp={c_comp_val} c_hf={c_hf_val} fet_vto={fet_vto} c_gate={c_gate_eff} c_up_c={c_up_cer} c_up_e={c_up_elec} r_cer={r_cer_esr} r_elec={esr_elec} c_ld_c={c_u9_ld_cer}  c_ld_e={c_u9_ld_elec} r_link={r_link_u9}  v_ic={v_ref_u9 * (1.0 + r232_val / r233_val)}  ic_en={1 - ss_mode}
-X_u10 vsys_dist vout_u10_up vout_u10_ld ramp_v vcc_u10 vref_u10 0 TPS552882_BB PARAMS: r_fb_top={r240_val} r_fb_bot={r241_val} r_ilim={r_ilim_val} r_comp={r_comp_val} c_comp={c_comp_val} c_hf={c_hf_val} fet_vto={fet_vto} c_gate={c_gate_eff} c_up_c={c_up_cer} c_up_e={c_up_elec} r_cer={r_cer_esr} r_elec={esr_elec} c_ld_c={c_u10_ld_cer} c_ld_e=1p             r_link={r_link_u10} v_ic={v_ref_u10 * (1.0 + r240_val / r241_val)} ic_en={1 - ss_mode}
+X_u10 vsys_dist vout_u10_up vout_u10_ld ramp_v vcc_u10 vref_u10 0 TPS552882_BB PARAMS: r_fb_top={r240_eff} r_fb_bot={r241_eff} r_ilim={r_ilim_val} r_comp={r_comp_val} c_comp={c_comp_val} c_hf={c_hf_val} fet_vto={fet_vto} c_gate={c_gate_eff} c_up_c={c_up_cer} c_up_e={c_up_elec} r_cer={r_cer_esr} r_elec={esr_elec} c_ld_c={c_u10_ld_cer} c_ld_e=1p             r_link={r_link_u10} v_ic={v_ref_u10 * (1.0 + r240_eff / r241_eff)} ic_en={1 - ss_mode}
 
 * Downstream mated load steps (voltage-gated > 0.3 V so C0 0 V startup never pulls rails negative)
 V_i9_ref   i9_ref    0         PULSE({i_u9_lo}  {i_u9_hi}  {t_step_d} 10u 10u {t_step_w} 10m)
@@ -576,8 +588,8 @@ X_ac_u10_opn TPS552882_AC_LOOP PARAMS: r_fb_top={r240_val} r_fb_bot={r241_val} v
   end
 
   * ============================================================================
-  * CORNER C4B: Worst-Case Low Setpoint U10 (v_ref_u10=1.188 V, R240=99.9k,
-  * R241=42.2422k -> 3.9975 V setpoint) across ALL 3 ESRs (15 / 45 / 60 mOhm)
+  * CORNER C4B: Worst-Case Low Setpoint U10 (v_ref_u10=1.188 V and the bound
+  * R240/R241 tolerances -> 3.9975 V setpoint at 0.1%) across ALL 3 ESRs (15 / 45 / 60 mOhm)
   * Must keep v10_ld_avg >= 3.880 V (-3% limit), v10_ld_min >= 3.82 V (> 3.80 V
   * CM5 floor), v10_rec_avg in [3.880, 4.120] V, and v10_rec_max <= 4.35 V!
   * ============================================================================
@@ -591,8 +603,7 @@ X_ac_u10_opn TPS552882_AC_LOOP PARAMS: r_fb_top={r240_val} r_fb_bot={r241_val} v
   alterparam i_u10_lo=0.65
   alterparam i_u10_hi=3.20
   alterparam v_ref_u10=1.188
-  alterparam r240_val=99.9k
-  alterparam r241_val=42.2422k
+  alterparam wc_dir_u10=-1.0
   foreach esr_c4b 15m 45m 60m
     alterparam esr_elec = $esr_c4b
     reset
@@ -638,8 +649,7 @@ X_ac_u10_opn TPS552882_AC_LOOP PARAMS: r_fb_top={r240_val} r_fb_bot={r241_val} v
 
   * Restore nominal U10 setpoint & nominal ESR before C5/C6
   alterparam v_ref_u10=1.200
-  alterparam r240_val=100k
-  alterparam r241_val=42.2k
+  alterparam wc_dir_u10=0.0
   alterparam esr_elec=45m
 
   * ============================================================================

@@ -1,5 +1,5 @@
 //! Enable pins in the states that firmware does not control: controller in reset, and hand
-//! switches between their contacts. Also proves that the controller can turn each supply off,
+//! switches between their contacts, whatever level firmware drives then. Also proves that the controller can turn each supply off,
 //! and that no low-impedance driver fights a switch or an output on a control net.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -9,7 +9,9 @@ use crate::ir::device_model::DeviceModel;
 use crate::verify::CheckTracker;
 use crate::verify::circuit::{Circuit, Node};
 use crate::verify::kill_switch::mechanical_poles;
-use crate::verify::logic::{Level, LogicSim, McuPins, PoleKey, channel_flow, electronic_control};
+use crate::verify::logic::{
+    INTERNAL_PULL_UP_OHM, Level, LogicSim, McuPins, PoleKey, channel_flow, electronic_control,
+};
 use crate::verify::mna::{DcCase, NtcCorner};
 use crate::verify::rails::loc;
 use crate::verify::supplies::{Enable, PowerTree, SupplyKind, VOH_FRACTION};
@@ -18,6 +20,10 @@ use crate::verify::supplies::{Enable, PowerTree, SupplyKind, VOH_FRACTION};
 const INTERNAL_PULL_DOWN_MAX_OHM: f64 = 25_000.0;
 /// Enable-low threshold when the catalog gives none.
 const DEFAULT_VIL_V: f64 = 0.4;
+/// Smallest enable-high threshold, as a part of the supply, when the catalog gives none.
+const DEFAULT_VIH_SHARE: f64 = 0.7;
+/// Up to this many controller pins, every combination of their levels is tried.
+const MAX_FREE_GPIOS: usize = 6;
 /// Largest number of switch position combinations that are tried.
 const MAX_POSITIONS: usize = 256;
 
@@ -28,7 +34,8 @@ struct Cone {
     /// The start net plus every transistor gate, logic input, and select pin behind it.
     controls: BTreeSet<Node>,
     poles: Vec<(PoleKey, usize)>,
-    has_mcu: bool,
+    /// General-purpose controller pins, by part index and pin id.
+    mcu_gpios: Vec<(usize, String)>,
     /// A logic gate combines the state of a hand switch with something else.
     gated_switch: bool,
 }
@@ -108,7 +115,10 @@ impl Cone {
                             }
                         }
                         Some(DeviceModel::Mcu { .. }) => {
-                            cone.has_mcu |= gpio(ckt, e.part, e.pin, e.dir);
+                            let pin = (e.part, e.pin.to_string());
+                            if gpio(ckt, e.part, e.pin, e.dir) && !cone.mcu_gpios.contains(&pin) {
+                                cone.mcu_gpios.push(pin);
+                            }
                         }
                         _ => {}
                     }
@@ -143,6 +153,28 @@ impl Cone {
         }
         out
     }
+
+    /// Independent levels of the controller pins: every combination, or, when there are too
+    /// many, all alike and all alike but one.
+    fn gpio_levels(&self) -> Vec<BTreeMap<(usize, String), Level>> {
+        let k = self.mcu_gpios.len();
+        let levels = |high: &dyn Fn(usize) -> bool| {
+            let pins = self.mcu_gpios.iter().cloned().enumerate();
+            pins.map(|(i, pin)| (pin, if high(i) { Level::High } else { Level::Low }))
+                .collect()
+        };
+        if k <= MAX_FREE_GPIOS {
+            return (0..1usize << k)
+                .map(|m| levels(&|i| m >> i & 1 == 1))
+                .collect();
+        }
+        let mut out = vec![levels(&|_| false), levels(&|_| true)];
+        for one in 0..k {
+            out.push(levels(&|i| i == one));
+            out.push(levels(&|i| i != one));
+        }
+        out
+    }
 }
 
 /// Every combination of hand-switch positions that can matter to `node`.
@@ -167,6 +199,24 @@ enum Settled {
 fn settled(ckt: &Circuit<'_>, tree: &PowerTree, sim: &LogicSim<'_, '_>, node: Node) -> Settled {
     let mut closed: Vec<(Node, Node)> = Vec::new();
     for i in 0..ckt.parts.len() {
+        if let Some(DeviceModel::Mosfet {
+            polarity,
+            gate_pins,
+            source_pins,
+            drain_pins,
+            ..
+        }) = ckt.parts[i].model
+        {
+            let first = |pins: &[String]| pins.first().and_then(|p| ckt.pin_node(i, p));
+            let on = if polarity == "pmos" {
+                Level::Low
+            } else {
+                Level::High
+            };
+            if first(gate_pins).is_some_and(|g| sim.level(g) == on) {
+                closed.extend(first(source_pins).zip(first(drain_pins)));
+            }
+        }
         for pole in ckt.parts[i].poles() {
             let throw = sim
                 .pole_throw(i, &pole.com_pin)
@@ -184,6 +234,20 @@ fn settled(ckt: &Circuit<'_>, tree: &PowerTree, sim: &LogicSim<'_, '_>, node: No
                 continue;
             }
             for e in &ckt.eps[n] {
+                if let Some(DeviceModel::Isolator {
+                    en_pin: Some(en),
+                    en_has_internal_pullup: true,
+                    ..
+                }) = ckt.parts[e.part].model
+                    && en == e.pin
+                    && sim.part_powered(e.part)
+                    && let Some((lo, hi)) = tree.drive_supply(ckt, e.part, e.pin)
+                {
+                    let v_sup = if max { hi } else { lo };
+                    case.sink_a.push((n, -v_sup / INTERNAL_PULL_UP_OHM));
+                }
+                // The level of an output comes from the net; a controller pin brings its own.
+                let mut level = sim.level(n);
                 let output = match ckt.parts[e.part].model {
                     Some(DeviceModel::LogicGate { out_pins, .. }) => {
                         out_pins.iter().any(|p| p == e.pin) && sim.part_powered(e.part)
@@ -195,18 +259,28 @@ fn settled(ckt: &Circuit<'_>, tree: &PowerTree, sim: &LogicSim<'_, '_>, node: No
                                 (c.b == e.pin && ab) || (c.a == e.pin && ba)
                             })
                     }
-                    Some(DeviceModel::Mcu { .. }) => match sim.mcu {
-                        // A switch that is closed onto the same net wins over the command.
-                        McuPins::Drive(l) => gpio(ckt, e.part, e.pin, e.dir) && sim.level(n) == l,
-                        _ => false,
-                    },
+                    Some(DeviceModel::Mcu { .. }) if gpio(ckt, e.part, e.pin, e.dir) => {
+                        match sim.mcu_command(e.part, e.pin) {
+                            // A switch or output on the same net wins over the command. A pin that
+                            // is driven on its own is the worst case, so it also counts next to
+                            // a driver of unknown level.
+                            Some(l)
+                                if level == l
+                                    || (level == Level::Unknown && sim.mcu == McuPins::HighZ) =>
+                            {
+                                level = l;
+                                true
+                            }
+                            _ => false,
+                        }
+                    }
                     Some(DeviceModel::Ic { .. }) => e.dir == "output" && sim.part_powered(e.part),
                     _ => false,
                 };
                 if !output {
                     continue;
                 }
-                let volts = match sim.level(n) {
+                let volts = match level {
                     Level::Low => 0.0,
                     Level::High => match tree.drive_supply(ckt, e.part, e.pin) {
                         Some((_, hi)) if max => hi,
@@ -337,6 +411,71 @@ impl<'c, 'a> Checker<'c, 'a> {
         self.report(part, node, !cone.poles.is_empty(), msg);
     }
 
+    /// With every switch between contacts, no levels that firmware drives may lift a switch pole,
+    /// raise a control net that should be low, or turn the output on. A sense resistor that is
+    /// strong against the pull-down of the pole does all three.
+    fn check_open_travel_driven(&mut self, part: usize, node: Node, en: &Enable, cone: &Cone) {
+        if cone.poles.is_empty() {
+            return;
+        }
+        let (ckt, tree) = (self.ckt, self.tree);
+        let grounded: Vec<Node> = cone
+            .poles
+            .iter()
+            .filter_map(|((sw, com), _)| {
+                let pole = ckt.parts[*sw].poles().iter().find(|p| p.com_pin == *com)?;
+                let mut throws = pole.throws.iter().filter_map(|t| ckt.pin_node(*sw, t));
+                let com = ckt.pin_node(*sw, com)?;
+                (throws.any(|t| ckt.is_gnd(t)) && !is_fixed(ckt, tree, com)).then_some(com)
+            })
+            .collect();
+        let is_low = |s: Settled| matches!(s, Settled::Volts(_, hi) if hi <= DEFAULT_VIL_V + 1e-6);
+        let off_level = if en.active_low {
+            Level::High
+        } else {
+            Level::Low
+        };
+        let when = "while the switch is between contacts and firmware drives its pins";
+        for levels in cone.gpio_levels() {
+            let mut sim = self.sim(McuPins::HighZ);
+            sim.mcu_overrides = levels;
+            sim.open_travel = true;
+            for &pole in &grounded {
+                let state = settled(ckt, tree, &sim, pole);
+                if !is_low(state) {
+                    let msg = format!(
+                        "switch net `{}` does not stay below {DEFAULT_VIL_V} V {when}: {state:?}",
+                        ckt.label(pole)
+                    );
+                    self.report(part, pole, true, msg);
+                }
+            }
+            for &c in cone
+                .controls
+                .iter()
+                .filter(|c| sim.level(**c) == Level::Low)
+            {
+                let state = settled(ckt, tree, &sim, c);
+                if !is_low(state) {
+                    let msg = format!(
+                        "control net `{}` is not a valid low {when}: {state:?}",
+                        ckt.label(c)
+                    );
+                    self.report(part, c, true, msg);
+                }
+            }
+            let (level, state) = (sim.level(node), settled(ckt, tree, &sim, node));
+            if level != off_level || !is_off(en, state) {
+                let msg = format!(
+                    "{} is not held off through `{}` {when}: {level:?}, {state:?}",
+                    ckt.refdes(part),
+                    ckt.label(node)
+                );
+                self.report(part, node, true, msg);
+            }
+        }
+    }
+
     /// Whether the controller, with its pins at `level`, turns the supply off in every position.
     fn commanded_off(&self, node: Node, en: &Enable, cone: &Cone, level: Level) -> Vec<bool> {
         cone.positions()
@@ -416,7 +555,7 @@ pub fn verify(ckt: &Circuit<'_>, tree: &PowerTree, tr: &mut CheckTracker) {
         seen: BTreeSet::new(),
     };
     let mut watched: BTreeMap<Node, (usize, bool)> = BTreeMap::new();
-    let steerable = |cone: &Cone| cone.has_mcu || !cone.poles.is_empty();
+    let steerable = |cone: &Cone| !cone.mcu_gpios.is_empty() || !cone.poles.is_empty();
     let always_on = feeds_controller(ckt, tree);
     for s in tree.supplies.iter().filter(|s| s.kind != SupplyKind::Efuse) {
         let Some(en) = s.en else { continue };
@@ -436,6 +575,7 @@ pub fn verify(ckt: &Circuit<'_>, tree: &PowerTree, tr: &mut CheckTracker) {
         }
         if defined {
             chk.check_reset_off(s.part, node, &en, &cone);
+            chk.check_open_travel_driven(s.part, node, &en, &cone);
         }
         chk.check_authority(s.part, node, &en, &cone);
     }
@@ -473,11 +613,13 @@ pub fn verify(ckt: &Circuit<'_>, tree: &PowerTree, tr: &mut CheckTracker) {
             continue;
         }
         if defined {
+            // Without a live supply the threshold is out of reach, so the check fails.
+            let v_sup = tree.drive_supply(ckt, i, en_pin);
             let en = Enable {
                 node: Some(node),
                 active_low,
                 vil_v: None,
-                vih_v: 0.0,
+                vih_v: v_sup.map_or(f64::INFINITY, |(lo, _)| DEFAULT_VIH_SHARE * lo),
             };
             let mut sim = chk.sim(McuPins::HighZ);
             sim.open_travel = true;
@@ -495,6 +637,7 @@ pub fn verify(ckt: &Circuit<'_>, tree: &PowerTree, tr: &mut CheckTracker) {
                 );
                 chk.report(i, node, true, msg);
             }
+            chk.check_open_travel_driven(i, node, &en, &cone);
         }
         if pulled_up && !active_low {
             chk.check_internal_pull_up(i, node);

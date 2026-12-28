@@ -27,6 +27,10 @@ int main(void) {
     assert(strcmp(HUB_LOW_POWER_MODE, "STOP2") == 0);
     assert(HUB_IWDG_TIMEOUT_MS > 0U && HUB_IWDG_TIMEOUT_MS <= 2000U);
     assert(strlen(HUB_DESIGN_SHA256) == 64U);
+    /* SDA hold = (PRESC + 1) * SDADEL kernel clock periods, at least 100 ns. */
+    assert(HUB_I2C1_KERNEL_HZ == 160000000U);
+    assert((((HUB_I2C1_TIMINGR >> 28U) & 0xFU) + 1U) * ((HUB_I2C1_TIMINGR >> 16U) & 0xFU) *
+               1000ULL / (HUB_I2C1_KERNEL_HZ / 1000000ULL) >= 100ULL);
     assert(HUB_SIGNAL_COUNT > 0U);
     assert(HUB_EXTI_COUNT > 0U && HUB_EXTI_COUNT <= HUB_SIGNAL_COUNT);
     /* Each EXTI signal needs its own STM32 EXTI line. */

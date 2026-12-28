@@ -29,20 +29,18 @@ fn on(ckt: &Circuit<'_>, node: Node) -> Location {
     }
 }
 
+/// Domain classes that record people. They need a physical switch even when they are trusted.
+const PRIVACY_CLASSES: [&str; 2] = ["camera", "microphone"];
 /// Domain classes whose untrusted silicon can spy or transmit, and so needs a physical switch.
-const SWITCHED_CLASSES: [&str; 6] = [
-    "baseband",
-    "wifi_bt",
-    "gnss",
-    "camera",
-    "microphone",
-    "sensors_av",
-];
+const UNTRUSTED_SWITCHED_CLASSES: [&str; 4] = ["baseband", "wifi_bt", "gnss", "sensors_av"];
 
 /// Whether a domain must have a kill switch, whatever the `[[kill_switches]]` list says.
 pub(crate) fn needs_kill_switch(dom: &TrustDomain) -> bool {
-    dom.requires_kill_switch
-        .unwrap_or(dom.untrusted && SWITCHED_CLASSES.contains(&dom.class.as_str()))
+    let class = dom.class.as_str();
+    dom.requires_kill_switch.unwrap_or(
+        PRIVACY_CLASSES.contains(&class)
+            || (dom.untrusted && UNTRUSTED_SWITCHED_CLASSES.contains(&class)),
+    )
 }
 
 /// Declaration checks shared by both modes. The required switches come from the trust domains,

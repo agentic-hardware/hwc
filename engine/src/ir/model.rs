@@ -229,18 +229,15 @@ pub struct I2cBusSpec {
     pub peripheral_name: String,
     pub io_voltage_v: f64,
     pub wake_required: bool,
-    #[serde(default = "d_i2c_clk_mhz")]
-    pub kernel_clock_mhz: f64,
+    /// Peripheral kernel clock. Required with `timingr_hex`, whose fields count its periods.
+    #[serde(default)]
+    pub kernel_clock_mhz: Option<f64>,
     #[serde(default)]
     pub timingr_hex: Option<String>,
     #[serde(default)]
     pub sda_hold_ns: Option<u32>,
     #[serde(default)]
     pub devices: Vec<I2cDeviceSpec>,
-}
-
-fn d_i2c_clk_mhz() -> f64 {
-    16.0
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

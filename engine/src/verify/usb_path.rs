@@ -1,14 +1,16 @@
 //! Declared USB buses must really connect their two domains once the data switches are enabled:
-//! right multiplexer throw, right polarity, and suitable coupling capacitors.
+//! right multiplexer throw, right polarity, and, for SuperSpeed, suitable coupling capacitors in
+//! every lane and transmitters that face receivers.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::contract::diagnostic::{Diagnostic, DiagnosticCode, Location};
 use crate::ir::device_model::DeviceModel;
 use crate::ir::model::HighSpeedBus;
-use crate::verify::circuit::{Circuit, Node};
+use crate::verify::circuit::{Circuit, Endpoint, Node};
 use crate::verify::enables::positions_of;
 use crate::verify::logic::{Level, LogicSim};
+use crate::verify::mna::solve_resistors;
 use crate::verify::supplies::PowerTree;
 
 /// Series resistance that a USB data line tolerates.
@@ -21,6 +23,12 @@ enum Polarity {
     Plus,
     Minus,
 }
+
+/// Transmit and receive pairs of a SuperSpeed link.
+const SS_LANES: usize = 4;
+
+/// A problem on a lane: message, node, and measured capacitance.
+type Fault = (String, Node, Option<f64>);
 
 /// Polarity in a pin or net name such as `D+`, `USB_DM`, `SSTXP1`, or `X_RX_N`. Later words
 /// win, so a suffix such as `_C` or `_ISO` does not hide the polarity.
@@ -41,9 +49,49 @@ fn polarity(name: &str) -> Option<Polarity> {
         })
 }
 
+/// Direction of a SuperSpeed lane, seen from the part at one end.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum LaneDir {
+    Tx,
+    Rx,
+}
+
+/// Lane direction in a pin or net name such as `SSTXP1`, `TX1+`, or `X_RX_N`.
+fn lane_dir(name: &str) -> Option<LaneDir> {
+    let up = name.to_ascii_uppercase();
+    up.split(|c: char| !(c.is_ascii_alphanumeric() || c == '+' || c == '-'))
+        .rev()
+        .find_map(|word| {
+            let word: String = word.chars().filter(|c| !c.is_ascii_digit()).collect();
+            match word.strip_prefix("SS").unwrap_or(&word) {
+                "TX" | "TXP" | "TXN" | "TX+" | "TX-" => Some(LaneDir::Tx),
+                "RX" | "RXP" | "RXN" | "RX+" | "RX-" => Some(LaneDir::Rx),
+                _ => None,
+            }
+        })
+}
+
+type Graph = BTreeMap<Node, BTreeSet<Node>>;
+
+/// Every node that `graph` connects to one of `starts`.
+fn reach(graph: &Graph, starts: impl IntoIterator<Item = Node>) -> BTreeSet<Node> {
+    let mut seen: BTreeSet<Node> = starts.into_iter().collect();
+    let mut stack: Vec<Node> = seen.iter().copied().collect();
+    while let Some(n) = stack.pop() {
+        for &m in graph.get(&n).into_iter().flatten() {
+            if seen.insert(m) {
+                stack.push(m);
+            }
+        }
+    }
+    seen
+}
+
 struct Paths<'c, 'a> {
     ckt: &'c Circuit<'a>,
-    edges: BTreeMap<Node, BTreeSet<Node>>,
+    edges: Graph,
+    /// The edges that pass direct current: all but the capacitors.
+    dc_edges: Graph,
     /// Series capacitors by their two nodes.
     caps: Vec<(usize, Node, Node, f64)>,
     /// Data switches that can never connect, with the reason.
@@ -55,6 +103,7 @@ impl<'c, 'a> Paths<'c, 'a> {
         let mut p = Self {
             ckt,
             edges: BTreeMap::new(),
+            dc_edges: BTreeMap::new(),
             caps: Vec::new(),
             broken: Vec::new(),
         };
@@ -62,7 +111,7 @@ impl<'c, 'a> Paths<'c, 'a> {
             let part = ckt.parts[i];
             if let Some((ohm, a, b)) = part.resistance() {
                 if ohm <= SERIES_MAX_OHM {
-                    p.join(tree, i, a, b);
+                    p.join_dc(tree, i, a, b);
                 }
                 continue;
             }
@@ -78,7 +127,7 @@ impl<'c, 'a> Paths<'c, 'a> {
                     protected_pairs, ..
                 }) => {
                     for [hv, lv] in protected_pairs {
-                        p.join(tree, i, hv, lv);
+                        p.join_dc(tree, i, hv, lv);
                     }
                 }
                 Some(DeviceModel::Isolator { .. }) => p.add_switch(tree, i),
@@ -98,6 +147,14 @@ impl<'c, 'a> Paths<'c, 'a> {
         self.edges.entry(a).or_default().insert(b);
         self.edges.entry(b).or_default().insert(a);
         Some((a, b))
+    }
+
+    /// Connect two pins with a path that also passes direct current.
+    fn join_dc(&mut self, tree: &PowerTree, part: usize, a: &str, b: &str) {
+        if let Some((a, b)) = self.join(tree, part, a, b) {
+            self.dc_edges.entry(a).or_default().insert(b);
+            self.dc_edges.entry(b).or_default().insert(a);
+        }
     }
 
     /// Connect the channel group that is selected while the switch is enabled.
@@ -148,27 +205,17 @@ impl<'c, 'a> Paths<'c, 'a> {
             };
             let group = earlier(&ch.a).max(earlier(&ch.b));
             if chosen.contains(&group) {
-                self.join(tree, part, &ch.a, &ch.b);
+                self.join_dc(tree, part, &ch.a, &ch.b);
             }
         }
     }
 
-    fn line(&self, start: Node) -> BTreeSet<Node> {
-        let mut seen = BTreeSet::from([start]);
-        let mut stack = vec![start];
-        while let Some(n) = stack.pop() {
-            for &m in self.edges.get(&n).into_iter().flatten() {
-                if seen.insert(m) {
-                    stack.push(m);
-                }
-            }
-        }
-        seen
-    }
-
-    /// Whether a part in `domain` can send or receive on the line.
-    fn ends_in(&self, line: &BTreeSet<Node>, domain: &str) -> bool {
-        line.iter().flat_map(|n| &self.ckt.eps[*n]).any(|e| {
+    /// Pins of parts in `domain` that can send or receive on the line, with their nodes.
+    fn ends_in(&self, line: &BTreeSet<Node>, domain: &str) -> Vec<(Node, &Endpoint<'a>)> {
+        let pins = line
+            .iter()
+            .flat_map(|&n| self.ckt.eps[n].iter().map(move |e| (n, e)));
+        pins.filter(|(_, e)| {
             let part = self.ckt.parts[e.part];
             part.inst.domain == domain
                 && !part.is_passive()
@@ -182,6 +229,57 @@ impl<'c, 'a> Paths<'c, 'a> {
                     )
                 )
         })
+        .collect()
+    }
+
+    /// Directions that the pins at one end of a lane, and the nets on them, claim.
+    fn directions(&self, ends: &[(Node, &Endpoint<'a>)]) -> BTreeSet<LaneDir> {
+        let mut out = BTreeSet::new();
+        for (node, e) in ends {
+            out.extend(match e.dir {
+                "output" => Some(LaneDir::Tx),
+                "input" => Some(LaneDir::Rx),
+                _ => None,
+            });
+            out.extend(lane_dir(e.name));
+            out.extend(self.ckt.nets_in[*node].iter().filter_map(|n| lane_dir(n)));
+        }
+        out
+    }
+
+    /// Capacitance in microfarads between two groups of nodes, with every capacitor of the line
+    /// in its place: series and parallel parts combine. `None` when no value is defined.
+    fn coupling_uf(
+        &self,
+        line: &BTreeSet<Node>,
+        from: &BTreeSet<Node>,
+        to: &BTreeSet<Node>,
+    ) -> Option<f64> {
+        // Nodes that direct current joins count as one, named after the lowest.
+        let root = |n: Node| reach(&self.dc_edges, [n]).first().copied().unwrap_or(n);
+        // A capacitor acts like a resistor of 1 / C.
+        let links: Vec<(Node, Node, f64)> = self
+            .caps
+            .iter()
+            .filter(|(_, a, b, _)| line.contains(a) && line.contains(b))
+            .map(|&(_, a, b, uf)| (root(a), root(b), 1.0 / uf))
+            .filter(|(a, b, _)| a != b)
+            .collect();
+        let mut fixed: BTreeMap<Node, f64> = to.iter().map(|&n| (root(n), 0.0)).collect();
+        fixed.extend(from.iter().map(|&n| (root(n), 1.0)));
+        let near = links.iter().flat_map(|&(a, b, _)| [a, b]).collect();
+        let volts = solve_resistors(&links, &fixed, &near)?;
+        // The current out of the group at one volt.
+        let sources: BTreeSet<Node> = from.iter().map(|&n| root(n)).collect();
+        let mut total = 0.0;
+        for (a, b, ohm) in links {
+            for (this, other) in [(a, b), (b, a)] {
+                if sources.contains(&this) {
+                    total += (volts.get(&this)? - volts.get(&other)?) / ohm;
+                }
+            }
+        }
+        Some(total)
     }
 
     /// Polarities named by the nets and by the pins at both ends. Pins of data switches carry
@@ -198,6 +296,79 @@ impl<'c, 'a> Paths<'c, 'a> {
             .map(|e| &e.name);
         nets.chain(pins).filter_map(|n| polarity(n)).collect()
     }
+}
+
+/// Check that every SuperSpeed lane is coupled through suitable capacitors only, and that each
+/// transmitter meets a receiver. Returns problems with a net and a measured value and limit.
+fn check_lanes(paths: &Paths<'_, '_>, bus: &HighSpeedBus, lines: &[BTreeSet<Node>]) -> Vec<Fault> {
+    let ckt = paths.ckt;
+    let [lo, hi] = AC_COUPLING_UF;
+    let fits = |uf: f64| (lo * (1.0 - 1e-9)..=hi * (1.0 + 1e-9)).contains(&uf);
+    let mut faults: Vec<Fault> = Vec::new();
+    let mut kinds: BTreeSet<(LaneDir, Polarity)> = BTreeSet::new();
+    let mut connected = 0;
+    for line in lines {
+        let on_line = |a: &Node, b: &Node| line.contains(a) && line.contains(b);
+        let caps = paths.caps.iter().filter(|(_, a, b, _)| on_line(a, b));
+        let mut caps_fit = true;
+        for &(part, a, _, uf) in caps {
+            if !fits(uf) {
+                caps_fit = false;
+                let refdes = ckt.refdes(part);
+                let msg =
+                    format!("coupling capacitor {refdes} is {uf} uF; the link needs {lo}..{hi} uF");
+                faults.push((msg, a, Some(uf)));
+            }
+        }
+        let from = paths.ends_in(line, &bus.from_domain);
+        let to = paths.ends_in(line, &bus.to_domain);
+        let (Some(&(at, _)), false) = (from.first(), to.is_empty()) else {
+            continue; // Already reported as not connected.
+        };
+        connected += 1;
+        let nodes = |ends: &[(Node, &Endpoint<'_>)]| ends.iter().map(|e| e.0).collect();
+        let (from_nodes, to_nodes): (BTreeSet<Node>, BTreeSet<Node>) = (nodes(&from), nodes(&to));
+        let dc = reach(&paths.dc_edges, from_nodes.iter().copied());
+        if !dc.is_disjoint(&to_nodes) {
+            let msg = "a lane passes direct current; it needs a series coupling capacitor";
+            faults.push((msg.to_string(), at, None));
+            continue; // Both ends can be one node, whose names say nothing about direction.
+        }
+        if caps_fit {
+            let total = paths.coupling_uf(line, &from_nodes, &to_nodes);
+            if !total.is_some_and(fits) {
+                let uf = total.unwrap_or(0.0);
+                let msg = format!(
+                    "the coupling capacitors of a lane combine to {uf:.4} uF; the link needs {lo}..{hi} uF"
+                );
+                faults.push((msg, at, Some(uf)));
+            }
+        }
+        let (near, far) = (paths.directions(&from), paths.directions(&to));
+        let single = |s: &BTreeSet<LaneDir>| s.first().copied().filter(|_| s.len() == 1);
+        match (single(&near), single(&far)) {
+            (Some(a), Some(b)) if a != b => {
+                kinds.extend(paths.polarities(line).into_iter().map(|p| (a, p)));
+            }
+            (Some(a), Some(_)) => {
+                let msg = format!("a lane joins {a:?} to {a:?}; transmit must meet receive");
+                faults.push((msg, at, None));
+            }
+            _ => {
+                let msg = format!(
+                    "a lane has no single direction at each end: {near:?} in `{}`, {far:?} in `{}`",
+                    bus.from_domain, bus.to_domain
+                );
+                faults.push((msg, at, None));
+            }
+        }
+    }
+    if faults.is_empty() && connected == SS_LANES && kinds.len() != SS_LANES {
+        let at = lines[0].first().copied().unwrap_or_default();
+        let msg = format!("its lanes are {kinds:?}, not one of each direction and polarity");
+        faults.push((msg, at, None));
+    }
+    faults
 }
 
 fn check_bus(paths: &Paths<'_, '_>, bus: &HighSpeedBus, superspeed: bool) -> Vec<Diagnostic> {
@@ -219,10 +390,10 @@ fn check_bus(paths: &Paths<'_, '_>, bus: &HighSpeedBus, superspeed: bool) -> Vec
         if lines.iter().any(|l| l.contains(&node)) {
             continue;
         }
-        let line = paths.line(node);
+        let line = reach(&paths.edges, [node]);
         let missing: Vec<&str> = [&bus.from_domain, &bus.to_domain]
             .into_iter()
-            .filter(|d| !paths.ends_in(&line, d))
+            .filter(|d| paths.ends_in(&line, d).is_empty())
             .map(String::as_str)
             .collect();
         if !missing.is_empty() {
@@ -259,18 +430,19 @@ fn check_bus(paths: &Paths<'_, '_>, bus: &HighSpeedBus, superspeed: bool) -> Vec
         errs.push(fail(DiagnosticCode::Unconnected, msg, None));
     }
     if superspeed {
-        let [lo, hi] = AC_COUPLING_UF;
-        for &(part, a, b, uf) in &paths.caps {
-            let on_bus = lines.iter().any(|l| l.contains(&a) && l.contains(&b));
-            if on_bus && !(lo..=hi).contains(&uf) {
-                let msg = format!(
-                    "coupling capacitor {} is {uf} uF; the link needs {lo}..{hi} uF",
-                    ckt.refdes(part)
-                );
-                errs.push(
-                    fail(DiagnosticCode::ErcError, msg, Some(ckt.label(a))).with_measured(uf, lo),
-                );
-            }
+        if lines.len() != SS_LANES {
+            let msg = format!(
+                "its `nets` name {} separate lanes; a SuperSpeed link has {SS_LANES}",
+                lines.len()
+            );
+            errs.push(fail(DiagnosticCode::Unconnected, msg, None));
+        }
+        for (msg, node, measured) in check_lanes(paths, bus, &lines) {
+            let diag = fail(DiagnosticCode::ErcError, msg, Some(ckt.label(node)));
+            errs.push(match measured {
+                Some(uf) => diag.with_measured(uf, AC_COUPLING_UF[0]),
+                None => diag,
+            });
         }
     }
     errs

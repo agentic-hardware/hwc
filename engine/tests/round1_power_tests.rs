@@ -59,11 +59,12 @@ fn tv01_the_domain_can_opt_in_or_out() {
 fn c1_controller_pin_on_the_switch_net_needs_a_series_resistor() {
     let sense = |ohm: f64| {
         edited(|d| {
+            set_ohm(d, "R40", 10_000.0);
             add_signal(d, "20", "PA4", "MCU_SW_SENSE");
             add(d, "R90", "SW1_SENSOR_EN", "MCU_SW_SENSE", resistor(ohm));
         })
     };
-    assert_clean(&sense(10_000.0));
+    assert_clean(&sense(100_000.0));
     assert_fails(&sense(10.0), "PWR-DRIVER-CONTENTION", KS);
     let direct = edited(|d| add_signal(d, "20", "PA4", "SW1_SENSOR_EN"));
     assert_fails(&direct, "PWR-DRIVER-CONTENTION", KS);

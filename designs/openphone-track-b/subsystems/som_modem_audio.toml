@@ -491,11 +491,11 @@ pins = { "1" = "BB_PWR_GOOD_SW", "2" = "GND", "3" = "BB_USB3_OE_N" }
 
 [[instances]]
 refdes = "R90"
-mpn = "CRCW0402100KFKED"
+mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
-description = "Holds the SW1 pole low during break-before-make travel"
+description = "10 kOhm pull-down holding SW1 pole low during break-before-make travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW1_MODEM_EN", "2" = "GND" }
 
@@ -547,10 +547,11 @@ pins = { "1" = "AP_NOR_DI", "2" = "GND" }
 
 [[instances]]
 refdes = "R270"
-mpn = "CRCW040210K0FKED"
+mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+description = "100 kOhm MCU sense resistor: <= 0.164 V at SW1 pole even if GPIO drives high mid-travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW1_MODEM_EN", "2" = "EC_KILL_SW_CELL" }
 

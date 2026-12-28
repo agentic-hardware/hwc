@@ -30,8 +30,17 @@ pub enum McuPins {
     Drive(Level),
 }
 
+impl McuPins {
+    fn driven(self) -> Option<Level> {
+        match self {
+            Self::Drive(l) => Some(l),
+            Self::Any | Self::HighZ => None,
+        }
+    }
+}
+
 /// Weakest internal pull-up that isolator data sheets give for an enable pin.
-const INTERNAL_PULL_UP_OHM: f64 = 150_000.0;
+pub const INTERNAL_PULL_UP_OHM: f64 = 150_000.0;
 /// A driver behind less series resistance than this can fight a switch or another output.
 pub const CONTENTION_MAX_OHM: f64 = 1_000.0;
 
@@ -49,6 +58,9 @@ pub struct LogicSim<'c, 'a> {
     /// Treat firmware pins, connector pins, and open-drain outputs as high impedance.
     pub released: bool,
     pub mcu: McuPins,
+    /// Levels that firmware drives on single pins, by part index and pin id. They add to
+    /// `McuPins::HighZ` and win over `McuPins::Drive`; under `McuPins::Any` they do nothing.
+    pub mcu_overrides: BTreeMap<(usize, String), Level>,
     /// Mechanical poles without a selected throw touch neither contact (break-before-make).
     pub open_travel: bool,
 }
@@ -116,6 +128,7 @@ impl<'c, 'a> LogicSim<'c, 'a> {
             poles: BTreeMap::new(),
             released: false,
             mcu: McuPins::Any,
+            mcu_overrides: BTreeMap::new(),
             open_travel: false,
         }
     }
@@ -126,6 +139,16 @@ impl<'c, 'a> LogicSim<'c, 'a> {
             return false;
         }
         self.drives(node, &mut Vec::new()).contended()
+    }
+
+    /// Level that this state makes a general-purpose controller pin drive, if any.
+    pub fn mcu_command(&self, part: usize, pin: &str) -> Option<Level> {
+        let single = || self.mcu_overrides.get(&(part, pin.to_string())).copied();
+        match self.mcu {
+            McuPins::Any => None,
+            _ if self.mcu_overrides.is_empty() => self.mcu.driven(),
+            _ => single().or(self.mcu.driven()),
+        }
     }
 
     pub fn level(&self, node: Node) -> Level {
@@ -379,10 +402,8 @@ impl<'c, 'a> LogicSim<'c, 'a> {
             Some(DeviceModel::Mcu { reset_pin, .. })
                 if self.mcu != McuPins::Any && reset_pin.as_deref() != Some(ep.pin) =>
             {
-                if let McuPins::Drive(l) = self.mcu
-                    && matches!(ep.dir, "output" | "bidir")
-                {
-                    seen.commanded = Some(l);
+                if matches!(ep.dir, "output" | "bidir") {
+                    seen.commanded = self.mcu_command(ep.part, ep.pin).or(seen.commanded);
                 }
             }
             Some(_) if self.released || part.is_passive() => {}

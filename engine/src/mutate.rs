@@ -278,7 +278,15 @@ fn denominator_completeness(base: &LoadedDesign) -> InvarianceOutcome {
         if sole && required {
             let mut d = base.clone();
             d.manifest.kill_switches.remove(i);
+            // The domain class alone must still ask for the switch once its flag is gone too.
+            let mut unflagged = d.clone();
+            for dom in &mut unflagged.manifest.domains {
+                if dom.id == ks.target_domain {
+                    dom.requires_kill_switch = None;
+                }
+            }
             trials.push((format!("kill_switches.{}", ks.id), d));
+            trials.push((format!("kill_switches.{}+flag", ks.id), unflagged));
         }
     }
     let mut problems = Vec::new();

@@ -215,6 +215,7 @@ bus_id = "hub_pwr_i2c1"
 peripheral_name = "i2c1"
 io_voltage_v = 1.8
 wake_required = false
+kernel_clock_mhz = 160.0
 timingr_hex = "0x30962939"
 sda_hold_ns = 150
 devices = [
@@ -1607,21 +1608,21 @@ S4 = "GND"
 
 [[instances]]
 refdes = "R40"
-mpn = "CRCW0402100KFKED"
+mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "sensor_io"
-description = "Sensor port off if the switch pole opens"
+description = "10 kOhm pull-down holding SW1 pole low during break-before-make travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW1_SENSOR_EN", "2" = "GND" }
 
 [[instances]]
 refdes = "R41"
-mpn = "CRCW040210K0FKED"
+mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "sensor_io"
-description = "Lets the controller read the switch without driving it"
+description = "100 kOhm MCU sense resistor: <= 0.164 V at SW1 pole even if GPIO drives high mid-travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW1_SENSOR_EN", "2" = "HUB_KILL_SW_SENSE" }
 

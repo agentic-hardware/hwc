@@ -6,8 +6,8 @@
 mod common;
 
 use common::{
-    add, assert_clean, assert_fails, assert_passes, assert_says, capacitor, change_model, edited,
-    link, part, pd_node, remove, resistor, wire,
+    add, assert_clean, assert_erc, assert_fails, assert_passes, assert_says, change_model, edited,
+    link, part, pd_node, remove, resistor, superspeed, swapped_superspeed, wire,
 };
 use hwc_engine::ir::device_model::DeviceModel;
 use hwc_engine::ir::loader::LoadedDesign;
@@ -59,6 +59,7 @@ fn tv10_timing_register_must_hold_sda() {
     let with = |reg: &str, hold: Option<u32>| {
         edited(|d| {
             let bus = &mut d.manifest.i2c_buses[0];
+            bus.kernel_clock_mhz = Some(16.0);
             bus.timingr_hex = Some(reg.to_string());
             bus.sda_hold_ns = hold;
         })
@@ -79,6 +80,21 @@ fn tv10_timing_register_must_hold_sda() {
             "FW-BUS-ADDRESSES",
             "PRE_SILICON_BOOT_FAIL",
         );
+    }
+    // The clock itself must be declared, and the hold time follows it.
+    let clocked = |mhz: Option<f64>, reg: &str| {
+        let mut d = with(reg, None);
+        d.manifest.i2c_buses[0].kernel_clock_mhz = mhz;
+        d
+    };
+    assert_clean(&clocked(Some(160.0), "0x30962939"));
+    for bad in [
+        clocked(None, "0x10420F13"),
+        clocked(Some(0.0), "0x10420F13"),
+        clocked(Some(f64::NAN), "0x10420F13"),
+        clocked(Some(160.0), "0x30912939"), // 25 ns
+    ] {
+        assert_fails(&bad, "FW-BUS-ADDRESSES", "PRE_SILICON_BOOT_FAIL");
     }
 }
 
@@ -118,43 +134,6 @@ fn tv09_usb_path_through_the_data_switch() {
     assert_says(&half, USB, "complete differential pair");
 }
 
-/// A SuperSpeed link between two headers, with a coupling capacitor in each transmit line.
-fn superspeed(uf: f64) -> LoadedDesign {
-    edited(|d| {
-        for (refdes, domain, side) in [("J90", "usb", "A"), ("J91", "ctl", "B")] {
-            let mut j = part(d, "J4").clone();
-            j.refdes = refdes.to_string();
-            j.domain = domain.to_string();
-            for (pin, line) in [("1", "TX_P"), ("2", "TX_N"), ("3", "RX_P"), ("4", "RX_N")] {
-                // Receive lines run straight through.
-                let net = if line.starts_with("RX") {
-                    format!("SS_{line}")
-                } else {
-                    format!("SS_{side}_{line}")
-                };
-                j.pins.insert(pin.to_string(), net);
-            }
-            d.manifest.instances.push(j);
-            // The header borrows its pinout from a power header, so make every pin a signal.
-            change_model(d, refdes, |_| {});
-            let mpn = part(d, refdes).mpn.clone();
-            for pin in &mut d.truths_by_mpn.get_mut(&mpn).unwrap().pins {
-                pin.direction = "bidir".to_string();
-                pin.name = format!("IO{}", pin.pin_id);
-            }
-        }
-        add(d, "C90", "SS_A_TX_P", "SS_B_TX_P", capacitor(uf));
-        add(d, "C91", "SS_A_TX_N", "SS_B_TX_N", capacitor(0.1));
-        let mut bus = d.manifest.high_speed_buses[0].clone();
-        bus.id = "usb3".to_string();
-        bus.protocol = "usb3".to_string();
-        bus.nets = ["SS_A_TX_P", "SS_A_TX_N", "SS_RX_P", "SS_RX_N"]
-            .map(String::from)
-            .to_vec();
-        d.manifest.high_speed_buses.push(bus);
-    })
-}
-
 #[test]
 fn tv03_superspeed_coupling_capacitors_are_in_range() {
     for uf in [0.075, 0.1, 0.22, 0.265] {
@@ -166,6 +145,17 @@ fn tv03_superspeed_coupling_capacitors_are_in_range() {
     let mut missing = superspeed(0.1);
     remove(&mut missing, "C90");
     assert_says(&missing, USB, "does not reach");
+    let mut bypassed = superspeed(0.1);
+    remove(&mut bypassed, "C90");
+    add(
+        &mut bypassed,
+        "R90",
+        "SS_A_TX_P",
+        "SS_B_RX_P",
+        link(0.0, true),
+    );
+    assert_erc(&bypassed, USB, "passes direct current");
+    assert_erc(&swapped_superspeed(), USB, "transmit must meet receive");
 }
 
 // ---- Challenger 3 and 9: control reaches through isolators and links ----
