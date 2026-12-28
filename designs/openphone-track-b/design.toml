@@ -1,5 +1,5 @@
 schema_version = "0.1.0"
-design_id = "openphone-track-b"
+design_id = "openphone-v1-track-b-carrier"
 revision = "trackb-g0"
 gate_id = "G0"
 trust_scope = "BSP_POWER_THERMAL_ONLY"

@@ -2,7 +2,7 @@
 
 [[instances]]
 refdes = "C206"
-mpn = "GRM155R71H104KE14D"
+mpn = "GRM155R71C224KA12D"
 role = "ac_coupling_cap"
 domain = "dom_ec"
 sheet = "som_modem_audio"
@@ -11,7 +11,7 @@ pins = { "1" = "AP_USB3_TXP", "2" = "AP_USB3_TXP_C" }
 
 [[instances]]
 refdes = "C207"
-mpn = "GRM155R71H104KE14D"
+mpn = "GRM155R71C224KA12D"
 role = "ac_coupling_cap"
 domain = "dom_ec"
 sheet = "som_modem_audio"
@@ -20,7 +20,7 @@ pins = { "1" = "AP_USB3_TXN", "2" = "AP_USB3_TXN_C" }
 
 [[instances]]
 refdes = "C208"
-mpn = "GRM155R71H104KE14D"
+mpn = "GRM155R71C224KA12D"
 role = "ac_coupling_cap"
 domain = "dom_ec"
 sheet = "som_modem_audio"
@@ -29,7 +29,7 @@ pins = { "1" = "AP_USB3_RXP_C", "2" = "AP_USB3_RXP" }
 
 [[instances]]
 refdes = "C209"
-mpn = "GRM155R71H104KE14D"
+mpn = "GRM155R71C224KA12D"
 role = "ac_coupling_cap"
 domain = "dom_ec"
 sheet = "som_modem_audio"

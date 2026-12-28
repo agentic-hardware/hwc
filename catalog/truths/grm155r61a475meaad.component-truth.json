@@ -1,0 +1,77 @@
+{
+  "schema_version": "0.2.0",
+  "mpn": "GRM155R61A475MEAAD",
+  "manufacturer": "Murata",
+  "role": "passive",
+  "package": "C_0402",
+  "package_pad_count": 2,
+  "errata_audit_status": "verified_clean",
+  "passive_spec": {
+    "v_rated_v": 10.0,
+    "dielectric": "X5R"
+  },
+  "openness": {
+    "tier": "O0",
+    "nda_required": false,
+    "trm_public": true,
+    "blobs": []
+  },
+  "drivers": {
+    "linux_mainline": {
+      "status": "not_applicable"
+    },
+    "uboot_mainline": {
+      "status": "not_applicable"
+    },
+    "zephyr_mainline": {
+      "status": "not_applicable"
+    }
+  },
+  "pins": [
+    {
+      "pin_id": "1",
+      "name": "P1",
+      "direction": "passive",
+      "power_domain": "PASSIVE",
+      "abs_max_v": 10.0,
+      "active_low": false,
+      "provenance": {
+        "source_sha256": "a8adec1a4a020dd99d960bd4202eecbf6881936bc99eb864d4e431cade3cf1a8",
+        "page": 1,
+        "table_ref": "4.7uF 10V X5R decoupling capacitor",
+        "cross_checked_via": [
+          "manual_verified"
+        ]
+      }
+    },
+    {
+      "pin_id": "2",
+      "name": "P2",
+      "direction": "passive",
+      "power_domain": "PASSIVE",
+      "abs_max_v": 10.0,
+      "active_low": false,
+      "provenance": {
+        "source_sha256": "a8adec1a4a020dd99d960bd4202eecbf6881936bc99eb864d4e431cade3cf1a8",
+        "page": 1,
+        "table_ref": "4.7uF 10V X5R decoupling capacitor",
+        "cross_checked_via": [
+          "manual_verified"
+        ]
+      }
+    }
+  ],
+  "power_rails": [],
+  "errata": [],
+  "body_bounds_mm": {
+    "courtyard_x_mm": 1.6,
+    "courtyard_y_mm": 0.9,
+    "max_height_mm": 0.6
+  },
+  "provenance": {
+    "source_tool": "passive-spec-table",
+    "datasheet_sha256": "a8adec1a4a020dd99d960bd4202eecbf6881936bc99eb864d4e431cade3cf1a8",
+    "revision": "spec-1",
+    "extracted_at_utc": "2026-12-28T00:00:00Z"
+  }
+}

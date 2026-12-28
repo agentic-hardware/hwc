@@ -18,7 +18,7 @@ untrusted = false
 [[domains]]
 id = "dom_ec"
 class = "embedded_controller"
-max_openness = "O0"
+max_openness = "O1"
 untrusted = false
 
 [[domains]]

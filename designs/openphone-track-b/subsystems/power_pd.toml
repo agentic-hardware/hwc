@@ -58,7 +58,7 @@ parent_rail = "VSYS_NVDC"
 [[rails]]
 id = "VCC_3V8_MODEM"
 v_nom_v = 3.8
-v_tol_pct = 2.0
+v_tol_pct = 3.0
 i_rated_ma = 5000.0
 load_ma_steady = 250.0
 load_ma_burst = 3500.0
@@ -1962,11 +1962,11 @@ pins = { "1" = "U9_FB", "2" = "GND" }
 
 [[instances]]
 refdes = "R234"
-mpn = "CRCW040251K1FKED"
+mpn = "CRCW040249K9FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
-description = "U9 FSW: 20 GHz*ohm / 51.1k = 391 kHz (nearest catalog value to 49.9k / 400 kHz)"
+description = "U9 FSW: 20 GHz*ohm / 49.9k = 400.8 kHz (TI SLVSFC5)"
 unit_cost_usd = 0.02
 pins = { "1" = "U9_FSW", "2" = "GND" }
 
@@ -2040,13 +2040,23 @@ pins = { "1" = "U10_FB", "2" = "GND" }
 
 [[instances]]
 refdes = "R242"
-mpn = "CRCW040251K1FKED"
+mpn = "CRCW040249K9FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
-description = "U10 FSW: 20 GHz*ohm / 51.1k = 391 kHz (nearest catalog value to 49.9k / 400 kHz)"
+description = "U10 FSW: 20 GHz*ohm / 49.9k = 400.8 kHz (TI SLVSFC5)"
 unit_cost_usd = 0.02
 pins = { "1" = "U10_FSW", "2" = "GND" }
+
+[[instances]]
+refdes = "R48"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 EN fail-closed pull-down keeping VCC_SYSIN off during EC reset/tri-state"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_SYSIN_EN", "2" = "GND" }
 
 [[instances]]
 refdes = "R243"

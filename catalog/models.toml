@@ -239,6 +239,13 @@ tol_pct = 1.00
 pin_a = "1"
 pin_b = "2"
 
+[models."CRCW040249K9FKED"]
+kind = "resistor"
+r_ohm = 49900.0000
+tol_pct = 1.00
+pin_a = "1"
+pin_b = "2"
+
 [models."CRCW04024M70FKED"]
 kind = "resistor"
 r_ohm = 4700000.0000
@@ -382,6 +389,24 @@ c_uf = 0.1
 v_rated_v = 50.0
 esr_mohm = 15.0
 dielectric = "X7R"
+pin_a = "1"
+pin_b = "2"
+
+[models."GRM155R71C224KA12D"]
+kind = "capacitor"
+c_uf = 0.22
+v_rated_v = 16.0
+esr_mohm = 12.0
+dielectric = "X7R"
+pin_a = "1"
+pin_b = "2"
+
+[models."GRM155R61A475MEAAD"]
+kind = "capacitor"
+c_uf = 4.7
+v_rated_v = 10.0
+esr_mohm = 10.0
+dielectric = "X5R"
 pin_a = "1"
 pin_b = "2"
 

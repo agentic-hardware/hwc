@@ -1324,23 +1324,13 @@ pins = { "1" = "1V8_AON", "2" = "GND" }
 
 [[instances]]
 refdes = "C36"
-mpn = "GRM188R61A106KAALD"
+mpn = "GRM155R61A475MEAAD"
 role = "passive"
 domain = "dom_ec"
 sheet = "controller"
-description = "U7 VCAP; C36 and C37 in series give 5 uF (4.7 uF +/-20% required)"
+description = "U7 VCAP single 4.7 uF decoupling capacitor"
 unit_cost_usd = 0.02
-pins = { "1" = "U7_VCAP", "2" = "U7_VCAP_MID" }
-
-[[instances]]
-refdes = "C37"
-mpn = "GRM188R61A106KAALD"
-role = "passive"
-domain = "dom_ec"
-sheet = "controller"
-description = "U7 VCAP series capacitor"
-unit_cost_usd = 0.02
-pins = { "1" = "U7_VCAP_MID", "2" = "GND" }
+pins = { "1" = "U7_VCAP", "2" = "GND" }
 
 [[instances]]
 refdes = "C49"
@@ -1351,16 +1341,6 @@ sheet = "controller"
 description = "U7 VCAP high-frequency bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "U7_VCAP", "2" = "GND" }
-
-[[instances]]
-refdes = "R31"
-mpn = "CRCW04021M00FKED"
-role = "passive"
-domain = "dom_ec"
-sheet = "controller"
-description = "DC bias for the VCAP midpoint"
-unit_cost_usd = 0.02
-pins = { "1" = "U7_VCAP_MID", "2" = "GND" }
 
 [[instances]]
 refdes = "R32"
