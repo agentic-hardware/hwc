@@ -394,6 +394,22 @@ impl Diagnostic {
         }
     }
 
+    /// Error carrying a canonical top-level code with no domain subcode.
+    pub fn coded(code: DiagnosticCode, message: impl Into<String>) -> Self {
+        Self {
+            code,
+            subcode: None,
+            severity: Severity::Error,
+            target: None,
+            location: None,
+            message: message.into(),
+            measured: None,
+            limit: None,
+            hint: None,
+            suggested_fix: None,
+        }
+    }
+
     pub fn with_target(mut self, target: impl Into<String>) -> Self {
         self.target = Some(target.into());
         self
