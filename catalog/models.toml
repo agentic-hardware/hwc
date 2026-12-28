@@ -608,6 +608,8 @@ channels = [{ a = "3", b = "4", dir = "bidir" }]
 [models."STM32U575RIT6"]
 kind = "mcu"
 vdd_pins = ["19", "32", "64"]
+vcap_pins = ["30"]
+vcap_range_uf = [3.5, 6.0]
 reset_pin = "7"
 swd_pins = ["46", "49"]
 mcu_profile = "stm32u575rit6"
@@ -615,6 +617,8 @@ mcu_profile = "stm32u575rit6"
 [models."STM32U585VIT6"]
 kind = "mcu"
 vdd_pins = ["11", "28", "50", "75", "100"]
+vcap_pins = ["48"]
+vcap_range_uf = [3.5, 6.0]
 reset_pin = "14"
 swd_pins = ["72", "76"]
 mcu_profile = "stm32u585vit6"
@@ -625,8 +629,10 @@ vcca_pins = ["1"]
 vccb_pins = ["8"]
 en_pin = "5"
 en_active_low = false
+en_has_internal_pullup = true
 i_off_supported = true
 open_drain_safe = true
+b_side_forbids_pullup = true
 max_leakage_ua_25c = 1.0
 max_leakage_ua_85c = 5.0
 channels = [{ a = "2", b = "7", dir = "bidir" }, { a = "3", b = "6", dir = "bidir" }]
@@ -660,6 +666,7 @@ en_active_low = true
 sel_pin = "9"
 i_off_supported = true
 open_drain_safe = false
+leakage_per_channel = true
 max_leakage_ua_25c = 1.0
 max_leakage_ua_85c = 5.0
 channels = [{ a = "3", b = "19", dir = "bidir" }, { a = "4", b = "18", dir = "bidir" }, { a = "7", b = "17", dir = "bidir" }, { a = "8", b = "16", dir = "bidir" }, { a = "3", b = "15", dir = "bidir" }, { a = "4", b = "14", dir = "bidir" }, { a = "7", b = "13", dir = "bidir" }, { a = "8", b = "12", dir = "bidir" }]
@@ -676,6 +683,7 @@ bidirectional = true
 kind = "protection_ic"
 vpwr_pins = ["10"]
 protected_pairs = [["4", "12"], ["5", "11"], ["1", "15"], ["2", "14"]]
+rpd_ties = [["7", "4"], ["6", "5"]]
 hv_abs_max_v = 24.0
 lv_abs_max_v = 6.0
 
@@ -719,6 +727,11 @@ en_vil_max_v = 0.4
 en_vih_min_v = 1.2
 fb_pin = "14"
 v_ref_v = 1.2
+v_ref_tol_pct = 1.0
+fb_bias_max_na = 10.0
+min_vout_bulk_uf = 50.0
+comp_pin = "18"
+comp_hf_cap_range_pf = [200.0, 1000.0]
 pg_pin = "5"
 dr_high_pin = "2"
 dr_low_pin = "1"
@@ -737,6 +750,9 @@ en_vil_max_v = 0.4
 en_vih_min_v = 1.2
 fb_pin = "4"
 v_ref_v = 0.5
+v_ref_tol_pct = 1.0
+fb_bias_max_na = 100.0
+min_vout_bulk_uf = 8.0
 pg_pin = "5"
 i_off_ua_25c = 1.0
 i_off_ua_85c = 3.0
@@ -778,6 +794,7 @@ en_active_low = true
 sel_pin = "9"
 i_off_supported = true
 open_drain_safe = false
+leakage_per_channel = true
 max_leakage_ua_25c = 0.5
 max_leakage_ua_85c = 2.0
 channels = [{ a = "8", b = "1", dir = "bidir" }, { a = "7", b = "2", dir = "bidir" }, { a = "8", b = "3", dir = "bidir" }, { a = "7", b = "4", dir = "bidir" }]
@@ -815,3 +832,19 @@ r_ohm = 0.002
 tol_pct = 1.0
 pin_a = "1"
 pin_b = "4"
+
+[models."ERA2AEB104X"]
+kind = "resistor"
+r_ohm = 100000.0
+tol_pct = 0.10
+pin_a = "1"
+pin_b = "2"
+
+[models."GRM1555C1H120JA01D"]
+kind = "capacitor"
+c_uf = 0.000012
+v_rated_v = 50.0
+esr_mohm = 20.0
+dielectric = "C0G"
+pin_a = "1"
+pin_b = "2"

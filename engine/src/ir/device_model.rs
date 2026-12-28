@@ -173,8 +173,18 @@ pub enum DeviceModel {
         fb_pin: Option<String>,
         #[serde(default)]
         v_ref_v: Option<f64>,
+        #[serde(default = "d_vref_tol")]
+        v_ref_tol_pct: f64,
+        #[serde(default)]
+        fb_bias_max_na: f64,
         #[serde(default)]
         v_out_fixed_v: Option<f64>,
+        #[serde(default)]
+        min_vout_bulk_uf: Option<f64>,
+        #[serde(default)]
+        comp_pin: Option<String>,
+        #[serde(default)]
+        comp_hf_cap_range_pf: Option<[f64; 2]>,
         #[serde(default)]
         pg_pin: Option<String>,
         #[serde(default)]
@@ -217,6 +227,8 @@ pub enum DeviceModel {
         #[serde(default)]
         ovlo_pin: Option<String>,
         v_ref_v: f64,
+        #[serde(default = "d_vref_tol")]
+        v_ref_tol_pct: f64,
         abs_max_vin_v: f64,
         en_abs_max_v: f64,
         #[serde(default)]
@@ -247,6 +259,8 @@ pub enum DeviceModel {
         #[serde(default)]
         en_active_low: bool,
         #[serde(default)]
+        en_has_internal_pullup: bool,
+        #[serde(default)]
         sel_pin: Option<String>,
         #[serde(default)]
         dir_pins: Vec<String>,
@@ -254,6 +268,10 @@ pub enum DeviceModel {
         i_off_supported: bool,
         #[serde(default)]
         open_drain_safe: bool,
+        #[serde(default)]
+        b_side_forbids_pullup: bool,
+        #[serde(default)]
+        leakage_per_channel: bool,
         #[serde(default)]
         max_leakage_ua_25c: f64,
         #[serde(default)]
@@ -289,6 +307,10 @@ pub enum DeviceModel {
     Mcu {
         vdd_pins: Vec<String>,
         #[serde(default)]
+        vcap_pins: Vec<String>,
+        #[serde(default)]
+        vcap_range_uf: Option<[f64; 2]>,
+        #[serde(default)]
         reset_pin: Option<String>,
         #[serde(default)]
         swd_pins: Vec<String>,
@@ -299,6 +321,8 @@ pub enum DeviceModel {
         vpwr_pins: Vec<String>,
         #[serde(default)]
         protected_pairs: Vec<[String; 2]>,
+        #[serde(default)]
+        rpd_ties: Vec<[String; 2]>,
         #[serde(default)]
         hv_abs_max_v: f64,
         #[serde(default)]
@@ -356,6 +380,10 @@ pub struct McuCatalog {
 
 fn d_io_tol() -> f64 {
     0.05
+}
+
+fn d_vref_tol() -> f64 {
+    1.0
 }
 
 impl DeviceModelCatalog {

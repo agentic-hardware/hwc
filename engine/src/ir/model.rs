@@ -95,6 +95,8 @@ pub struct TrustDomain {
     pub max_openness: String,
     #[serde(default)]
     pub untrusted: bool,
+    #[serde(default)]
+    pub requires_kill_switch: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -227,12 +229,18 @@ pub struct I2cBusSpec {
     pub peripheral_name: String,
     pub io_voltage_v: f64,
     pub wake_required: bool,
+    #[serde(default = "d_i2c_clk_mhz")]
+    pub kernel_clock_mhz: f64,
     #[serde(default)]
     pub timingr_hex: Option<String>,
     #[serde(default)]
     pub sda_hold_ns: Option<u32>,
     #[serde(default)]
     pub devices: Vec<I2cDeviceSpec>,
+}
+
+fn d_i2c_clk_mhz() -> f64 {
+    16.0
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -299,6 +307,8 @@ pub struct ControllerConfig {
 pub struct ControllerSignalSpec {
     pub signal: String,
     pub pin: String,
+    #[serde(default)]
+    pub net: Option<String>,
     #[serde(default)]
     pub af: Option<String>,
     pub io_voltage_v: f64,
