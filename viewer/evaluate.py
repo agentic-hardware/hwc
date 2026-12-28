@@ -28,6 +28,11 @@ MCAD_ASSETS = {"iso.png": "image/png", "quad.png": "image/png", "blueprint.svg":
 CLEARANCE_MIN_MM, CLEARANCE_MIN_COUNT, FIT_TOL_MM = 0.15, 9, 0.05
 KEEPOUT_PARTS = {"U1": "ap_pmic_shield_can", "U2": "rot_ec_block", "U4": "baseband_lga_5g", "CAM1": "rear_camera_module"}
 CLEARANCE_RE = re.compile(r"query:\s*clearance\(([^,()]+),\s*([^()]+)\):\s*(\S+)\s+min_dist=([0-9.-]+)")
+GATE_RE = re.compile(r"G([0-7])")
+SHA256_RE = re.compile(r"[0-9a-f]{64}")
+BUNDLE_FILES = ("netlist.net", "rules.kicad_dru", "board_pins.h", "controller.overlay", "platform.repl",
+                "bom.csv", "bom.json", "denominator-manifest.json", ".sculta-meta.json")
+DESIGN_SUFFIXES = {".toml", ".cir", ".sculta", ".md"}
 BUILD_LOCK = threading.Lock()
 
 
@@ -88,15 +93,112 @@ def signature(slug: str) -> tuple:
     return len(files), max((p.stat().st_mtime_ns for p in files), default=0)
 
 
-def expected_kicad_files(slug: str) -> list[Path]:
-    """Every KiCad file that must exist: the netlist, the root page, each page the root links, and any extra page."""
+def gate_clean(data: object) -> bool:
+    """The rule of `is_gate_clean` in engine/src/contract/denominator.rs."""
+    if not isinstance(data, dict) or data.get("schema_version") != "0.1.0":
+        return False
+    owner, sha, gate_id = data.get("owner"), data.get("artifact_sha256"), data.get("gate_id")
+    if not isinstance(owner, str) or not owner.strip() or not isinstance(sha, str) or not SHA256_RE.fullmatch(sha):
+        return False
+    gate = GATE_RE.fullmatch(gate_id) if isinstance(gate_id, str) else None
+    sets, summary = data.get("sets"), data.get("summary")
+    if not gate or not isinstance(sets, dict) or not isinstance(summary, dict):
+        return False
+    lists = {k: sets.get(k) for k in ("required", "checked", "passed", "failed", "waived", "unknown")}
+    if any(not isinstance(v, list) for v in lists.values()):
+        return False
+    required, checked, passed, failed, waived_raw, unknown = (
+        lists[k] for k in ("required", "checked", "passed", "failed", "waived", "unknown"))
+    if not required or not checked or failed or unknown:
+        return False
+    if any(not isinstance(x, str) or not x.strip() for x in (*required, *checked, *passed)):
+        return False
+    waived = []
+    for w in waived_raw:
+        if not isinstance(w, dict):
+            return False
+        wid, rationale, approver, exp = w.get("id"), w.get("rationale"), w.get("approver"), w.get("expires_gate")
+        expiry = GATE_RE.fullmatch(exp) if isinstance(exp, str) else None
+        if (not all(isinstance(s, str) and s.strip() for s in (wid, rationale, approver))
+                or not expiry or int(expiry[1]) <= int(gate[1])):
+            return False
+        waived.append(wid)
+    covered = sorted([*passed, *waived])
+    if len(set(covered)) != len(covered) or covered != sorted(required) or covered != sorted(checked):
+        return False
+    return all(summary.get(f"{k}_count") == len(lists[k]) for k in lists)
+
+
+def sculta_meta_valid(data: object) -> bool:
+    """Validate `.sculta-meta.json` v1.0 schema: {refdes, bbox_mm, layer} entries only."""
+    if not isinstance(data, dict) or data.get("schema_version") != "1.0":
+        return False
+    keepouts = data.get("keepouts_3d")
+    if not isinstance(keepouts, list):
+        return False
+    for k in keepouts:
+        if not isinstance(k, dict) or set(k.keys()) != {"refdes", "bbox_mm", "layer"}:
+            return False
+        bb = k["bbox_mm"]
+        if (not isinstance(k["refdes"], str) or not k["refdes"].strip()
+                or not isinstance(k["layer"], str) or not k["layer"].strip()
+                or not isinstance(bb, list) or len(bb) != 6
+                or any(isinstance(x, bool) or not isinstance(x, (int, float)) for x in bb)):
+            return False
+    return True
+
+
+def expected_kicad_sheets(slug: str) -> list[Path]:
+    """The root schematic and every child sheet that it links."""
     base = BUILD / slug / "schematic"
     root = base / "root.kicad_sch"
     linked = []
-    if root.is_file():
-        with contextlib.suppress(OSError, ValueError):  # `missing_kicad_files` reports an unreadable root page.
+    if root.is_file() and not root.is_symlink():
+        with contextlib.suppress(OSError, ValueError):
             linked = [base / s.file for s in read_schematic(root).sheets if s.file]
-    return list(dict.fromkeys([BUILD / slug / "netlist.net", root, *linked, *sorted(base.glob("*.kicad_sch"))]))
+    return list(dict.fromkeys([root, *linked]))
+
+
+def expected_kicad_files(slug: str) -> list[Path]:
+    """Every KiCad file to audit: the netlist, the root page, each linked child page, and any extra page."""
+    base = BUILD / slug / "schematic"
+    extras = sorted(p for p in base.glob("*.kicad_sch")) if base.is_dir() else []
+    return list(dict.fromkeys([BUILD / slug / "netlist.net", *expected_kicad_sheets(slug), *extras]))
+
+
+def expected_bundle_files(slug: str) -> list[Path]:
+    """Exact compiler output files produced by `engine/src/emit/mod.rs` (`render_bundle`)."""
+    if load_manifest(slug).get("mode") != "full_netlist":
+        return []
+    out = [BUILD / slug / name for name in BUNDLE_FILES]
+    if (DESIGNS / slug / "mechanics.toml").is_file():
+        out.append(BUILD / slug / "thermal.sif")
+    spice_dir = DESIGNS / slug / "spice"
+    if spice_dir.is_dir():
+        out.extend(BUILD / slug / "spice" / p.name for p in sorted(spice_dir.glob("*.cir")))
+    out.extend(expected_kicad_sheets(slug))
+    return list(dict.fromkeys(out))
+
+
+def tracked_design_files(slug: str, *, strict: bool = False) -> list[Path]:
+    """Tracked regular files inside `designs/<slug>`, never untracked or ignored scratch files."""
+    base = (DESIGNS / slug).resolve()
+    done = subprocess.run(["git", "ls-files", "-z", "--", f"designs/{slug}"],
+                          cwd=ROOT, capture_output=True, check=False)
+    if done.returncode == 0:
+        out = []
+        for raw in done.stdout.decode("utf-8", "replace").split("\x00"):
+            if not raw:
+                continue
+            cand = ROOT / raw
+            if cand.name == ".DS_Store" or cand.is_symlink() or not cand.is_file():
+                continue
+            if cand.resolve().is_relative_to(base):
+                out.append(cand)
+        return sorted(dict.fromkeys(out))
+    if strict:
+        raise ViewerError(500, f"git ls-files failed for designs/{slug}: {done.stderr.decode('utf-8', 'replace').strip()}")
+    return sorted(p for p in base.rglob("*") if p.is_file() and not p.is_symlink() and p.suffix in DESIGN_SUFFIXES)
 
 
 def missing_kicad_files(slug: str) -> list[str]:
@@ -112,19 +214,71 @@ def missing_kicad_files(slug: str) -> list[str]:
     return problems
 
 
+def bundle_problems(slug: str, expected_sha: str | None = None) -> list[str]:
+    """Validate completeness, schematic links, manifest integrity, `.sculta-meta.json`, and design SHA stamps."""
+    if load_manifest(slug).get("mode") != "full_netlist":
+        return []
+    expected = expected_bundle_files(slug)
+    problems = missing_kicad_files(slug)
+    for path in expected:
+        rel = path.relative_to(ROOT).as_posix()
+        if path.is_symlink():
+            problems.append(f"{rel} is a symlink")
+        elif not path.is_file() and f"{rel} is missing" not in problems:
+            problems.append(f"{rel} is missing")
+    sch_dir, linked = BUILD / slug / "schematic", {p.resolve() for p in expected_kicad_sheets(slug)}
+    if sch_dir.is_dir():
+        for extra in sorted(sch_dir.glob("*.kicad_sch")):
+            if extra.resolve() not in linked:
+                problems.append(f"{extra.relative_to(ROOT).as_posix()} is not linked by root.kicad_sch")
+    man_path = BUILD / slug / "denominator-manifest.json"
+    man = read_json(man_path) if man_path.is_file() and not man_path.is_symlink() else {}
+    if man_path.is_file() and not gate_clean(man):
+        problems.append(f"build/{slug}/denominator-manifest.json failed gate integrity validation")
+    sha = expected_sha if isinstance(expected_sha, str) and SHA256_RE.fullmatch(expected_sha) else man.get("artifact_sha256", "")
+    if expected_sha and man_path.is_file() and man.get("artifact_sha256") != expected_sha:
+        problems.append(f"build/{slug}/denominator-manifest.json SHA does not match live hwc check")
+    meta_path = BUILD / slug / ".sculta-meta.json"
+    if meta_path.is_file() and not meta_path.is_symlink() and not sculta_meta_valid(read_json(meta_path)):
+        problems.append(f"build/{slug}/.sculta-meta.json is not valid v1.0 metadata")
+    bom_path = BUILD / slug / "bom.json"
+    if bom_path.is_file() and not bom_path.is_symlink():
+        bom = read_json(bom_path)
+        if not isinstance(bom, dict) or not isinstance(bom.get("items"), list):
+            problems.append(f"build/{slug}/bom.json is malformed")
+        elif sha and bom.get("design_sha256") != sha:
+            problems.append(f"build/{slug}/bom.json design_sha256 does not match {sha[:7]}")
+    if isinstance(sha, str) and SHA256_RE.fullmatch(sha):
+        for path in expected:
+            if path.name in (".sculta-meta.json", "denominator-manifest.json", "bom.json") or not path.is_file() or path.is_symlink():
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError) as exc:
+                problems.append(f"{path.relative_to(ROOT).as_posix()} could not be read: {exc}")
+                continue
+            if path.name == "bom.csv" and len(text.splitlines()) <= 1:
+                continue
+            if sha not in text:
+                problems.append(f"{path.relative_to(ROOT).as_posix()} does not contain design SHA {sha[:7]}")
+    return list(dict.fromkeys(problems))
+
+
 def is_stale(slug: str) -> bool:
-    """True when an emitted file is absent, or older than the design, the catalog, or the compiler."""
-    files, newest = [BUILD / slug / "denominator-manifest.json"], signature(slug)[1]
+    """True when an emitted file is absent, invalid, mismatched, or older than the design, catalog, or compiler."""
+    newest = signature(slug)[1]
     if load_manifest(slug).get("mode") == "full_netlist":
-        if missing_kicad_files(slug):
+        if bundle_problems(slug):
             return True
-        files += expected_kicad_files(slug)
-    return any(not p.is_file() or p.stat().st_mtime_ns < newest for p in files)
+        files = expected_bundle_files(slug)
+    else:
+        files = [BUILD / slug / "denominator-manifest.json"]
+    return any(not p.is_file() or p.is_symlink() or p.stat().st_mtime_ns < newest for p in files)
 
 
 def ensure_emitted(slug: str) -> None:
     with BUILD_LOCK:
-        if missing_kicad_files(slug):
+        if is_stale(slug):
             run([HWC, "emit", f"designs/{slug}", "--out", f"build/{slug}"])
 
 
@@ -194,8 +348,8 @@ def step(name: str, cmd: list[str]) -> dict:
                 "warnings": summary.get("warnings", 0)}
 
 
-def missing_file_step(message: str) -> dict:
-    return {"name": "KiCad file set", "command": "check that every schematic file exists", "exit_code": None, "elapsed_ms": 0,
+def missing_file_step(message: str, name: str = "Emitted bundle") -> dict:
+    return {"name": name, "command": "check emitted bundle integrity and freshness", "exit_code": None, "elapsed_ms": 0,
             "stderr": "", "ok": False, "errors": 1, "warnings": 0,
             "report": {"errors": [{"code": "ASSET_INTEGRITY", "message": message}]}}
 
@@ -269,14 +423,18 @@ def evaluate(slug: str) -> dict:
         if manifest.get("controller_config"):
             jobs.append(pool.submit(step, "Pin assignment", [HWC, "solve-pinmux", f"designs/{slug}", "--json"]))
         if full:
-            missing = [missing_file_step(m) for m in missing_kicad_files(slug)]
-            for path in (p for p in expected_kicad_files(slug) if p.is_file()):
+            for path in (p for p in expected_kicad_files(slug) if p.is_file() and not p.is_symlink()):
                 rel = path.relative_to(ROOT).as_posix()
                 jobs.append(pool.submit(step, f"KiCad audit: {path.name}", [HWC, "audit-kicad", rel, "--json"]))
         if slug == POCKET:
             jobs.append(pool.submit(sculta_step))
-        steps = [j.result() for j in jobs] + missing
+        steps = [j.result() for j in jobs]
         live = read_json(out)
+        if full:
+            missing = [missing_file_step(m) for m in bundle_problems(slug, live.get("artifact_sha256"))]
+            if not missing and is_stale(slug):
+                missing = [missing_file_step(f"build/{slug} contains files older than the design, catalog, or compiler")]
+            steps += missing
         steps[0]["command"] = steps[0]["command"].replace(str(out), "<temporary file>")
     return {"slug": slug, "ok": all(s["ok"] for s in steps), "steps": steps, "manifest_summary": live.get("summary", {}),
             "errors": sum(s["errors"] for s in steps), "warnings": sum(s["warnings"] for s in steps),

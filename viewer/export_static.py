@@ -21,13 +21,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evaluate import (  # noqa: E402
-    BUILD, DESIGNS, MCAD_ASSETS, MCAD_DIR, POCKET, ROOT, ViewerError, contained, ensure_emitted, ensure_mcad, evaluate,
-    load_manifest, mcad_payload, missing_kicad_files)
+    BUILD, DESIGNS, MCAD_ASSETS, MCAD_DIR, POCKET, ROOT, ViewerError, bundle_problems, contained, ensure_emitted,
+    ensure_mcad, evaluate, load_manifest, mcad_payload, missing_kicad_files, tracked_design_files)
 from kicad_svg import render_svg  # noqa: E402
 from server import SLUGS, STATIC, design_payload, designs_payload  # noqa: E402
 
 META_FILE = "static/static-meta.js"
+MARKER_FILE = ".hwc-static-export"
+MARKER_TEXT = "HWC_STATIC_EXPORT_V1\n"
+ALLOWED_TOP = frozenset({MARKER_FILE, ".nojekyll", "index.html", "static", "api", "files"})
+HTML_TAG = '<html lang="en">'
 APP_TAG = '<script src="static/app.js" defer></script>'
+PROVENANCE_PATHS = ("catalog", "designs", "engine", "viewer", "Makefile", "CONTRACT.md", "schemas")
 # The parts of `make all` that this export does not run. No counts here, because nothing in this run proves them.
 FULL_SUITE = (
     ("make build", "Compiler formatting and lint rules"),
@@ -47,17 +52,32 @@ class ExportError(Exception):
     """A reason to publish nothing."""
 
 
+def assert_owned_export(out: Path) -> None:
+    """Confirm an existing destination is a directory written by this exporter with no extra entries."""
+    if out.is_symlink() or not out.is_dir():
+        raise ExportError(f"--out {out} exists and is not a regular export directory")
+    marker = out / MARKER_FILE
+    if marker.is_symlink() or not marker.is_file() or marker.read_text(encoding="utf-8") != MARKER_TEXT:
+        raise ExportError(f"--out {out} exists and lacks a valid {MARKER_FILE} ownership marker")
+    extras = sorted(p.name for p in out.iterdir() if p.name not in ALLOWED_TOP)
+    if extras:
+        raise ExportError(f"--out {out} contains unrelated entries ({', '.join(extras)}); refusing to replace")
+
+
 def safe_out(raw: str) -> Path:
     """Refuse any output folder whose replacement could delete something other than an earlier export."""
-    out = Path(raw).expanduser().resolve()
+    raw_path = Path(raw).expanduser()
+    if raw_path.is_symlink():
+        raise ExportError(f"--out {raw} is a symlink; refusing to replace")
+    out = raw_path.resolve()
     if any(p.is_relative_to(out) for p in (ROOT, Path.home().resolve(), Path(tempfile.gettempdir()).resolve())):
         raise ExportError(f"--out {raw} contains the repository, the home folder, or the temporary folder")
     if out.is_relative_to(ROOT) and not out.is_relative_to(BUILD):
         raise ExportError(f"--out {raw} is inside the repository but outside build/")
     if out == BUILD or any(out.is_relative_to(p) for p in (MCAD_DIR, *(BUILD / s for s in SLUGS))):
         raise ExportError(f"--out {raw} is a compiler output folder")
-    if out.exists() and not (out / META_FILE).is_file() and (not out.is_dir() or any(out.iterdir())):
-        raise ExportError(f"--out {raw} exists and is not an earlier export")
+    if out.exists() or out.is_symlink():
+        assert_owned_export(out)
     return out
 
 
@@ -126,6 +146,17 @@ def run_evaluations() -> dict[str, dict]:
 def write_design(site: Path, slug: str) -> int:
     """Write one design's data, drawings, and files. Returns the number of drawings."""
     design = design_payload(slug)
+    if design["denominator"].get("ok") is not True:
+        raise ExportError(f"{slug}: denominator manifest is not gate-clean")
+    if design["artifacts_stale"]:
+        raise ExportError(f"{slug}: emitted bundle in build/{slug} is stale or incomplete")
+    if probs := bundle_problems(slug, design["denominator"].get("artifact_sha256")):
+        raise ExportError(f"{slug}: {'; '.join(probs)}")
+    tracked = {p.relative_to(DESIGNS / slug).as_posix() for p in tracked_design_files(slug, strict=True)}
+    listed = {item["path"] for item in design["sources"]}
+    if listed != tracked:
+        extra = sorted(listed - tracked)
+        raise ExportError(f"{slug}: design source list includes untracked files ({', '.join(extra)})")
     write_json(site / f"api/design/{slug}.json", design)
     sheets = design["schematic"]["sheets"]
     for sheet in sheets:
@@ -134,21 +165,31 @@ def write_design(site: Path, slug: str) -> int:
         svg = render_svg(contained(BUILD / slug / "schematic", sheet["file"]))
         write(site / f"api/design/{slug}/schematic/{sheet['name']}.svg", svg)
     for kind, base, files in (("build", BUILD, design["artifacts"]), ("design", DESIGNS, design["sources"])):
+        seen: dict[str, str] = {}
         for item in files:
             rel = "/".join(f"_dot_{p[1:]}" if p.startswith(".") else p for p in item["path"].split("/"))
+            if rel in seen:
+                raise ExportError(f"{slug}: {kind} file {item['path']} collides with {seen[rel]} at {rel}")
+            seen[rel] = item["path"]
             copy(contained(base / slug, item["path"]), site / "files" / slug / kind / rel)
     return len(sheets)
 
 
+def safe_script_json(data: object) -> str:
+    return json.dumps(data, separators=(",", ":")).replace("</", "<\\/").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+
+
 def write_site(site: Path, meta: dict, evaluations: dict[str, dict]) -> int:
+    write(site / MARKER_FILE, MARKER_TEXT)
     write(site / ".nojekyll", "")
     page = (STATIC / "index.html").read_text(encoding="utf-8")
-    if page.count(APP_TAG) != 1:
-        raise ExportError("index.html does not load static/app.js in the expected way")
+    if page.count(HTML_TAG) != 1 or page.count(APP_TAG) != 1:
+        raise ExportError("index.html does not have the expected <html> or static/app.js tags")
+    page = page.replace(HTML_TAG, '<html lang="en" data-hwc-mode="static">')
     write(site / "index.html", page.replace(APP_TAG, f'<script src="{META_FILE}"></script>\n{APP_TAG}'))
     for name in ("styles.css", "app.js"):
         copy(STATIC / name, site / "static" / name)
-    write(site / META_FILE, f"window.HWC_STATIC = {json.dumps(meta, separators=(',', ':'))};\n")
+    write(site / META_FILE, f"window.HWC_STATIC = {safe_script_json(meta)};\n")
     write_json(site / "api/designs.json", designs_payload())
     write_json(site / "api/evaluations.json", evaluations)
     mcad = mcad_payload()
@@ -171,7 +212,8 @@ def leaks(site: Path) -> list[str]:
 def publish(stage: Path, out: Path) -> None:
     """Put the finished site in place. The earlier export stays until the new one is ready."""
     old = stage.parent / "old"
-    if out.exists():
+    if out.exists() or out.is_symlink():
+        assert_owned_export(out)
         out.rename(old)
     try:
         stage.rename(out)
@@ -181,17 +223,31 @@ def publish(stage: Path, out: Path) -> None:
         raise
 
 
+def verify_provenance(commit: str, allow_dirty: bool) -> bool:
+    """Confirm `commit` exists in git and matches the evaluated working tree."""
+    if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
+        raise ExportError("--commit must be a full commit hash")
+    git("cat-file", "-e", f"{commit}^{{commit}}")
+    same_tree = git("rev-parse", f"{commit}^{{tree}}") == git("rev-parse", "HEAD^{tree}")
+    dirty = bool(git("status", "--porcelain", "--", *PROVENANCE_PATHS))
+    verified = same_tree and not dirty
+    if not verified:
+        why = "working tree has uncommitted changes" if dirty else f"commit {commit[:7]} tree differs from HEAD"
+        if not allow_dirty:
+            raise ExportError(f"provenance mismatch ({why}); pass --allow-dirty to export an unverified snapshot")
+        print(f"Warning: exporting unverified snapshot ({why}).", file=sys.stderr)
+    return verified
+
+
 def export(args: argparse.Namespace) -> str:
     out = safe_out(args.out)
     commit = args.commit or git("rev-parse", "HEAD")
-    if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
-        raise ExportError("--commit must be a full commit hash")
-    if git("status", "--porcelain", "--", "catalog", "designs", "engine", "viewer"):
-        print("Warning: the working tree has uncommitted changes, so the site does not match the commit exactly.", file=sys.stderr)
+    provenance_verified = verify_provenance(commit, args.allow_dirty)
     prepare()
     evaluations = run_evaluations()
-    meta = {"mode": "static", "commit": commit, "short_commit": commit[:7], "repo_url": args.repo_url,
-            "org_url": f"{args.org_url}/", "exported_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    meta = {"mode": "static", "commit": commit, "short_commit": commit[:7], "provenance_verified": provenance_verified,
+            "repo_url": args.repo_url, "org_url": f"{args.org_url}/",
+            "exported_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "gate_summary": gate_summary(evaluations)}
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent, prefix=".hwc-site-") as tmp:
@@ -213,6 +269,7 @@ def main() -> int:
     parser.add_argument("--commit", help="the commit that the site names (default: HEAD)")
     parser.add_argument("--repo-url", type=web_url, default="https://github.com/agentic-hardware/hwc")
     parser.add_argument("--org-url", type=web_url, default="https://agentic-hardware.github.io/")
+    parser.add_argument("--allow-dirty", action="store_true", help="allow exporting an unverified snapshot")
     try:
         print(export(parser.parse_args()))
     except (ExportError, ViewerError, OSError, ValueError, KeyError) as exc:

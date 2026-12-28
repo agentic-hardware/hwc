@@ -22,7 +22,8 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from evaluate import (  # noqa: E402
     BUILD, CATALOG, DESIGNS, HWC, MCAD_ASSETS, MCAD_DIR, POCKET, ROOT, ViewerError, contained, ensure_emitted, ensure_mcad,
-    evaluate, is_stale, load_manifest, mcad_payload, read_json, read_toml, run, signature)
+    evaluate, expected_bundle_files, gate_clean, is_stale, load_manifest, mcad_payload, read_json, read_toml, run,
+    signature, tracked_design_files)
 from kicad_svg import extract_sheet_index, render_svg  # noqa: E402
 
 STATIC = ROOT / "viewer" / "static"
@@ -32,7 +33,6 @@ STATIC_TYPES = {"index.html": "text/html; charset=utf-8", "styles.css": "text/cs
 SDA_HOLD_MIN_NS = 100.0  # Same floor as engine/src/verify/domains.rs.
 SPICE_SCALE = {"t": 1e12, "g": 1e9, "k": 1e3, "m": 1e-3, "u": 1e-6, "n": 1e-9, "p": 1e-12, "f": 1e-15}
 NUMBER_RE = re.compile(r"([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)([A-Za-z]*)")
-GATE_RE = re.compile(r"G([0-7])")
 CHECK_CACHE: dict[str, tuple[tuple, dict]] = {}
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'"
 
@@ -69,29 +69,10 @@ def fitted_cost(instances: list[dict]) -> float:
     return round(sum(i.get("unit_cost_usd", 0.0) * i.get("qty", 1) for i in instances if not i.get("dnp")), 4)
 
 
-def gate_clean(data: dict) -> bool:
-    """The rule of `is_gate_clean` in engine/src/contract/denominator.rs."""
-    sets, summary = data.get("sets", {}), data.get("summary", {})
-    required, checked, passed, failed, unknown = (
-        sets.get(k, []) for k in ("required", "checked", "passed", "failed", "unknown"))
-    waived = [w if isinstance(w, dict) else {"id": w} for w in sets.get("waived", [])]
-    gate = GATE_RE.fullmatch(data.get("gate_id", ""))
-    if not gate or not required or not checked or failed or unknown:
-        return False
-    covered = sorted([*passed, *(w["id"] for w in waived)])
-    if len(set(covered)) != len(covered) or covered != sorted(required) or covered != sorted(checked):
-        return False
-    if any(summary.get(f"{k}_count") != len(sets.get(k, [])) for k in
-           ("required", "checked", "passed", "failed", "waived", "unknown")):
-        return False
-    expiry = [GATE_RE.fullmatch(w.get("expires_gate", "")) for w in waived]
-    signed = all(w.get("rationale", "").strip() and w.get("approver", "").strip() for w in waived)
-    return signed and all(e and int(e[1]) > int(gate[1]) for e in expiry)
-
-
 def denominator(slug: str) -> dict:
     """Checks from the emitted manifest, or from a live `hwc check` when that file is old or absent."""
-    key = signature(slug)
+    bundle = [(p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in expected_bundle_files(slug) if p.is_file() and not p.is_symlink()]
+    key = (signature(slug), tuple(bundle))
     if slug in CHECK_CACHE and CHECK_CACHE[slug][0] == key:
         return CHECK_CACHE[slug][1]
     if not is_stale(slug):
@@ -224,9 +205,9 @@ def mechanics_view(mech: dict, budget: dict) -> dict | None:
     return mech | {"z_columns": columns, "thermal": thermal}
 
 
-def file_list(base: Path) -> list[dict]:
-    files = sorted(p for p in base.rglob("*") if p.is_file() and p.name != ".DS_Store")
-    return [{"path": p.relative_to(base).as_posix(), "size": p.stat().st_size} for p in files]
+def file_entries(base: Path, paths: list[Path]) -> list[dict]:
+    return [{"path": p.relative_to(base).as_posix(), "size": p.stat().st_size}
+            for p in paths if p.is_file() and not p.is_symlink()]
 
 
 def design_payload(slug: str) -> dict:
@@ -280,7 +261,8 @@ def design_payload(slug: str) -> dict:
         "controller": controller_view(manifest, truths, on_net),
         "high_speed_buses": manifest.get("high_speed_buses", []), "rf_chains": manifest.get("rf_chains", []),
         "clocks": manifest.get("clocks", []), "spice_decks": spice_view(slug, fitted, models),
-        "artifacts": file_list(BUILD / slug), "sources": file_list(DESIGNS / slug),
+        "artifacts": file_entries(BUILD / slug, expected_bundle_files(slug)),
+        "sources": file_entries(DESIGNS / slug, tracked_design_files(slug)),
         "artifacts_stale": manifest.get("mode") == "full_netlist" and is_stale(slug),
         "schematic": sheets, "has_mcad": slug == POCKET,
     }

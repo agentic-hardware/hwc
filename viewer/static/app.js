@@ -1,8 +1,9 @@
 "use strict";
 /* Hardware design workbench. No dependencies. All page text is set as text nodes, never as HTML. */
 
-/* Set by static-meta.js in an exported site. Without it, this page talks to viewer/server.py. */
+/* Set by static-meta.js and index.html in an exported site. Without them, this page talks to viewer/server.py. */
 const STATIC_META = window.HWC_STATIC || null;
+const IS_STATIC = Boolean(STATIC_META) || document.documentElement.dataset.hwcMode === "static";
 
 const PRODUCTS = [
   ["compare", "Compare Products"],
@@ -148,7 +149,7 @@ function choose(label, options, value, onchange) {
 const cache = new Map();
 async function request(url, options) {
   let response;
-  try { response = await fetch(url, options); } catch { throw new Error(STATIC_META ? "The file could not be downloaded. Check your connection, then try again." : "The workbench server does not answer. Start it with `make serve`, then try again."); }
+  try { response = await fetch(url, options); } catch { throw new Error(IS_STATIC ? "The file could not be downloaded. Check your connection, then try again." : "The workbench server does not answer. Start it with `make serve`, then try again."); }
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     throw new Error(body.error || `The server answered with status ${response.status}.`);
@@ -160,11 +161,11 @@ async function getJson(url) {
   return cache.get(url);
 }
 /* All addresses are relative, so the page works at `/` and in a subfolder. */
-const apiJsonUrl = (path) => `api/${path}${STATIC_META ? ".json" : ""}`;
+const apiJsonUrl = (path) => `api/${path}${IS_STATIC ? ".json" : ""}`;
 const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/");
 const staticFilePath = (path) => path.split("/").map((p) => encodeURIComponent(p.startsWith(".") ? `_dot_${p.slice(1)}` : p)).join("/");
 function artifactUrl(slug, path, { isDesign = false, download = false } = {}) {
-  if (STATIC_META) return `files/${slug}/${isDesign ? "design" : "build"}/${staticFilePath(path)}`;
+  if (IS_STATIC) return `files/${slug}/${isDesign ? "design" : "build"}/${staticFilePath(path)}`;
   const query = [isDesign && "src=design", download && "download"].filter(Boolean).join("&");
   return `api/design/${slug}/artifact/${encodePath(path)}${query && `?${query}`}`;
 }
@@ -1010,8 +1011,8 @@ function files(d) {
       const LIMIT = 4000;
       const lines = text.split("\n");
       preview.replaceChildren(h("div", { class: "head", style: { "margin-bottom": "8px" } }, h("h3", { class: "mono" }, path),
-        h("a", { href: artifactUrl(d.slug, path, { isDesign, download: true }), download: STATIC_META && path.split("/").pop() }, "Download"),
-        STATIC_META && isDesign && webLink(`${STATIC_META.repo_url}/blob/main/designs/${d.slug}/${encodePath(path)}`, "View on GitHub")),
+        h("a", { href: artifactUrl(d.slug, path, { isDesign, download: true }), download: IS_STATIC && path.split("/").pop() }, "Download"),
+        STATIC_META && STATIC_META.provenance_verified !== false && STATIC_META.repo_url && STATIC_META.commit && isDesign && webLink(`${STATIC_META.repo_url}/blob/${encodeURIComponent(STATIC_META.commit)}/designs/${d.slug}/${encodePath(path)}`, "View on GitHub")),
         lines.length > LIMIT && h("p", { class: "muted" }, `Showing the first ${fmt(LIMIT)} of ${fmt(lines.length)} lines.`) || "",
         h("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": path }, codeView(lines.slice(0, LIMIT).join("\n"), path.endsWith(".cir"))));
     } catch (e) { preview.replaceChildren(notice("fault", e.message)); }
@@ -1030,7 +1031,7 @@ function showChip(view) {
   const run = $("run");
   const wanted = targets(view);
   const found = wanted.map((x) => verdicts.get(x)).filter(Boolean);
-  if (STATIC_META) return showSnapshot(wanted, found);
+  if (IS_STATIC) return showSnapshot(wanted, found);
   run.disabled = running;
   run.setAttribute("aria-busy", String(running));
   run.replaceChildren(...(running ? [icon("busy"), "Running evaluation"] : ["Run Live ", h("code", null, "hwc"), " Evaluation"]));
@@ -1058,27 +1059,36 @@ function verdictView(v) {
   problems.length > 0 && h("div", { style: { "margin-top": "10px" } }, table([
     { label: "Step", cell: (x) => x[1] }, { label: "Level", cell: (x) => (x[0] === "fault" ? mark("fault", "Error") : mark("warn", "Warning")) }, { label: "Code", mono: true, cell: (x) => [x[2].code, x[2].subcode].filter(Boolean).join(" / ") }, { label: "Message", cell: (x) => [x[2].part, x[2].message].filter(Boolean).join(": ") },
   ], problems, { caption: "Errors and warnings" })),
-  !STATIC_META && h("p", { class: "lead", style: { "margin-top": "8px" } }, "This run does not include SPICE simulation, mutation tests, or firmware tests. Run ", h("code", null, "make all"), " for the full set."));
+  !IS_STATIC && h("p", { class: "lead", style: { "margin-top": "8px" } }, "This run does not include SPICE simulation, mutation tests, or firmware tests. Run ", h("code", null, "make all"), " for the full set."));
 }
 /* Exported site: the same results panel, filled from a file that the exporter wrote. */
 let snapshotError = "";
 function showSnapshot(wanted, found) {
   const [chip, run, panel] = [$("chip"), $("run"), $("results")];
   const failed = found.filter((x) => !x.ok);
-  run.replaceChildren("Inspect G0 Evaluation Report");
+  const verified = STATIC_META && STATIC_META.provenance_verified !== false;
+  run.replaceChildren(STATIC_META ? "Inspect G0 Evaluation Report" : "Inspect Evaluation Report");
   run.setAttribute("aria-controls", "results");
   for (const button of [chip, run]) button.setAttribute("aria-expanded", String(!panel.hidden));
   chip.disabled = false;
-  chip.replaceChildren(failed.length ? mark("fault", `Failed, ${failed.reduce((t, x) => t + (x.errors || 0), 0)} errors`)
-    : found.length < wanted.length ? mark("none", "Not evaluated")
-      : mark("pass", `Verified G0 (${STATIC_META.short_commit})`), icon(panel.hidden ? "down" : "up"));
-  if (!panel.hidden) panel.replaceChildren(snapshotIntro(), ...found.map(verdictView), fullSuiteBlock());
+  chip.replaceChildren(!STATIC_META ? mark("warn", "Snapshot metadata unavailable")
+    : failed.length ? mark("fault", `Failed, ${failed.reduce((t, x) => t + (x.errors || 0), 0)} errors`)
+      : found.length < wanted.length ? mark("none", "Not evaluated")
+        : verified ? mark("pass", `Verified G0 (${STATIC_META.short_commit})`)
+          : mark("warn", `Unverified snapshot (${STATIC_META.short_commit})`), icon(panel.hidden ? "down" : "up"));
+  if (!panel.hidden) {
+    panel.replaceChildren(...(STATIC_META ? [snapshotIntro(), ...found.map(verdictView), fullSuiteBlock()]
+      : [notice("warn", h("p", null, "static/static-meta.js could not be loaded. Reload the page to try again."),
+        h("button", { class: "button", type: "button", onclick: () => location.reload() }, icon("reset"), "Reload"))]));
+  }
 }
 function snapshotIntro() {
   const g = STATIC_META.gate_summary;
-  return h("div", { style: { "margin-bottom": "18px" } }, h("h2", null, "G0 evaluation snapshot"),
+  const verified = STATIC_META.provenance_verified !== false;
+  return h("div", { style: { "margin-bottom": "18px" } }, h("h2", null, verified ? "G0 evaluation snapshot" : "Unverified evaluation snapshot"),
+    !verified && notice("warn", "This snapshot does not match a clean commit tree. Its provenance is unverified."),
     h("p", { class: "lead" }, "These results were computed before this site was published. They come from commit ",
-      webLink(`${STATIC_META.repo_url}/commit/${STATIC_META.commit}`, h("code", null, STATIC_META.short_commit)),
+      webLink(`${STATIC_META.repo_url}/commit/${encodeURIComponent(STATIC_META.commit)}`, h("code", null, STATIC_META.short_commit)),
       `, exported on ${STATIC_META.exported_at_utc.slice(0, 16).replace("T", " at ")} UTC. Nothing runs in your browser.`),
     snapshotError && notice("fault", `The results could not be loaded. ${snapshotError}`),
     h("div", { style: { "margin-top": "10px" } }, table([
@@ -1127,11 +1137,11 @@ async function evaluate() {
   showChip(route().view);
   say(failed ? `Evaluation finished. ${failed} designs failed.` : "Evaluation finished. Everything passed.");
 }
-$("run").addEventListener("click", STATIC_META ? toggleResults : evaluate);
+$("run").addEventListener("click", IS_STATIC ? toggleResults : evaluate);
 $("chip").addEventListener("click", toggleResults);
 document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); $("main").focus(); });
 window.addEventListener("hashchange", render);
-if (STATIC_META) {
+if (IS_STATIC && STATIC_META) {
   $("ext-links").hidden = false;
   $("ext-links").append(webLink(STATIC_META.org_url, "agentic-hardware"), webLink(STATIC_META.repo_url, "GitHub Source"));
   loadSnapshot();
