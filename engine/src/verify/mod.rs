@@ -3,6 +3,7 @@
 
 pub mod circuit;
 pub mod domains;
+pub mod enables;
 pub mod gating;
 pub mod isolation;
 pub mod kill_switch;
@@ -10,13 +11,16 @@ pub mod leakage;
 pub mod logic;
 pub mod mna;
 pub mod ntc;
+pub mod passives;
 pub mod physical;
 pub mod power_safety;
 pub mod rails;
 pub mod reach;
 pub mod setpoints;
+pub mod shorts;
 pub mod structural;
 pub mod supplies;
+pub mod usb_path;
 
 use serde_json::{Value, json};
 
@@ -25,6 +29,7 @@ use crate::contract::diagnostic::{Diagnostic, VerifierReport};
 use crate::ir::loader::LoadedDesign;
 use crate::ir::model::VerificationMode;
 use crate::ir::netlist::NetlistGraph;
+use crate::spice::bind;
 use crate::verify::circuit::Circuit;
 use crate::verify::supplies::PowerTree;
 
@@ -68,6 +73,9 @@ pub fn verify_design(design: &LoadedDesign) -> VerifyOutput {
     let mut metrics = serde_json::Map::new();
     let full = design.manifest.mode == VerificationMode::FullNetlist;
 
+    if !design.spice_decks.is_empty() {
+        tr.section("SPICE-DECK-BINDINGS", bind::check(design));
+    }
     structural::verify_common(design, &mut tr);
     rails::verify_rail_declarations(design, &mut tr);
     if full {
@@ -75,11 +83,15 @@ pub fn verify_design(design: &LoadedDesign) -> VerifyOutput {
         structural::verify_netlist(&circuit, &mut tr);
         let tree = PowerTree::solve(&circuit);
         rails::verify(&circuit, &tree, &mut tr);
+        enables::verify(&circuit, &tree, &mut tr);
         metrics.insert(
             "power_safety".to_string(),
             power_safety::verify(&circuit, &tree, &mut tr),
         );
         isolation::verify(&circuit, &tree, &mut tr);
+        if let Some(errs) = usb_path::check(&circuit, &tree) {
+            tr.section("NET-USB-CONNECTIVITY", errs);
+        }
         metrics.insert(
             "kill_switches".to_string(),
             kill_switch::verify(&circuit, &tree, &mut tr),

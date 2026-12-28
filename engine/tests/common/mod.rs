@@ -164,24 +164,45 @@ undeclared_debug_headers = []
 "#,
         q(CATALOG)
     );
-    for (signal, pin, extra) in [
-        ("cc_flt_n", "PB2", "exti = true\nactive_low = true"),
-        ("pd_int_n", "PC4", "exti = true\nactive_low = true"),
-        ("vbus_flt_n", "PA3", "exti = true\nactive_low = true"),
-        ("i2c1_scl", "PB6", "af = \"AF4:I2C1_SCL\""),
-        ("i2c1_sda", "PB7", "af = \"AF4:I2C1_SDA\""),
-        ("i2c2_scl", "PB13", "af = \"AF4:I2C2_SCL\""),
-        ("i2c2_sda", "PB14", "af = \"AF4:I2C2_SDA\""),
-        ("i2c3_scl", "PC0", "af = \"AF4:I2C3_SCL\""),
-        ("i2c3_sda", "PC1", "af = \"AF4:I2C3_SDA\""),
-        ("sensor_pwr_en", "PB0", ""),
-        ("usb_data_en", "PA8", ""),
+    for (signal, pin, net, extra) in [
+        (
+            "cc_flt_n",
+            "PB2",
+            "MCU_CC_FLT_N",
+            "exti = true\nactive_low = true",
+        ),
+        (
+            "pd_int_n",
+            "PC4",
+            "MCU_FUSB_INT_N",
+            "exti = true\nactive_low = true",
+        ),
+        (
+            "vbus_flt_n",
+            "PA3",
+            "MCU_VBUS_FLT_N",
+            "exti = true\nactive_low = true",
+        ),
+        ("i2c1_scl", "PB6", "MCU_I2C1_SCL", "af = \"AF4:I2C1_SCL\""),
+        ("i2c1_sda", "PB7", "MCU_I2C1_SDA", "af = \"AF4:I2C1_SDA\""),
+        ("i2c2_scl", "PB13", "MCU_I2C2_SCL", "af = \"AF4:I2C2_SCL\""),
+        ("i2c2_sda", "PB14", "MCU_I2C2_SDA", "af = \"AF4:I2C2_SDA\""),
+        ("i2c3_scl", "PC0", "MCU_I2C3_SCL", "af = \"AF4:I2C3_SCL\""),
+        ("i2c3_sda", "PC1", "MCU_I2C3_SDA", "af = \"AF4:I2C3_SDA\""),
+        ("sensor_pwr_en", "PB0", "MCU_SENSOR_PWR_EN", ""),
+        ("usb_data_en", "PA8", "MCU_USB_DATA_EN", ""),
+        ("pg_3v3", "PC6", "MCU_3V3_PG", ""),
+        ("vsys_pg", "PC7", "MCU_VSYS_PG", ""),
+        ("usb_dm", "PA11", "MCU_USB2_DM", ""),
+        ("usb_dp", "PA12", "MCU_USB2_DP", ""),
+        ("swo", "PB3", "MCU_SWO", ""),
     ] {
         let _ = writeln!(
             s,
-            "[[controller_config.signals]]\nsignal = {}\npin = {}\nio_voltage_v = 1.8\n{extra}",
+            "[[controller_config.signals]]\nsignal = {}\npin = {}\nnet = {}\nio_voltage_v = 1.8\n{extra}",
             q(signal),
-            q(pin)
+            q(pin),
+            q(net)
         );
     }
     for (id, class, tier, untrusted) in [
@@ -345,7 +366,78 @@ pub fn ntc(hot: f64, r25: f64, cold: f64) -> DeviceModel {
     }
 }
 
+/// A capacitor of the given value.
+pub fn capacitor(c_uf: f64) -> DeviceModel {
+    DeviceModel::Capacitor {
+        c_uf,
+        v_rated_v: 50.0,
+        esr_mohm: None,
+        dielectric: None,
+        pin_a: "1".to_string(),
+        pin_b: "2".to_string(),
+    }
+}
+
+/// The part's own model after `change`.
+pub fn change_model(d: &mut LoadedDesign, refdes: &str, change: impl FnOnce(&mut DeviceModel)) {
+    let inst = part(d, refdes).clone();
+    let mut model = d.model_for(&inst).unwrap().clone();
+    change(&mut model);
+    set_model(d, refdes, model);
+}
+
+pub fn set_ohm(d: &mut LoadedDesign, refdes: &str, ohm: f64) {
+    change_model(d, refdes, |m| match m {
+        DeviceModel::Resistor { r_ohm, .. } => *r_ohm = ohm,
+        other => panic!("not a resistor: {other:?}"),
+    });
+}
+
+pub fn remove(d: &mut LoadedDesign, refdes: &str) {
+    d.manifest.instances.retain(|i| i.refdes != refdes);
+}
+
+/// Wire a spare controller pin and declare its signal, as a complete design must.
+pub fn add_signal(d: &mut LoadedDesign, number: &str, pin: &str, net: &str) {
+    wire(d, "U7", number, net);
+    let cc = d.manifest.controller_config.as_mut().unwrap();
+    let mut sig = cc.signals.last().unwrap().clone();
+    sig.signal = format!("spare_{number}");
+    sig.pin = pin.to_string();
+    sig.net = Some(net.to_string());
+    cc.signals.push(sig);
+}
+
+/// The synthetic product after one edit.
+pub fn edited(edit: impl FnOnce(&mut LoadedDesign)) -> LoadedDesign {
+    let mut d = pd_node();
+    edit(&mut d);
+    d
+}
+
 // ---- Verdicts ----
+
+/// The check `id` ran and passed, whatever the rest of the design does.
+pub fn assert_passes(d: &LoadedDesign, id: &str) {
+    let out = verify_design(d);
+    assert!(
+        out.manifest.sets.passed.iter().any(|p| p == id),
+        "{id} did not pass: {:#?}",
+        findings(&out)
+    );
+}
+
+/// The check `id` fails, and one finding contains `text`.
+pub fn assert_says(d: &LoadedDesign, id: &str, text: &str) {
+    let out = verify_design(d);
+    let all = findings(&out);
+    assert!(
+        out.manifest.sets.failed.iter().any(|f| f.starts_with(id))
+            && all.iter().any(|f| f.contains(text)),
+        "expected `{text}` from {id}, got {all:#?} from {:?}",
+        out.manifest.sets.failed
+    );
+}
 
 /// All `SUBCODE: message` lines of a check.
 pub fn findings(out: &VerifyOutput) -> Vec<String> {

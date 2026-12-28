@@ -55,6 +55,48 @@ pub fn solve_linear_system(mut a: Vec<Vec<f64>>, mut b: Vec<f64>) -> Option<Vec<
     x.iter().all(|v| v.is_finite()).then_some(x)
 }
 
+/// Voltages of a network of resistors alone. `links` are `(a, b, ohm)`, `fixed` nodes are ideal
+/// sources, and only free nodes that connect to a node in `near` take part. The result also
+/// holds the fixed nodes. `None` means that the network has no unique solution.
+pub fn solve_resistors(
+    links: &[(Node, Node, f64)],
+    fixed: &BTreeMap<Node, f64>,
+    near: &BTreeSet<Node>,
+) -> Option<BTreeMap<Node, f64>> {
+    let mut index: BTreeMap<Node, usize> = BTreeMap::new();
+    loop {
+        let before = index.len();
+        for &(a, b, _) in links {
+            for (this, other) in [(a, b), (b, a)] {
+                let next = index.len();
+                let reached = near.contains(&this) || index.contains_key(&this);
+                if reached && !fixed.contains_key(&other) {
+                    index.entry(other).or_insert(next);
+                }
+            }
+        }
+        if index.len() == before {
+            break;
+        }
+    }
+    let n = index.len();
+    let (mut g, mut rhs) = (vec![vec![0.0; n]; n], vec![0.0; n]);
+    for &(a, b, ohm) in links.iter().filter(|(a, b, _)| a != b) {
+        for (this, other) in [(a, b), (b, a)] {
+            let Some(&i) = index.get(&this) else { continue };
+            g[i][i] += 1.0 / ohm;
+            match index.get(&other) {
+                Some(&j) => g[i][j] -= 1.0 / ohm,
+                None => rhs[i] += fixed.get(&other)? / ohm,
+            }
+        }
+    }
+    let x = solve_linear_system(g, rhs)?;
+    let mut volts = fixed.clone();
+    volts.extend(index.into_iter().map(|(node, i)| (node, x[i])));
+    Some(volts)
+}
+
 /// Thermistor corner: both extremes are always evaluated by safety checks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NtcCorner {
@@ -125,6 +167,8 @@ pub struct DcCase {
     pub ntc_override: Option<(usize, f64)>,
     /// Parts left out of the network.
     pub skip: BTreeSet<usize>,
+    /// Resistance factors of single parts, for tolerance corners.
+    pub scale: BTreeMap<usize, f64>,
 }
 
 impl DcCase {
@@ -137,6 +181,7 @@ impl DcCase {
             vth: VthCorner::Max,
             ntc_override: None,
             skip: BTreeSet::new(),
+            scale: BTreeMap::new(),
         }
     }
 }
@@ -293,6 +338,13 @@ impl DcNetwork {
 
     fn resolve(&self, id: usize, case: &DcCase) -> Element {
         let (part, lo, hi) = &self.elements[id];
+        if let (Element::Resistor { a, b, ohm }, Some(k)) = (lo, case.scale.get(part)) {
+            return Element::Resistor {
+                a: *a,
+                b: *b,
+                ohm: ohm * k,
+            };
+        }
         match lo {
             Element::Resistor { a, b, .. } => match case.ntc_override {
                 Some((p, ohm)) if p == *part => Element::Resistor { a: *a, b: *b, ohm },
@@ -302,6 +354,11 @@ impl DcNetwork {
             _ if case.vth == VthCorner::Max => *hi,
             _ => *lo,
         }
+    }
+
+    /// Parts that own the given elements.
+    pub fn parts_of(&self, elements: &BTreeSet<usize>) -> BTreeSet<usize> {
+        elements.iter().map(|&id| self.elements[id].0).collect()
     }
 
     /// Nodes electrically coupled to `starts` (stopping at fixed nodes) and the elements used.

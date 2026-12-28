@@ -42,6 +42,9 @@ pub struct LoadedDesign {
     pub truths_by_file: BTreeMap<String, ComponentTruth>,
     pub truths_by_mpn: BTreeMap<String, ComponentTruth>,
     pub parts_by_mpn: BTreeMap<String, PartRecord>,
+    /// `spice/*.cir` by file name, as read at load time. Emission and checks use this copy, so
+    /// one design hash always names one set of decks.
+    pub spice_decks: BTreeMap<String, String>,
     pub design_sha256: String,
 }
 
@@ -89,6 +92,8 @@ pub fn load_design(dir: &Path) -> Result<LoadedDesign, LoadError> {
     } else {
         None
     };
+
+    let spice_decks = load_spice_decks(dir, &mut hash_entries)?;
 
     // Resolve shared catalog directory (local `<design>/catalog` overrides if present).
     let local_cat = dir.join("catalog");
@@ -204,6 +209,7 @@ pub fn load_design(dir: &Path) -> Result<LoadedDesign, LoadError> {
         truths_by_file,
         truths_by_mpn,
         parts_by_mpn,
+        spice_decks,
         design_sha256,
     })
 }
@@ -235,6 +241,29 @@ fn read_tracked(
         fs::read(&path).map_err(|e| LoadError::Io(format!("read {}: {e}", path.display())))?;
     hash_entries.push((rel.replace('\\', "/"), bytes.clone()));
     Ok(bytes)
+}
+
+fn load_spice_decks(
+    dir: &Path,
+    hash_entries: &mut Vec<(String, Vec<u8>)>,
+) -> Result<BTreeMap<String, String>, LoadError> {
+    let mut decks = BTreeMap::new();
+    let spice_dir = dir.join("spice");
+    if !spice_dir.is_dir() {
+        return Ok(decks);
+    }
+    for path in sorted_files_with_ext(&spice_dir, "cir")? {
+        let name = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .ok_or_else(|| LoadError::Io(format!("bad filename: {}", path.display())))?
+            .to_string();
+        let bytes = read_tracked(dir, &format!("spice/{name}"), hash_entries)?;
+        let text = String::from_utf8(bytes)
+            .map_err(|e| LoadError::Parse(format!("spice/{name} UTF-8: {e}")))?;
+        decks.insert(name, text);
+    }
+    Ok(decks)
 }
 
 fn load_toml<T: serde::de::DeserializeOwned>(

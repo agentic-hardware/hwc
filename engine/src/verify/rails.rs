@@ -1,6 +1,6 @@
 //! Rail declarations, sequencing, liveness, shorts, enable levels, and voltage windows.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 use crate::contract::diagnostic::{Diagnostic, Location};
 use crate::ir::device_model::DeviceModel;
@@ -8,17 +8,14 @@ use crate::ir::loader::LoadedDesign;
 use crate::ir::truth::RailRequirement;
 use crate::verify::CheckTracker;
 use crate::verify::circuit::{Circuit, Node};
-use crate::verify::logic::channel_flow;
 use crate::verify::mna::{DcCase, NtcCorner};
+use crate::verify::passives;
 use crate::verify::setpoints;
-use crate::verify::supplies::{PowerTree, SupplyKind};
+use crate::verify::shorts::{self, drives_actively};
+use crate::verify::supplies::PowerTree;
 
 /// A thermistor above this hot resistance cannot trip a hot cut-off reliably.
 const NTC_HOT_MAX_OHM: f64 = 1500.0;
-/// Rated power of the smallest chip resistors in the catalog.
-const RESISTOR_MAX_W: f64 = 0.1;
-/// Resistances below this across a switch or regulator defeat it.
-const BYPASS_MAX_OHM: f64 = 1000.0;
 
 pub(super) fn mismatch(msg: String) -> Diagnostic {
     Diagnostic::error("RAIL_VOLTAGE_MISMATCH", msg)
@@ -174,10 +171,11 @@ fn check_sequencing(design: &LoadedDesign) -> Vec<Diagnostic> {
 pub fn verify(ckt: &Circuit<'_>, tree: &PowerTree, tr: &mut CheckTracker) {
     tr.section("PWR-MODEL-PHYSICAL", check_models_physical(ckt));
     tr.section("PWR-RAIL-LIVENESS", check_liveness(ckt, tree));
-    tr.section("PWR-NO-SHORTS", check_shorts(ckt, tree));
+    tr.section("PWR-NO-SHORTS", shorts::check(ckt, tree));
     tr.section("PWR-ENABLE-LEVELS", check_enables(ckt, tree));
     tr.section("PWR-VOLTAGE-WINDOW", check_windows(ckt, tree));
     tr.section("PWR-SETPOINTS", setpoints::check(ckt, tree));
+    tr.section("PWR-CRITICAL-PASSIVES", passives::check(ckt, tree));
     tr.section("PWR-RESISTOR-FED-SUPPLY", check_resistor_fed(ckt, tree));
 }
 
@@ -267,134 +265,6 @@ fn feed_voltage(ckt: &Circuit<'_>, tree: &PowerTree, node: Node, load_a: f64) ->
     (v > 0.05).then_some(v)
 }
 
-fn check_shorts(ckt: &Circuit<'_>, tree: &PowerTree) -> Vec<Diagnostic> {
-    let mut errs = Vec::new();
-    for (node, rails) in ckt.rails_at.iter().enumerate() {
-        if rails.len() > 1 || (!rails.is_empty() && ckt.is_gnd(node)) {
-            let ids: Vec<&str> = rails.iter().map(|r| r.id.as_str()).collect();
-            let what = if ckt.is_gnd(node) {
-                " to ground"
-            } else {
-                " together"
-            };
-            errs.push(
-                mismatch(format!("rails {ids:?} are shorted{what}")).with_location(loc(
-                    ckt,
-                    None,
-                    Some(node),
-                )),
-            );
-        }
-    }
-    let mut across: BTreeMap<(Node, Node), (f64, usize)> = BTreeMap::new();
-    for (i, part) in ckt.parts.iter().enumerate() {
-        if let Some((ohm, a, b)) = part.resistance()
-            && let (Some(a), Some(b)) = (ckt.pin_node(i, a), ckt.pin_node(i, b))
-        {
-            across.insert((a.min(b), a.max(b)), (ohm, i));
-            check_dissipation(ckt, tree, i, (a, b, ohm), &mut errs);
-        }
-        for pole in part.poles() {
-            let com = ckt.pin_node(i, &pole.com_pin);
-            if com.is_some() && pole.throws.iter().any(|t| ckt.pin_node(i, t) == com) {
-                errs.push(
-                    mismatch(format!(
-                        "{} pole {} is shorted to one of its own throws",
-                        ckt.refdes(i),
-                        pole.com_pin
-                    ))
-                    .with_location(loc(ckt, Some(i), com)),
-                );
-            }
-        }
-    }
-    for s in tree
-        .supplies
-        .iter()
-        .filter(|s| s.kind != SupplyKind::Derived)
-    {
-        for (&vin, &vout) in s
-            .vin
-            .iter()
-            .flat_map(|a| s.vout.iter().map(move |b| (a, b)))
-        {
-            let bypass = across.get(&(vin.min(vout), vin.max(vout)));
-            if vin == vout || bypass.is_some_and(|(r, _)| *r < BYPASS_MAX_OHM) {
-                errs.push(
-                    mismatch(format!(
-                        "{} is bypassed between `{}` and `{}`",
-                        ckt.refdes(s.part),
-                        ckt.label(vin),
-                        ckt.label(vout)
-                    ))
-                    .with_location(loc(ckt, Some(s.part), Some(vout))),
-                );
-            }
-        }
-    }
-    for (node, eps) in ckt.eps.iter().enumerate() {
-        if !ckt.is_gnd(node) && !tree.supply_nodes.contains(&node) {
-            continue;
-        }
-        for e in eps {
-            if drives_actively(ckt, e.part, e.pin, e.dir) {
-                errs.push(
-                    mismatch(format!(
-                        "output {}.{} ({}) is tied directly to `{}`",
-                        ckt.refdes(e.part),
-                        e.pin,
-                        e.name,
-                        ckt.label(node)
-                    ))
-                    .with_location(loc(ckt, Some(e.part), Some(node))),
-                );
-            }
-        }
-    }
-    errs
-}
-
-/// Whether a pin is a logic output that must never sit on a rail or on ground.
-fn drives_actively(ckt: &Circuit<'_>, part: usize, pin: &str, dir: &str) -> bool {
-    match ckt.parts[part].model {
-        Some(DeviceModel::LogicGate { out_pins, .. }) => out_pins.iter().any(|p| p == pin),
-        Some(DeviceModel::Comparator { channels, .. }) => channels.iter().any(|c| c.out == pin),
-        Some(DeviceModel::Isolator { channels, .. }) => {
-            channels.iter().enumerate().any(|(i, c)| {
-                let (ab, ba) = channel_flow(ckt, part, i, c);
-                (c.b == pin && ab && !ba) || (c.a == pin && ba && !ab)
-            })
-        }
-        Some(DeviceModel::Ic { .. }) => matches!(dir, "output" | "open_drain"),
-        _ => false,
-    }
-}
-
-fn check_dissipation(
-    ckt: &Circuit<'_>,
-    tree: &PowerTree,
-    part: usize,
-    (a, b, ohm): (Node, Node, f64),
-    errs: &mut Vec<Diagnostic>,
-) {
-    let fixed = tree.fixed(ckt, true);
-    if let (Some(va), Some(vb)) = (fixed.get(&a), fixed.get(&b)) {
-        let watts = (va - vb).powi(2) / ohm;
-        if watts > RESISTOR_MAX_W {
-            errs.push(
-                mismatch(format!(
-                    "{} dissipates {watts:.2} W between `{}` and `{}`",
-                    ckt.refdes(part),
-                    ckt.label(a),
-                    ckt.label(b)
-                ))
-                .with_measured(watts, RESISTOR_MAX_W)
-                .with_location(loc(ckt, Some(part), Some(a))),
-            );
-        }
-    }
-}
-
 fn check_enables(ckt: &Circuit<'_>, tree: &PowerTree) -> Vec<Diagnostic> {
     let mut errs = Vec::new();
     for s in &tree.supplies {
@@ -434,8 +304,45 @@ fn check_enables(ckt: &Circuit<'_>, tree: &PowerTree) -> Vec<Diagnostic> {
     errs
 }
 
-/// Highest voltage a node can reach: its supply, its released divider level, or a driver's rail.
+/// Highest voltage a node can reach: its supply, its released divider level, a driver's rail, or
+/// any of these on a node that a switch can connect to it.
 fn node_max(ckt: &Circuit<'_>, tree: &PowerTree, node: Node) -> Option<f64> {
+    let mut seen = BTreeSet::from([node]);
+    let mut stack = vec![node];
+    let mut max: Option<f64> = None;
+    while let Some(n) = stack.pop() {
+        max = max
+            .into_iter()
+            .chain(own_max(ckt, tree, n))
+            .reduce(f64::max);
+        // A supply holds its own voltage, whatever a switch connects to it.
+        if tree.supply_nodes.contains(&n) || ckt.is_gnd(n) {
+            continue;
+        }
+        for e in &ckt.eps[n] {
+            for pole in ckt.parts[e.part].poles() {
+                let ends = || std::iter::once(&pole.com_pin).chain(&pole.throws);
+                if !ends().any(|p| p == e.pin) {
+                    continue;
+                }
+                // From the common to every throw, or from a throw to the common.
+                let next = ends().filter(|p| *p == &pole.com_pin || pole.com_pin == e.pin);
+                for m in next.filter_map(|p| ckt.pin_node(e.part, p)) {
+                    if seen.insert(m) {
+                        stack.push(m);
+                    }
+                }
+            }
+        }
+    }
+    max
+}
+
+/// Highest voltage at a node with every switch open.
+fn own_max(ckt: &Circuit<'_>, tree: &PowerTree, node: Node) -> Option<f64> {
+    if ckt.is_gnd(node) {
+        return Some(0.0);
+    }
     if tree.supply_nodes.contains(&node) {
         return tree.volts[node].map(|(_, hi)| hi);
     }

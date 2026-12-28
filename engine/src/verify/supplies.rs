@@ -11,7 +11,7 @@ use crate::verify::mna::{DcCase, DcNetwork, NtcCorner};
 /// Output accuracy assumed for regulators that feed undeclared nodes.
 const UNDECLARED_OUT_TOL: f64 = 0.03;
 /// Guaranteed fraction of the supply at a CMOS output driving high.
-const VOH_FRACTION: f64 = 0.9;
+pub(super) const VOH_FRACTION: f64 = 0.9;
 /// Enable threshold assumed when the catalog gives none.
 const DEFAULT_VIH_V: f64 = 1.2;
 /// Above this many combinations, driver states are explored one at a time.
@@ -362,13 +362,7 @@ impl PowerTree {
         nodes: &BTreeSet<Node>,
         fixed: &BTreeMap<Node, f64>,
     ) -> Vec<Driver> {
-        let sim = LogicSim {
-            ckt,
-            supply_nodes: &self.supply_nodes,
-            powered: self.live.clone(),
-            poles: BTreeMap::new(),
-            released: false,
-        };
+        let sim = LogicSim::new(ckt, &self.supply_nodes, self.live.clone());
         let mut out = Vec::new();
         for &node in nodes.iter().filter(|n| !fixed.contains_key(n)) {
             for ep in &ckt.eps[node] {
@@ -514,8 +508,7 @@ impl PowerTree {
         self.trip_voltage(ckt, fb, vout, *v_ref)
     }
 
-    /// Voltage on `source` that puts `sense` at `target`. The divider is linear below any clamp,
-    /// so two operating points determine it exactly.
+    /// Voltage on `source` that puts `sense` at `target`.
     pub fn trip_voltage(
         &self,
         ckt: &Circuit<'_>,
@@ -523,11 +516,17 @@ impl PowerTree {
         source: Node,
         target: f64,
     ) -> Option<f64> {
+        let case = DcCase::new(self.fixed(ckt, false), NtcCorner::Hot);
+        self.trip_in(&case, sense, source, target)
+    }
+
+    /// The divider is linear below any clamp, so two operating points determine it exactly.
+    fn trip_in(&self, base: &DcCase, sense: Node, source: Node, target: f64) -> Option<f64> {
         if sense == source {
             return Some(target);
         }
         let at = |v: f64| {
-            let mut case = DcCase::new(self.fixed(ckt, false), NtcCorner::Hot);
+            let mut case = base.clone();
             case.fixed.insert(source, v);
             let solved = self.net.solve(&[sense], &case)?;
             solved.volts.get(&sense).copied()
@@ -535,6 +534,46 @@ impl PowerTree {
         let (v1, v2) = (at(target)?, at(2.0 * target)?);
         let slope = (v2 - v1) / target;
         (slope > 1e-6).then(|| target + (target - v1) / slope)
+    }
+
+    /// Lowest and highest trip voltage over resistor tolerance, reference tolerance (percent),
+    /// and bias current (amps, either direction) at the sense pin. The trip voltage of a divider
+    /// moves in one direction with each resistor, so the two extremes follow from the signs.
+    pub fn trip_range(
+        &self,
+        ckt: &Circuit<'_>,
+        (sense, source): (Node, Node),
+        (target, target_tol_pct): (f64, f64),
+        bias_a: f64,
+    ) -> Option<(f64, f64)> {
+        let mut base = DcCase::new(self.fixed(ckt, false), NtcCorner::Hot);
+        base.fixed.insert(source, target);
+        let (_, used) = self.net.component(&[sense], &base);
+        base.fixed.remove(&source);
+        let nominal = self.trip_in(&base, sense, source, target)?;
+        let mut up: Vec<(usize, f64)> = Vec::new();
+        for part in self.net.parts_of(&used) {
+            let Some(DeviceModel::Resistor { tol_pct, .. }) = ckt.parts[part].model else {
+                continue;
+            };
+            let tol = tol_pct / 100.0;
+            if tol <= 0.0 {
+                continue;
+            }
+            let mut case = base.clone();
+            case.scale.insert(part, 1.0 + tol);
+            let moved = self.trip_in(&case, sense, source, target)?;
+            up.push((part, if moved >= nominal { tol } else { -tol }));
+        }
+        let corner = |sign: f64| {
+            let mut case = base.clone();
+            case.scale = up.iter().map(|(p, t)| (*p, 1.0 + sign * t)).collect();
+            // Current into the pin raises the source voltage; it flows through the top resistor.
+            case.sink_a.push((sense, sign * bias_a));
+            let target = target * (1.0 + sign * target_tol_pct / 100.0);
+            self.trip_in(&case, sense, source, target)
+        };
+        Some((corner(-1.0)?, corner(1.0)?))
     }
 }
 

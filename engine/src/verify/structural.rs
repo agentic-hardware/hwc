@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 
+use crate::contract::denominator::is_lowercase_sha256;
 use crate::contract::diagnostic::{Diagnostic, DiagnosticCode, Location};
 use crate::ir::loader::LoadedDesign;
 use crate::ir::model::Instance;
@@ -305,6 +306,7 @@ pub fn verify_netlist(ckt: &Circuit<'_>, tr: &mut CheckTracker) {
     tr.section("NET-NO-DANGLING", check_net_hygiene(ckt));
     tr.section("NET-GROUND-CONTINUITY", check_grounds(ckt));
     tr.section("CAT-DEVICE-MODELS", check_models(ckt));
+    tr.section("CAT-PIN-PROVENANCE", check_provenance(ckt));
     tr.section("CAT-ERRATA-AUDIT", check_errata(ckt));
     tr.section("CAT-DRIVER-STATUS", check_drivers(ckt));
 }
@@ -479,17 +481,49 @@ fn check_models(ckt: &Circuit<'_>) -> Vec<Diagnostic> {
         .collect()
 }
 
-/// One representative part per MPN, so a repeated part gives one diagnostic.
+/// One representative part per pinout record, so a repeated part gives one diagnostic. Records
+/// can share an MPN: a connector has one per board position.
 fn unique_truths<'a>(ckt: &Circuit<'a>) -> Vec<(&'a str, &'a crate::ir::truth::ComponentTruth)> {
     let mut seen = BTreeSet::new();
     ckt.parts
         .iter()
         .filter_map(|p| {
             let t = p.truth?;
-            seen.insert(t.mpn.as_str())
+            seen.insert((t.mpn.as_str(), p.inst.truth_file.as_deref()))
                 .then_some((p.inst.refdes.as_str(), t))
         })
         .collect()
+}
+
+/// Every pin of a fitted part must say which page and table of which document it came from.
+fn check_provenance(ckt: &Circuit<'_>) -> Vec<Diagnostic> {
+    let mut errs = Vec::new();
+    for (refdes, truth) in unique_truths(ckt) {
+        let bad: Vec<&str> = truth
+            .pins
+            .iter()
+            .filter(|p| {
+                let src = &p.provenance;
+                !is_lowercase_sha256(&src.source_sha256)
+                    || src.page < 1
+                    || src.table_ref.trim().is_empty()
+            })
+            .map(|p| p.pin_id.as_str())
+            .collect();
+        if !bad.is_empty() {
+            errs.push(
+                Diagnostic::error(
+                    "PINOUT_UNVERIFIED",
+                    format!(
+                        "{}: pins {bad:?} have no valid source hash, page, and table",
+                        truth.mpn
+                    ),
+                )
+                .with_location(at(refdes)),
+            );
+        }
+    }
+    errs
 }
 
 fn check_errata(ckt: &Circuit<'_>) -> Vec<Diagnostic> {

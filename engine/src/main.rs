@@ -10,7 +10,7 @@ use hwc_engine::audit::{PcbLimits, audit_by_extension};
 use hwc_engine::contract::diagnostic::{
     Diagnostic, EXIT_CLI_IO, EXIT_EVAL_ERROR, EXIT_L1_FAILURE, EXIT_OK,
 };
-use hwc_engine::emit::emit_all;
+use hwc_engine::emit::{EmitError, emit_all};
 use hwc_engine::ir::loader::{LoadError, LoadedDesign, load_design};
 use hwc_engine::mcp::run_stdio_server;
 use hwc_engine::mutate::run_mutation_suite;
@@ -62,10 +62,10 @@ enum Commands {
         #[arg(long)]
         json: bool,
     },
-    /// Plant 24 defects and check 3 invariances.
+    /// Plant 24 defects and check 2 invariances, or 3 with a peer design.
     Mutate {
         design_dir: PathBuf,
-        /// A second product that must also pass every check.
+        /// A different product that must also pass every check; needed for the third invariance.
         #[arg(long)]
         peer_design: Option<PathBuf>,
         #[arg(long)]
@@ -233,7 +233,10 @@ fn emit(dir: &Path, out: &Path, force: bool) -> Result<Exit, Exit> {
             ),
         ));
     }
-    let s = emit_all(&design, out).map_err(|e| fail(EXIT_EVAL_ERROR, e))?;
+    let s = emit_all(&design, out).map_err(|e| match e {
+        EmitError::Io(m) => fail(EXIT_CLI_IO, m),
+        EmitError::Render(m) => fail(EXIT_EVAL_ERROR, m),
+    })?;
     println!(
         "[EMIT] {} -> {} ({} files, sha256={})",
         design.manifest.design_id,
@@ -302,6 +305,9 @@ fn mutate(dir: &Path, peer: Option<&Path>, json: bool) -> Result<Exit, Exit> {
         }
         for i in &r.invariances {
             println!("  [{}] {}: {}", verdict(i.passed), i.id, i.detail);
+        }
+        if r.invariances_total < 3 {
+            println!("  [N/A] INV-3: needs --peer-design with a different design_id");
         }
     }
     Ok(exit_for(r.ok))

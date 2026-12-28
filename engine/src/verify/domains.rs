@@ -1,7 +1,7 @@
 //! Controller pinmux, low-power wake, boot order, and I2C address checks, driven entirely by
 //! the controller catalog.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -9,13 +9,15 @@ use serde_json::{Value, json};
 use crate::contract::diagnostic::{Diagnostic, Location};
 use crate::ir::device_model::{DeviceModel, McuCatalog};
 use crate::ir::loader::LoadedDesign;
-use crate::ir::model::{ControllerConfig, ControllerSignalSpec, VerificationMode};
+use crate::ir::model::{ControllerConfig, ControllerSignalSpec, I2cBusSpec, VerificationMode};
 use crate::ir::netlist::NetlistGraph;
 use crate::ir::truth::{ComponentTruth, PinTruth};
 use crate::verify::CheckTracker;
 use crate::verify::circuit::Circuit;
 
 const SDA_HOLD_MIN_NS: u32 = 100;
+/// Share of the declared SDA hold time that the timing register must provide.
+const SDA_HOLD_SHARE: f64 = 0.5;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct PinmuxSummary {
@@ -132,8 +134,48 @@ fn check_i2c_buses(design: &LoadedDesign, tr: &mut CheckTracker) {
                 .with_measured(f64::from(ns), f64::from(SDA_HOLD_MIN_NS)),
             );
         }
+        errs.extend(check_timing_register(bus));
     }
     tr.section("FW-BUS-ADDRESSES", errs);
+}
+
+/// SDA hold time in nanoseconds that a timing register value gives: `(PRESC + 1) * SDADEL` kernel
+/// clock periods.
+fn register_hold_ns(value: u32, kernel_clock_mhz: f64) -> f64 {
+    let (presc, sdadel) = ((value >> 28) & 0xF, (value >> 16) & 0xF);
+    f64::from((presc + 1) * sdadel) * 1000.0 / kernel_clock_mhz
+}
+
+/// The register value that firmware will load must itself give the hold time the bus needs.
+fn check_timing_register(bus: &I2cBusSpec) -> Option<Diagnostic> {
+    let raw = bus.timingr_hex.as_deref()?;
+    let fail = |msg: String| boot(format!("I2C bus `{}` timing register: {msg}", bus.bus_id));
+    let text = raw.trim();
+    let digits = text
+        .strip_prefix("0x")
+        .or_else(|| text.strip_prefix("0X"))
+        .unwrap_or(text);
+    let Ok(value) = u32::from_str_radix(digits, 16) else {
+        return Some(fail(format!("`{raw}` is not a 32-bit hex value")));
+    };
+    if !(bus.kernel_clock_mhz > 0.0 && bus.kernel_clock_mhz.is_finite()) {
+        return Some(fail(format!(
+            "kernel clock {} MHz is not valid",
+            bus.kernel_clock_mhz
+        )));
+    }
+    let hold = register_hold_ns(value, bus.kernel_clock_mhz);
+    let declared = bus
+        .sda_hold_ns
+        .map_or(0.0, |ns| f64::from(ns) * SDA_HOLD_SHARE);
+    let need = f64::from(SDA_HOLD_MIN_NS).max(declared);
+    // A zero SDADEL field gives zero hold time, which is always below the minimum.
+    (hold < need).then(|| {
+        fail(format!(
+            "`{raw}` holds SDA for {hold:.0} ns; this bus needs {need:.0} ns"
+        ))
+        .with_measured(hold, need)
+    })
 }
 
 /// Interrupt line number of a pin such as `<prefix><port><number>`.
@@ -312,10 +354,93 @@ fn check_netlist(ckt: &Circuit<'_>, cc: &ControllerConfig) -> Vec<Diagnostic> {
             cc.mcu_mpn
         ))];
     };
-    cc.signals
+    let mut errs: Vec<Diagnostic> = cc
+        .signals
         .iter()
         .filter_map(|s| check_signal(ckt, mcu, s))
+        .collect();
+    errs.extend(check_undeclared_pins(ckt, mcu, cc));
+    errs
+}
+
+/// Every wired function pin of the controller must be declared, or firmware would never learn
+/// that the net exists. Supply, reset, debug, crystal, and boot-strap pins have fixed functions.
+fn check_undeclared_pins(ckt: &Circuit<'_>, mcu: usize, cc: &ControllerConfig) -> Vec<Diagnostic> {
+    let part = ckt.parts[mcu];
+    let (
+        Some(truth),
+        Some(DeviceModel::Mcu {
+            vdd_pins,
+            vcap_pins,
+            reset_pin,
+            swd_pins,
+            ..
+        }),
+    ) = (part.truth, part.model)
+    else {
+        return Vec::new(); // Pin parity and model coverage already report these.
+    };
+    let declared: BTreeSet<&str> = cc
+        .signals
+        .iter()
+        .filter_map(|s| truth_pin(truth, &s.pin))
+        .map(|p| p.pin_id.as_str())
+        .collect();
+    let fixed: BTreeSet<&str> = vdd_pins
+        .iter()
+        .chain(vcap_pins)
+        .chain(reset_pin)
+        .chain(swd_pins)
+        .map(String::as_str)
+        .collect();
+    truth
+        .pins
+        .iter()
+        .filter(|p| {
+            let name = p.name.to_ascii_uppercase();
+            matches!(
+                p.direction.as_str(),
+                "bidir" | "input" | "output" | "open_drain"
+            ) && !name.contains("OSC")
+                && !name.contains("BOOT")
+        })
+        .filter(|p| !fixed.contains(p.pin_id.as_str()) && !declared.contains(p.pin_id.as_str()))
+        .filter_map(|p| Some((p, part.inst.pins.get(&p.pin_id)?)))
+        .map(|(p, net)| {
+            pinmux(format!(
+                "{}.{} ({}) is wired to `{net}` but controller_config declares no signal for it",
+                ckt.refdes(mcu),
+                p.pin_id,
+                p.name
+            ))
+            .with_location(Location {
+                refdes: Some(ckt.refdes(mcu).to_string()),
+                net: Some(net.clone()),
+                ..Default::default()
+            })
+        })
         .collect()
+}
+
+/// Whether `net` is the net that a signal names: its explicit `net`, or else `<PREFIX>_<SIGNAL>`
+/// or `<SIGNAL>`. Letter case and punctuation do not matter; polarity suffixes do.
+fn net_matches(net: &str, s: &ControllerSignalSpec, prefix: &str) -> bool {
+    if let Some(want) = &s.net {
+        return net == want;
+    }
+    let normal = |t: &str| -> String {
+        t.chars()
+            .map(|c| {
+                if c.is_ascii_alphanumeric() {
+                    c.to_ascii_uppercase()
+                } else {
+                    '_'
+                }
+            })
+            .collect()
+    };
+    let (net, signal) = (normal(net), normal(&s.signal));
+    net == signal || net == format!("{}_{signal}", normal(prefix))
 }
 
 fn check_signal(ckt: &Circuit<'_>, mcu: usize, s: &ControllerSignalSpec) -> Option<Diagnostic> {
@@ -338,6 +463,21 @@ fn check_signal(ckt: &Circuit<'_>, mcu: usize, s: &ControllerSignalSpec) -> Opti
     if ckt.is_gnd(node) || !ckt.rails_at[node].is_empty() {
         return Some(
             pinmux(format!("{who} is shorted to `{label}`")).with_location(here(Some(label))),
+        );
+    }
+    // Compare the net on the pin itself: a merged node label could hide a swapped wire.
+    let wired = &ckt.parts[mcu].inst.pins[&pin.pin_id];
+    let prefix = &ckt.design.manifest.fw_header_prefix;
+    if !net_matches(wired, s, prefix) {
+        let want = s
+            .net
+            .clone()
+            .unwrap_or_else(|| format!("{prefix}_{}", s.signal).to_ascii_uppercase());
+        return Some(
+            pinmux(format!(
+                "{who} is wired to `{wired}`, not to its declared net `{want}`"
+            ))
+            .with_location(here(Some(wired.clone()))),
         );
     }
     if let Some(role) = &s.expected_net_role

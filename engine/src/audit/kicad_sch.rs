@@ -1,11 +1,11 @@
-//! Legibility audit of a `.kicad_sch` page: everything sits inside the A3 frame and no two
-//! symbols or sheets overlap.
+//! Legibility audit of a `.kicad_sch` page: everything visible sits inside the A3 frame, no two
+//! symbols or sheets overlap, and no net label lies on a part that it does not belong to.
 
 use std::collections::BTreeMap;
 
 use serde_json::json;
 
-use crate::audit::geometry::{Bounds, Point};
+use crate::audit::geometry::{Bounds, Point, point_segment_distance};
 use crate::audit::sexpr::{Sexp, parse_sexp};
 use crate::audit::{AUDIT_TOOL, finding};
 use crate::contract::diagnostic::{Diagnostic, DiagnosticCode, Location, VerifierReport};
@@ -18,6 +18,10 @@ pub const A3_FRAME: Bounds = Bounds {
     y1: 285.0,
 };
 const DEFAULT_TEXT_MM: f64 = 1.27;
+/// Height of a global label with its outline, in text heights.
+const LABEL_HEIGHT: f64 = 1.75;
+/// Points closer than this are connected.
+const SNAP_MM: f64 = 0.01;
 /// Deepest `(extends ...)` chain followed in the symbol library.
 const MAX_EXTENDS: usize = 8;
 
@@ -29,6 +33,7 @@ pub fn label_width_mm(text: &str, size_mm: f64) -> f64 {
 struct Placed {
     name: String,
     body: Bounds,
+    pins: Vec<Point>,
     is_sheet: bool,
 }
 
@@ -56,6 +61,16 @@ impl Pose {
             px = -px;
         }
         (self.at.0 + px, self.at.1 - py)
+    }
+
+    /// Pose of a sheet, whose properties turn with nothing but their own angle.
+    fn upright() -> Self {
+        Self {
+            at: (0.0, 0.0),
+            turns: 0,
+            mirror_x: false,
+            mirror_y: false,
+        }
     }
 }
 
@@ -191,6 +206,24 @@ impl Frame {
         );
     }
 
+    /// Every property that is drawn. Its position is on the page, but the text turns with its
+    /// symbol.
+    fn require_properties(&mut self, node: &Sexp, owner: &str, pose: &Pose) -> Result<(), String> {
+        for prop in node.children("property") {
+            let (key, text) = (prop.atom(1).unwrap_or("?"), prop.atom(2).unwrap_or(""));
+            if text.is_empty() || is_hidden(prop) {
+                continue;
+            }
+            let what = format!("property `{key}` of {owner}");
+            let bounds = need(
+                property_bounds(prop, text, pose),
+                &format!("{what} has no position"),
+            )?;
+            self.require(&what, bounds, None);
+        }
+        Ok(())
+    }
+
     fn require_point(&mut self, what: &str, p: Point, refdes: Option<&str>) {
         let b = Bounds {
             x0: p.0,
@@ -238,7 +271,9 @@ pub fn audit_kicad_sch_str(text: &str) -> Result<VerifierReport, String> {
             let what = format!("pin {refdes}.{number}");
             frame.require_point(&what, pose.apply(*at), Some(refdes));
         }
+        frame.require_properties(sym, &format!("symbol {refdes}"), &pose)?;
         pin_count += shape.pins.len();
+        let pins = shape.pins.iter().map(|(_, p)| pose.apply(*p)).collect();
         let outline = if shape.body.is_empty() {
             shape.pins.iter().map(|(_, p)| *p).collect()
         } else {
@@ -250,6 +285,7 @@ pub fn audit_kicad_sch_str(text: &str) -> Result<VerifierReport, String> {
         placed.push(Placed {
             name: format!("symbol {refdes} (unit {unit})"),
             body,
+            pins,
             is_sheet: false,
         });
     }
@@ -274,21 +310,39 @@ pub fn audit_kicad_sch_str(text: &str) -> Result<VerifierReport, String> {
             x1: x + w,
             y1: y + h,
         };
-        frame.require(&format!("sheet `{name}`"), body, None);
+        let owner = format!("sheet `{name}`");
+        frame.require(&owner, body, None);
+        frame.require_properties(sheet, &owner, &Pose::upright())?;
+        let mut pins = Vec::new();
+        for pin in sheet.children("pin") {
+            let text = pin.atom(1).unwrap_or("?");
+            let what = format!("pin `{text}` of {owner}");
+            // The angle of a sheet pin points out of the sheet, and its text runs inwards.
+            let bounds = label_bounds(pin, text, 180.0);
+            frame.require(
+                &what,
+                need(bounds, &format!("{what} has no position"))?,
+                None,
+            );
+            pins.extend(pin.child_xy("at"));
+        }
         placed.push(Placed {
             name: format!("sheet `{name}`"),
             body,
+            pins,
             is_sheet: true,
         });
     }
-    let mut wires = 0usize;
+    let mut wires: Vec<Vec<Point>> = Vec::new();
     for wire in ["wire", "bus"].into_iter().flat_map(|k| root.children(k)) {
-        wires += 1;
         let pts = need(wire.child("pts"), "a wire has no points")?;
+        let mut points = Vec::new();
         for p in pts.children("xy") {
             let at = need(p.num(1).zip(p.num(2)), "a wire has a bad point")?;
             frame.require_point("wire endpoint", at, None);
+            points.push(at);
         }
+        wires.push(points);
     }
     let mut labels = 0usize;
     for kind in ["global_label", "hierarchical_label", "label"] {
@@ -297,15 +351,20 @@ pub fn audit_kicad_sch_str(text: &str) -> Result<VerifierReport, String> {
             let text = label.atom(1).unwrap_or("?");
             let what = format!("{kind} `{text}`");
             let bounds = need(
-                label_bounds(label, text),
+                label_bounds(label, text, 0.0),
                 &format!("{what} has no position"),
             )?;
             frame.require(&what, bounds, None);
+            // Plain labels lie on wires; the other kinds are boxes that hide what is below.
+            if kind != "label" {
+                let anchor = need(label.child_xy("at"), &format!("{what} has no position"))?;
+                check_label(&what, bounds, anchor, &placed, &wires, &mut frame.errors);
+            }
         }
     }
 
     // A blank page would pass every other rule without proving anything.
-    if placed.is_empty() && wires == 0 && labels == 0 {
+    if placed.is_empty() && wires.is_empty() && labels == 0 {
         frame.errors.push(Diagnostic::error(
             "PINOUT_UNVERIFIED",
             "empty schematic: nothing is drawn on the page",
@@ -316,7 +375,7 @@ pub fn audit_kicad_sch_str(text: &str) -> Result<VerifierReport, String> {
         "symbols": symbol_count,
         "sheets": placed.len() - symbol_count,
         "pins": pin_count,
-        "wires": wires,
+        "wires": wires.len(),
         "labels": labels,
     });
     Ok(VerifierReport::build(
@@ -329,23 +388,102 @@ pub fn audit_kicad_sch_str(text: &str) -> Result<VerifierReport, String> {
     ))
 }
 
-/// Label text runs away from its anchor: right at 0 degrees, up at 90, left at 180, down at 270.
-fn label_bounds(label: &Sexp, text: &str) -> Option<Bounds> {
-    let at = label.child("at")?;
-    let (x, y) = at.num(1).zip(at.num(2))?;
-    let size = label
-        .child("effects")
+fn text_size(node: &Sexp) -> f64 {
+    node.child("effects")
         .and_then(|e| e.child("font"))
         .and_then(|f| f.child_xy("size"))
-        .map_or(DEFAULT_TEXT_MM, |(h, _)| h);
-    let w = label_width_mm(text, size);
-    let end = match (at.num(3).unwrap_or(0.0).rem_euclid(360.0) / 90.0).round() as u32 % 4 {
-        1 => (x, y - w),
-        2 => (x - w, y),
-        3 => (x, y + w),
-        _ => (x + w, y),
+        .map_or(DEFAULT_TEXT_MM, |(h, _)| h)
+}
+
+/// KiCad writes `hide` or `(hide yes)`, in the property itself or in its effects.
+fn is_hidden(prop: &Sexp) -> bool {
+    [Some(prop), prop.child("effects")]
+        .into_iter()
+        .flatten()
+        .any(|n| {
+            // The first two words of a property are its name and value.
+            let words = n.as_list().unwrap_or(&[]).iter().filter_map(Sexp::as_atom);
+            let skip = if n.head() == Some("property") { 3 } else { 1 };
+            words.skip(skip).any(|w| w == "hide")
+                || n.child_atom("hide").is_some_and(|v| v == "yes")
+        })
+}
+
+fn property_bounds(prop: &Sexp, text: &str, pose: &Pose) -> Option<Bounds> {
+    let at = prop.child("at")?;
+    let anchor = at.num(1).zip(at.num(2))?;
+    let size = text_size(prop);
+    let w = text.chars().count() as f64 * size;
+    let justify = prop.child("effects").and_then(|e| e.child("justify"));
+    let has = |word: &str| justify.is_some_and(|j| j.has_word(word));
+    let span = |low: bool, high: bool, len: f64| match (low, high) {
+        (true, _) => (0.0, len),
+        (_, true) => (-len, 0.0),
+        _ => (-len / 2.0, len / 2.0),
     };
-    Bounds::of([(x, y), end])
+    let (x0, x1) = span(has("left"), has("right"), w);
+    let (y0, y1) = span(has("bottom"), has("top"), size);
+    let own = Pose {
+        turns: (at.num(3).unwrap_or(0.0).rem_euclid(360.0) / 90.0).round() as u32 % 4,
+        ..Pose::upright()
+    };
+    let turn = Pose {
+        at: anchor,
+        ..*pose
+    };
+    // `apply` flips Y for the page, so flip back between the two turns.
+    Bounds::of([(x0, y0), (x1, y1)].into_iter().map(|p| {
+        let (x, y) = own.apply(p);
+        turn.apply((x, -y))
+    }))
+}
+
+/// Label text runs away from its anchor: right at 0 degrees, up at 90, left at 180, down at 270.
+fn label_bounds(label: &Sexp, text: &str, turn_deg: f64) -> Option<Bounds> {
+    let at = label.child("at")?;
+    let (x, y) = at.num(1).zip(at.num(2))?;
+    let size = text_size(label);
+    let (w, h) = (label_width_mm(text, size), LABEL_HEIGHT * size / 2.0);
+    let deg = (at.num(3).unwrap_or(0.0) + turn_deg).rem_euclid(360.0);
+    let corners = match (deg / 90.0).round() as u32 % 4 {
+        1 => [(x - h, y - w), (x + h, y)],
+        2 => [(x - w, y - h), (x, y + h)],
+        3 => [(x - h, y), (x + h, y + w)],
+        _ => [(x, y - h), (x + w, y + h)],
+    };
+    Bounds::of(corners)
+}
+
+/// A label may touch only the part it names a pin of, directly or through one wire.
+fn check_label(
+    what: &str,
+    bounds: Bounds,
+    anchor: Point,
+    placed: &[Placed],
+    wires: &[Vec<Point>],
+    errors: &mut Vec<Diagnostic>,
+) {
+    let mut reach = vec![anchor];
+    for wire in wires {
+        let on = |w: &[Point]| point_segment_distance(anchor, w[0], w[1]) < SNAP_MM;
+        if wire.windows(2).any(on) {
+            reach.extend(wire);
+        }
+    }
+    let near = |a: Point, b: Point| (a.0 - b.0).hypot(a.1 - b.1) < SNAP_MM;
+    for part in placed {
+        let owns = part.pins.iter().any(|p| reach.iter().any(|r| near(*p, *r)));
+        if !owns && part.body.overlaps(&bounds) {
+            errors.push(finding(
+                DiagnosticCode::DrcError,
+                format!("{what} lies on {}, which it does not belong to", part.name),
+                Location {
+                    bbox_mm: Some([bounds.x0, bounds.y0, 0.0, bounds.x1, bounds.y1, 0.0]),
+                    ..Default::default()
+                },
+            ));
+        }
+    }
 }
 
 fn check_overlaps(placed: &[Placed], errors: &mut Vec<Diagnostic>) {

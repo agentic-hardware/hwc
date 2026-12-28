@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::TempDir;
+use common::{TempDir, assert_clean, assert_fails, pd_node, pd_node_dir};
 use hwc_engine::audit::geometry::{RoundRect, arc_points, segment_distance};
 use hwc_engine::audit::kicad_net::audit_netlist_str;
 use hwc_engine::audit::kicad_pcb::audit_kicad_pcb_str;
@@ -12,6 +12,10 @@ use hwc_engine::audit::kicad_sch::audit_kicad_sch_str;
 use hwc_engine::audit::sexpr::{parse_sexp, quote};
 use hwc_engine::audit::{PcbLimits, audit_by_extension};
 use hwc_engine::contract::diagnostic::DiagnosticCode;
+use hwc_engine::emit::{EmitError, emit_all};
+use hwc_engine::ir::loader::load_design;
+use hwc_engine::mutate::run_mutation_suite;
+use hwc_engine::spice::bind::spice_number;
 use hwc_engine::spice::{apply_override, deck_paths, fault_override, run_spice};
 
 // ---- S-expressions ----
@@ -223,7 +227,7 @@ fn page(paper: &str, at: &[(f64, f64)], extra: &str) -> Vec<DiagnosticCode> {
         .iter()
         .enumerate()
         .map(|(i, (x, y))| {
-            format!("(symbol (lib_id \"l:S\") (at {x} {y} 0) (unit 1) (property \"Reference\" \"U{i}\"))")
+            format!("(symbol (lib_id \"l:S\") (at {x} {y} 0) (unit 1) (property \"Reference\" \"U{i}\" (at {x} {y} 0)))")
         })
         .collect();
     let text = format!(
@@ -264,7 +268,7 @@ fn schematic_audit_finds_overlaps_and_off_page_items() {
         page(
             a3,
             &one,
-            "(sheet (at 390 20) (size 30 10) (property \"Sheetname\" \"s\"))"
+            "(sheet (at 390 20) (size 30 10) (property \"Sheetname\" \"s\" (at 60 70 0)))"
         ),
         [Overflow]
     );
@@ -272,7 +276,7 @@ fn schematic_audit_finds_overlaps_and_off_page_items() {
         page(
             a3,
             &one,
-            "(sheet (at 52 52) (size 30 10) (property \"Sheetname\" \"s\"))"
+            "(sheet (at 52 52) (size 30 10) (property \"Sheetname\" \"s\" (at 60 70 0)))"
         ),
         [DrcError]
     );
@@ -305,7 +309,7 @@ fn schematic_audit_applies_rotation_and_rejects_empty_pages() {
         format!(
             "(kicad_sch (paper \"A3\") (lib_symbols (symbol \"l:S\" (symbol \"S_1_1\" \
              (rectangle (start -20 2) (end 20 -2))))) \
-             (symbol (lib_id \"l:S\") (at 20 100 {deg}) (unit 1) (property \"Reference\" \"U1\")))"
+             (symbol (lib_id \"l:S\") (at 20 100 {deg}) (unit 1) (property \"Reference\" \"U1\" (at 20 100 0))))"
         )
     };
     assert_eq!(audit_kicad_sch_str(&rotated(0)).unwrap().exit_code(), 3);
@@ -365,9 +369,11 @@ fn runner_judges_verdicts_controls_and_simulator_errors() {
     use std::process::Command;
 
     let dir = TempDir::new();
-    // Prints every `* say:` line whose value matches the current `.param x=` value.
-    let sim = "#!/bin/sh\nx=$(sed -n 's/^\\.param x=//p' \"$2\")\nsed -n \"s/^\\* say $x: //p\" \"$2\"\n\
-               grep -q \"^\\* rc $x: \" \"$2\" && exit \"$(sed -n \"s/^\\* rc $x: //p\" \"$2\")\"\nexit 0\n";
+    // Prints every `* say:` line whose value matches the current `.param x=` value. The runner
+    // must pass `-n -b <deck>`, so the user's start-up file cannot change the result.
+    let sim = "#!/bin/sh\n[ \"$1 $2\" = \"-n -b\" ] || exit 9\n\
+               x=$(sed -n 's/^\\.param x=//p' \"$3\")\nsed -n \"s/^\\* say $x: //p\" \"$3\"\n\
+               grep -q \"^\\* rc $x: \" \"$3\" && exit \"$(sed -n \"s/^\\* rc $x: //p\" \"$3\")\"\nexit 0\n";
     dir.write("sim.sh", sim);
     let sim = dir.path().join("sim.sh");
     std::fs::set_permissions(&sim, std::fs::Permissions::from_mode(0o755)).unwrap();
@@ -384,42 +390,176 @@ fn runner_judges_verdicts_controls_and_simulator_errors() {
             .unwrap();
         out.status.code().unwrap()
     };
-    assert_eq!(run("good", "* say 1: PASS: a\n* say 2: FAIL: a\n"), 0);
-    assert_eq!(run("exit_code_control", "* say 1: PASS: a\n* rc 2: 1\n"), 0);
-    assert_eq!(run("no_verdict", "* say 2: FAIL: a\n"), 3);
-    assert_eq!(
-        run(
-            "both",
-            "* say 1: PASS: a\n* say 1: FAIL: b\n* say 2: FAIL: a\n"
+    let pass = "* say 1: PASS: a\n";
+    let fail = "* say 2: FAIL: a\n* rc 2: 1\n";
+    assert_eq!(run("good", &format!("{pass}{fail}")), 0);
+    let bad = [
+        ("no_verdict", fail.to_string()),
+        ("both", format!("{pass}* say 1: FAIL: b\n{fail}")),
+        ("error", format!("{pass}* say 1: Error: x\n{fail}")),
+        ("bad_exit", format!("{pass}* rc 1: 1\n{fail}")),
+        ("toothless", format!("{pass}* say 2: PASS: a\n")),
+        // A control proves something only when the deck itself reports the failure, exits with
+        // 1, passes nothing, and the simulator had no trouble.
+        ("silent_control", format!("{pass}* rc 2: 1\n")),
+        ("control_exit_0", format!("{pass}* say 2: FAIL: a\n")),
+        (
+            "control_exit_2",
+            format!("{pass}* say 2: FAIL: a\n* rc 2: 2\n"),
         ),
-        3
-    );
-    assert_eq!(
-        run(
-            "error",
-            "* say 1: PASS: a\n* say 1: Error: x\n* say 2: FAIL: a\n"
+        ("control_partial", format!("{pass}* say 2: PASS: b\n{fail}")),
+        (
+            "control_crash",
+            format!("{pass}* say 2: Error: x\n* rc 2: 1\n"),
         ),
-        3
-    );
-    assert_eq!(
-        run(
-            "bad_exit",
-            "* say 1: PASS: a\n* rc 1: 1\n* say 2: FAIL: a\n"
+        (
+            "control_variable",
+            format!("{pass}* say 2: no such variable v\n{fail}"),
         ),
-        3
-    );
-    assert_eq!(run("toothless", "* say 1: PASS: a\n* say 2: PASS: a\n"), 3);
-    assert_eq!(
-        run(
-            "crashed_control",
-            "* say 1: PASS: a\n* say 2: Error: x\n* rc 2: 1\n"
+        (
+            "control_parser",
+            format!("{pass}* say 2: PPerror: x\n{fail}"),
         ),
-        3
-    );
+        (
+            "control_syntax",
+            format!("{pass}* say 2: Syntax error: x\n{fail}"),
+        ),
+    ];
+    for (name, body) in &bad {
+        assert_eq!(run(name, body), 3, "{name}");
+    }
+    // Next to a design, a deck must also use the values of the fitted parts.
+    let design = std::fs::read_to_string(pd_node_dir().path().join("design.toml")).unwrap();
+    for (name, value, want) in [("bound", "100k", 0), ("drifted", "90k", 3)] {
+        for file in ["budget.toml", "stackup.toml", "power_safety.toml"] {
+            let text = std::fs::read_to_string(pd_node_dir().path().join(file)).unwrap();
+            dir.write(&format!("{name}/{file}"), &text);
+        }
+        dir.write(&format!("{name}/design.toml"), &design);
+        let bind = format!("* @hwc-bind: rtop=R21.r_ohm\n.param rtop={value}\n");
+        assert_eq!(run(name, &format!("{bind}{pass}{fail}")), want, "{name}");
+    }
     let left = std::fs::read_dir(dir.path())
         .unwrap()
         .flatten()
         .filter(|e| e.file_name().to_string_lossy().starts_with("hwc-spice-"))
         .count();
     assert_eq!(left, 0, "temporary directories remain");
+}
+
+// ---- Round 1: decks belong to the design ----
+
+fn deck(value: &str, target: &str) -> String {
+    format!("* title\n* @hwc-bind: rtop={target}\n.param rtop={value}\n.end\n")
+}
+
+#[test]
+fn deck_parameters_must_match_the_fitted_parts() {
+    let with = |value: &str, target: &str| {
+        let mut d = pd_node();
+        d.spice_decks
+            .insert("a.cir".to_string(), deck(value, target));
+        d
+    };
+    for good in ["100k", "100K", "0.1Meg", "1e5", "100000"] {
+        assert_clean(&with(good, "R21.r_ohm"));
+    }
+    assert_clean(&with("10u", "C21.c_uf"));
+    assert_clean(&with("1", "R21.tol_pct"));
+    for (value, target) in [
+        ("100", "R21.r_ohm"),
+        ("100m", "R21.r_ohm"),
+        ("101k", "R21.r_ohm"),
+        ("10n", "C21.c_uf"),
+        ("100k", "R999.r_ohm"),
+        ("100k", "R21.volts"),
+        ("100k", "C21.r_ohm"),
+        ("{x}", "R21.r_ohm"),
+        ("100k", "R21"),
+    ] {
+        assert_fails(
+            &with(value, target),
+            "SPICE-DECK-BINDINGS",
+            "DTS_NETLIST_DRIFT",
+        );
+    }
+}
+
+#[test]
+fn spice_numbers_follow_the_scale_suffixes() {
+    for (text, want) in [
+        ("4.7k", 4_700.0),
+        ("4.7K", 4_700.0),
+        ("1Meg", 1e6),
+        ("1MEG", 1e6),
+        ("1m", 1e-3),
+        ("1M", 1e-3),
+        ("4.7uF", 4.7e-6),
+        ("10n", 1e-8),
+        ("390p", 3.9e-10),
+        ("2f", 2e-15),
+        ("1e-6", 1e-6),
+        ("-3", -3.0),
+    ] {
+        let got = spice_number(text).unwrap();
+        assert!((got / want - 1.0).abs() < 1e-12, "{text} gave {got}");
+    }
+    for bad in ["", "k", "{a}", "1.2.3"] {
+        assert!(spice_number(bad).is_none(), "`{bad}` was accepted");
+    }
+}
+
+/// Decks are read once with the design, so the hash, the checks, and the bundle all agree.
+#[test]
+fn decks_are_hashed_and_emitted_from_the_loaded_design() {
+    let dir = pd_node_dir();
+    let bare = load_design(dir.path()).unwrap();
+    let text = deck("100k", "R21.r_ohm");
+    dir.write("spice/a.cir", &text);
+    let loaded = load_design(dir.path()).unwrap();
+    assert_ne!(bare.design_sha256, loaded.design_sha256);
+    assert_eq!(loaded.spice_decks["a.cir"], text);
+    // Later edits on disk do not reach a bundle of the loaded design.
+    dir.write("spice/a.cir", "* tampered\n");
+    dir.write("spice/b.cir", "* added\n");
+    let out = TempDir::new();
+    let files = emit_all(&loaded, out.path()).unwrap().files_written;
+    assert!(files.iter().any(|f| f == "spice/a.cir") && !files.iter().any(|f| f == "spice/b.cir"));
+    let emitted = std::fs::read_to_string(out.path().join("spice/a.cir")).unwrap();
+    // The bundle adds comment lines but keeps every line of the deck.
+    assert!(
+        text.lines().all(|l| emitted.lines().any(|e| e == l)),
+        "{emitted}"
+    );
+    assert!(emitted.contains(&loaded.design_sha256) && !emitted.contains("tampered"));
+    assert_ne!(
+        load_design(dir.path()).unwrap().design_sha256,
+        loaded.design_sha256
+    );
+}
+
+#[test]
+fn mutation_suite_renames_parts_in_decks_too() {
+    let mut d = pd_node();
+    d.spice_decks
+        .insert("a.cir".to_string(), deck("100k", "R21.r_ohm"));
+    let r = run_mutation_suite(&d, None);
+    assert!(r.ok, "{:#?}", r.invariances);
+}
+
+#[test]
+fn a_file_system_failure_is_an_input_output_error() {
+    let dir = pd_node_dir();
+    dir.write("blocked", "a file, not a directory");
+    let target = dir.path().join("blocked/out");
+    let d = load_design(dir.path()).unwrap();
+    assert!(matches!(emit_all(&d, &target), Err(EmitError::Io(_))));
+    let status = std::process::Command::new(env!("CARGO_BIN_EXE_hwc"))
+        .arg("emit")
+        .arg(dir.path())
+        .arg("--out")
+        .arg(&target)
+        .output()
+        .unwrap();
+    assert_eq!(status.status.code(), Some(2), "{status:?}");
 }

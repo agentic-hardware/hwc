@@ -1,7 +1,10 @@
 //! Runs a design's ngspice decks, and proves that each deck can fail.
 //!
 //! Every deck prints `PASS:` or `FAIL:`. A deck also names one bad parameter value in a
-//! `* @hwc-fault-override: <param>=<value>` comment; with that value the deck must fail.
+//! `* @hwc-fault-override: <param>=<value>` comment; with that value the deck must fail. A
+//! `* @hwc-bind: <param>=<refdes>.<field>` comment ties a parameter to a fitted part.
+
+pub mod bind;
 
 use std::env;
 use std::fs;
@@ -14,16 +17,22 @@ use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
+use crate::ir::loader::{LoadedDesign, load_design};
+
 const FAULT_TAG: &str = "@hwc-fault-override:";
 /// Longest run of one deck.
 const DECK_TIMEOUT: Duration = Duration::from_secs(300);
 /// Text that means the simulator did not do what the deck asked, whatever its exit code.
-const FATAL_TEXT: [&str; 4] = [
-    "Error:",
-    "PPerror",
+/// Compared without regard to letter case.
+const FATAL_TEXT: [&str; 5] = [
+    "error:",
+    "pperror",
+    "syntax error",
     "no such variable",
-    "Timestep too small",
+    "timestep too small",
 ];
+/// Exit code with which a deck reports that a limit was broken.
+const DECK_FAIL_CODE: i32 = 1;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct DeckResult {
@@ -254,7 +263,9 @@ fn run_deck(bin: &Path, deck_text: &str, source_dir: &Path) -> Result<RunOutput,
         .map_err(|e| format!("create a temporary log: {e}"))?;
     let clone = |f: &fs::File| f.try_clone().map_err(|e| format!("share a log: {e}"));
     // Output goes to a file, so a chatty deck cannot fill a pipe and hang.
+    // `-n` ignores the user's start-up file, so every machine runs the same simulation.
     let mut child = Command::new(bin)
+        .arg("-n")
         .arg("-b")
         .arg("deck.cir")
         .current_dir(&tmp.0)
@@ -306,30 +317,47 @@ fn run_problems(run: &RunOutput) -> Vec<String> {
     if !has_verdict(&run.text, "PASS:") {
         out.push("the deck printed no `PASS:` line".to_string());
     }
-    for bad in FATAL_TEXT {
-        if let Some(line) = run.text.lines().find(|l| l.contains(bad)) {
-            out.push(format!("simulator message: `{}`", line.trim()));
-        }
-    }
+    out.extend(simulator_error(&run.text).map(|l| format!("simulator message: `{l}`")));
     out
 }
 
-/// The control counts only if the deck itself rejected the fault. A simulator crash or a syntax
-/// error proves nothing about the deck's limits.
-fn control_verdict(run: &RunOutput) -> Result<(), String> {
-    if run.text.contains("FAIL:") {
-        return Ok(());
-    }
-    if run_problems(run).is_empty() {
-        return Err("the deck still passes with the fault in place".to_string());
-    }
-    if run.exit_code != Some(0) && !FATAL_TEXT.iter().any(|t| run.text.contains(t)) {
-        return Ok(());
-    }
-    Err("the faulted deck broke the simulator instead of reporting `FAIL:`".to_string())
+/// First line that reports a simulator problem. A deck's own verdict lines do not count.
+fn simulator_error(text: &str) -> Option<&str> {
+    text.lines().map(str::trim).find(|l| {
+        let lower = l.to_ascii_lowercase();
+        !l.starts_with("FAIL:") && FATAL_TEXT.iter().any(|t| lower.contains(t))
+    })
 }
 
-fn check_deck(bin: &Path, path: &Path, verify_controls: bool) -> DeckResult {
+/// The control counts only if the deck itself rejected the fault: a `FAIL:` line, no `PASS:`
+/// line, its own failure exit code, and no simulator problem that could explain the result.
+fn control_verdict(run: &RunOutput) -> Result<(), String> {
+    if let Some(line) = simulator_error(&run.text) {
+        return Err(format!("the faulted deck broke the simulator: `{line}`"));
+    }
+    if run.text.contains("PASS:") {
+        return Err("the deck still prints `PASS:` with the fault in place".to_string());
+    }
+    if !has_verdict(&run.text, "FAIL:") {
+        return Err("the faulted deck printed no `FAIL:` line".to_string());
+    }
+    if run.exit_code != Some(DECK_FAIL_CODE) {
+        let code = run
+            .exit_code
+            .map_or("a signal".to_string(), |c| format!("code {c}"));
+        return Err(format!(
+            "the faulted deck ended with {code}, not code {DECK_FAIL_CODE}"
+        ));
+    }
+    Ok(())
+}
+
+fn check_deck(
+    bin: &Path,
+    path: &Path,
+    design: Option<&LoadedDesign>,
+    verify_controls: bool,
+) -> DeckResult {
     let deck = path
         .file_name()
         .and_then(|n| n.to_str())
@@ -372,10 +400,15 @@ fn check_deck(bin: &Path, path: &Path, verify_controls: bool) -> DeckResult {
     let mut control_problems = Vec::new();
     let (nominal, control) = thread::scope(|s| {
         let c = verify_controls.then(|| s.spawn(|| control(&mut control_problems)));
-        let nominal = match run_deck(bin, &text, source_dir) {
+        let mut nominal = match run_deck(bin, &text, source_dir) {
             Ok(run) => run_problems(&run),
             Err(e) => vec![e],
         };
+        nominal.extend(
+            bind::problems(&text, design)
+                .into_iter()
+                .map(|p| format!("DTS_NETLIST_DRIFT: {p}")),
+        );
         (nominal, c.and_then(|h| h.join().ok().flatten()))
     });
     let passed = nominal.is_empty();
@@ -399,6 +432,8 @@ pub fn run_spice(design_dir: &Path, verify_controls: bool) -> Result<SpiceReport
         )));
     }
     let bin = resolve_ngspice().map_err(SpiceError::Io)?;
+    // Decks can be run on their own, so a missing design only matters to decks that bind to it.
+    let design = load_design(design_dir).ok();
     // Each deck uses up to two simulator processes.
     let cores = thread::available_parallelism().map_or(2, usize::from);
     let workers = cores.div_ceil(2).min(paths.len());
@@ -409,7 +444,7 @@ pub fn run_spice(design_dir: &Path, verify_controls: bool) -> Result<SpiceReport
                 s.spawn(|| {
                     let mut done = Vec::new();
                     while let Some(p) = paths.get(next.fetch_add(1, Ordering::Relaxed)) {
-                        done.push(check_deck(&bin, p, verify_controls));
+                        done.push(check_deck(&bin, p, design.as_ref(), verify_controls));
                     }
                     done
                 })

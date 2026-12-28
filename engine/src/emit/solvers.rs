@@ -1,7 +1,6 @@
 //! Solver decks, bill of materials, and the `.sculta-meta.json` v1.0 sidecar.
 
 use std::fmt::Write as _;
-use std::fs;
 
 use serde_json::{Value, json};
 
@@ -81,27 +80,23 @@ pub fn render_elmer_sif(design: &LoadedDesign, mechanics: &MechanicsSpec) -> Str
     s
 }
 
-/// Copies of `<design_dir>/spice/*.cir`, stamped with the design hash after the title line.
-pub(crate) fn render_spice_decks(design: &LoadedDesign) -> Result<Vec<Artifact>, String> {
-    let mut out = Vec::new();
-    for path in crate::spice::deck_paths(&design.root_dir)? {
-        let text =
-            fs::read_to_string(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
-        let name = path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or_default();
-        let (title, body) = text.split_once('\n').unwrap_or((text.as_str(), ""));
-        let id = design.manifest.design_id.replace(['\n', '\r'], " ");
-        out.push(Artifact::new(
-            format!("spice/{name}"),
-            format!(
-                "{title}\n{DECK_STAMP} {}\n* hwc design_id: {id}\n{body}",
-                design.design_sha256
-            ),
-        ));
-    }
-    Ok(out)
+/// The decks captured at load time, stamped with the design hash after the title line.
+pub(crate) fn render_spice_decks(design: &LoadedDesign) -> Vec<Artifact> {
+    let id = design.manifest.design_id.replace(['\n', '\r'], " ");
+    design
+        .spice_decks
+        .iter()
+        .map(|(name, text)| {
+            let (title, body) = text.split_once('\n').unwrap_or((text.as_str(), ""));
+            Artifact::new(
+                format!("spice/{name}"),
+                format!(
+                    "{title}\n{DECK_STAMP} {}\n* hwc design_id: {id}\n{body}",
+                    design.design_sha256
+                ),
+            )
+        })
+        .collect()
 }
 
 fn by_refdes(design: &LoadedDesign) -> Vec<&Instance> {

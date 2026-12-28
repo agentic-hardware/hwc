@@ -1,7 +1,7 @@
 //! Directed influence graph: where a signal can travel, through which resistance, and whether
 //! it conducts or merely controls.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::ir::device_model::DeviceModel;
 use crate::verify::circuit::{Circuit, Node};
@@ -56,13 +56,7 @@ impl<'c, 'a> Reach<'c, 'a> {
             tree,
             edges: vec![Vec::new(); ckt.node_count()],
         };
-        let sim = LogicSim {
-            ckt,
-            supply_nodes: &tree.supply_nodes,
-            powered: tree.live.clone(),
-            poles: BTreeMap::new(),
-            released: false,
-        };
+        let sim = LogicSim::new(ckt, &tree.supply_nodes, tree.live.clone());
         for i in 0..ckt.parts.len() {
             graph.add_part(&sim, i);
         }
@@ -170,8 +164,18 @@ impl<'c, 'a> Reach<'c, 'a> {
             Some(DeviceModel::Isolator {
                 channels,
                 i_off_supported,
+                en_pin,
+                sel_pin,
                 ..
             }) => {
+                // Whoever switches a channel decides what both of its ends see.
+                let ends: Vec<String> = channels
+                    .iter()
+                    .flat_map(|c| [c.a.clone(), c.b.clone()])
+                    .collect();
+                for pin in [en_pin, sel_pin].into_iter().flatten() {
+                    self.link(i, one(pin), &ends, Kind::Control);
+                }
                 let kind = if *i_off_supported {
                     Kind::Isolated
                 } else {
@@ -233,8 +237,11 @@ impl<'c, 'a> Reach<'c, 'a> {
     pub fn search(&self, starts: impl IntoIterator<Item = Node>, scope: Scope) -> ReachMap {
         let mut best: ReachMap = BTreeMap::new();
         let mut queue: Vec<(Node, bool)> = Vec::new();
+        // Supplies that the search started on or gained control of.
+        let mut owned_supplies: BTreeSet<Node> = BTreeSet::new();
         for n in starts {
             best.insert(n, (0.0, None));
+            owned_supplies.insert(n);
             queue.push((n, true));
         }
         while let Some((node, owned)) = queue.pop() {
@@ -250,9 +257,12 @@ impl<'c, 'a> Reach<'c, 'a> {
                 }
                 // Rails pass control downstream; signals do so only through real inputs.
                 let total = if control { 0.0 } else { ohm + e.ohm };
-                let gains_supply = control && self.tree.supply_nodes.contains(&e.to);
+                // Control counts even when a wire already reached the supply at zero ohm.
+                let gains_supply = control
+                    && self.tree.supply_nodes.contains(&e.to)
+                    && owned_supplies.insert(e.to);
                 let better = best.get(&e.to).is_none_or(|(b, _)| total < *b);
-                if better || (gains_supply && best[&e.to].0 > 0.0) {
+                if better || gains_supply {
                     best.insert(e.to, (total, Some(node)));
                     queue.push((e.to, control));
                 }

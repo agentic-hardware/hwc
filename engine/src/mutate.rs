@@ -1,8 +1,9 @@
-//! Proves that the verifiers catch real defects: 24 planted defects and 3 invariances.
+//! Proves that the verifiers catch real defects: 24 planted defects and up to 3 invariances.
 
 mod defects;
 mod edit;
 
+use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
@@ -11,6 +12,8 @@ use serde::Serialize;
 use crate::contract::denominator::{DenominatorManifest, WaivedItem};
 use crate::ir::loader::LoadedDesign;
 use crate::mutate::defects::{DEFECTS, Defect};
+use crate::spice::bind;
+use crate::verify::kill_switch::needs_kill_switch;
 use crate::verify::{VerifyOutput, verify_design};
 
 #[derive(Debug, Clone, Serialize)]
@@ -117,16 +120,16 @@ fn run_defects(base: &LoadedDesign) -> Vec<MutationOutcome> {
     done.into_iter().map(|(_, m)| m).collect()
 }
 
-/// Run the suite. `peer` is a second, unrelated product that must also verify clean.
+/// Run the suite. `peer` is a different product that must also verify clean.
 pub fn run_mutation_suite(base: &LoadedDesign, peer: Option<&LoadedDesign>) -> MutateReport {
     let baseline = verify_design(base);
     let baseline_clean = is_clean(&baseline);
     let mutations = run_defects(base);
-    let invariances = vec![
+    let mut invariances = vec![
         uniform_rename(base, &baseline, &mutations),
         denominator_completeness(base),
-        cross_product(base, &baseline, peer),
     ];
+    invariances.extend(cross_product(base, peer));
     let mutations_applicable = mutations.iter().filter(|m| m.applicable).count();
     let mutations_caught = mutations.iter().filter(|m| m.caught).count();
     let invariances_passed = invariances.iter().filter(|i| i.passed).count();
@@ -167,6 +170,7 @@ fn uniform_rename(
 ) -> InvarianceOutcome {
     let mut renamed = base.clone();
     let count = renamed.manifest.instances.len();
+    let mut names = BTreeMap::new();
     let mut keepouts: Vec<&mut String> = renamed
         .mechanics
         .iter_mut()
@@ -174,6 +178,7 @@ fn uniform_rename(
         .collect();
     for (i, inst) in renamed.manifest.instances.iter_mut().enumerate() {
         let new = format!("X{:05}", count - i);
+        names.insert(inst.refdes.clone(), new.clone());
         keepouts.retain_mut(|k| {
             let hit = **k == inst.refdes;
             if hit {
@@ -182,6 +187,9 @@ fn uniform_rename(
             !hit
         });
         inst.refdes = new;
+    }
+    for deck in renamed.spice_decks.values_mut() {
+        *deck = bind::rename(deck, &names);
     }
     let mut problems = Vec::new();
     let clean = verify_design(&renamed);
@@ -248,19 +256,39 @@ fn denominator_completeness(base: &LoadedDesign) -> InvarianceOutcome {
             }
         }),
     ];
-    let mut problems = Vec::new();
-    let mut tried = Vec::new();
-    for (name, present, remove) in removals {
-        if !present {
-            continue;
-        }
+    let mut trials: Vec<(String, LoadedDesign)> = Vec::new();
+    for (name, _, remove) in removals.into_iter().filter(|(_, present, _)| *present) {
         let mut d = base.clone();
         remove(&mut d);
+        trials.push((name.to_string(), d));
+    }
+    // Each required kill switch on its own: the others must not hide the gap.
+    for (i, ks) in base.manifest.kill_switches.iter().enumerate() {
+        let all = &base.manifest.kill_switches;
+        let sole = all
+            .iter()
+            .filter(|k| k.target_domain == ks.target_domain)
+            .count()
+            == 1;
+        let required = base
+            .manifest
+            .domains
+            .iter()
+            .any(|d| d.id == ks.target_domain && needs_kill_switch(d));
+        if sole && required {
+            let mut d = base.clone();
+            d.manifest.kill_switches.remove(i);
+            trials.push((format!("kill_switches.{}", ks.id), d));
+        }
+    }
+    let mut problems = Vec::new();
+    let mut tried = Vec::new();
+    for (name, d) in trials {
         let out = verify_design(&d);
-        tried.push(name);
         if out.manifest.summary.unknown_count == 0 || out.manifest.is_gate_clean() {
             problems.push(format!("removing `{name}` leaves nothing unknown"));
         }
+        tried.push(name);
     }
 
     let id = || vec!["REQ-1".to_string()];
@@ -315,31 +343,11 @@ fn denominator_completeness(base: &LoadedDesign) -> InvarianceOutcome {
     )
 }
 
-/// `INV-3`: a second product passes the same engine. Without a peer, the design checks itself.
-fn cross_product(
-    base: &LoadedDesign,
-    baseline: &VerifyOutput,
-    peer: Option<&LoadedDesign>,
-) -> InvarianceOutcome {
-    const ID: &str = "INV-3_CROSS_PRODUCT_GENERALITY";
-    let Some(peer) = peer else {
-        let again = verify_design(base);
-        let mut problems = Vec::new();
-        if !is_clean(baseline) || again.manifest != baseline.manifest {
-            problems.push("the design does not verify clean twice in a row".to_string());
-        }
-        return invariance(
-            ID,
-            problems,
-            "no peer design given; self-check only".to_string(),
-        );
-    };
+/// `INV-3`: a second, different product passes the same engine. Without one there is nothing to
+/// prove, so the invariance is left out rather than counted as passed.
+fn cross_product(base: &LoadedDesign, peer: Option<&LoadedDesign>) -> Option<InvarianceOutcome> {
+    let peer = peer.filter(|p| p.manifest.design_id != base.manifest.design_id)?;
     let mut problems = Vec::new();
-    if peer.manifest.design_id == base.manifest.design_id
-        || peer.design_sha256 == base.design_sha256
-    {
-        problems.push("the peer is the same product".to_string());
-    }
     let out = verify_design(peer);
     if !is_clean(&out) {
         let first = out.report.errors.first().map_or("", |e| e.message.as_str());
@@ -348,12 +356,12 @@ fn cross_product(
             peer.manifest.design_id, out.report.summary.errors, out.manifest.summary.unknown_count
         ));
     }
-    invariance(
-        ID,
+    Some(invariance(
+        "INV-3_CROSS_PRODUCT_GENERALITY",
         problems,
         format!(
             "peer `{}` passes {} checks",
             peer.manifest.design_id, out.manifest.summary.passed_count
         ),
-    )
+    ))
 }

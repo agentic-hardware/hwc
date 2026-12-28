@@ -35,6 +35,7 @@ const UNIT_MAX_PINS: usize = 160;
 const SHEET_W: f64 = 36.0 * GRID;
 const SHEET_H: f64 = 6.0 * GRID;
 const SHEET_PITCH_X: f64 = 42.0 * GRID;
+const SHEET_EXT: &str = ".kicad_sch";
 const SHEET_PITCH_Y: f64 = 14.0 * GRID;
 
 pub(crate) fn generator_mark() -> String {
@@ -472,7 +473,16 @@ fn render_root(
     root_uuid: &str,
     pages: &[(String, String)],
 ) -> Result<String, String> {
-    let columns = ((PAGE_X1 - PAGE_X0 - SHEET_W) / SHEET_PITCH_X) as usize + 1;
+    // Names can be wider than the box.
+    let widest = pages
+        .iter()
+        .map(|(stem, _)| {
+            let file = stem.chars().count() + SHEET_EXT.len();
+            (stem.chars().count() as f64 * TEXT_MM).max(file as f64 * LABEL_MM)
+        })
+        .fold(SHEET_W, f64::max);
+    let pitch_x = snap_up(widest + PITCH, GRID).max(SHEET_PITCH_X);
+    let columns = ((PAGE_X1 - PAGE_X0 - widest) / pitch_x) as usize + 1;
     let rows = ((PAGE_Y1 - PAGE_Y0 - SHEET_H) / SHEET_PITCH_Y) as usize + 1;
     if pages.len() > columns * rows {
         return Err(format!(
@@ -485,7 +495,7 @@ fn render_root(
     let mut s = page_header(design, root_uuid, project);
     let _ = writeln!(s, "  (lib_symbols)");
     for (i, (stem, uuid)) in pages.iter().enumerate() {
-        let x = PAGE_X0 + (i % columns) as f64 * SHEET_PITCH_X;
+        let x = PAGE_X0 + (i % columns) as f64 * pitch_x;
         let y = PAGE_Y0 + 2.0 * GRID + (i / columns) as f64 * SHEET_PITCH_Y;
         let _ = writeln!(
             s,
@@ -506,7 +516,7 @@ fn render_root(
         let _ = writeln!(
             s,
             "    (property \"Sheetfile\" {} (at {x:.2} {:.2} 0) (effects {} (justify left top)))",
-            quote(&format!("{stem}.kicad_sch")),
+            quote(&format!("{stem}{SHEET_EXT}")),
             y + SHEET_H + 0.6,
             font(LABEL_MM)
         );
@@ -587,7 +597,7 @@ pub(crate) fn render_pages(design: &LoadedDesign) -> Result<Vec<Artifact>, Strin
                 write_cell(&mut s, design, &ids, cell);
             }
             let _ = writeln!(s, ")");
-            files.push(Artifact::new(format!("schematic/{stem}.kicad_sch"), s));
+            files.push(Artifact::new(format!("schematic/{stem}{SHEET_EXT}"), s));
             index.push((stem, sheet_uuid));
         }
     }

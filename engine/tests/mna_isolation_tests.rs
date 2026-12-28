@@ -5,7 +5,8 @@
 mod common;
 
 use common::{
-    add, assert_clean, assert_fails, link, ntc, part, pd_node, resistor, set_model, wire,
+    add, add_signal, assert_clean, assert_fails, link, ntc, part, pd_node, resistor, set_model,
+    wire,
 };
 use hwc_engine::ir::device_model::{DeviceModel, SpdtPole};
 use hwc_engine::ir::loader::LoadedDesign;
@@ -78,7 +79,16 @@ fn with_second_pole(throw_net: &str) -> LoadedDesign {
 
 #[test]
 fn x1_second_pole_on_the_same_common_net_is_enumerated() {
-    assert_clean(&with_second_pole("GND"));
+    // A pole with a weak load does nothing; one that adds a rail defeats the cut, and one that
+    // adds ground shorts the rail of the first pole.
+    let mut loaded = with_second_pole("SPARE_THROW");
+    add(&mut loaded, "R90", "SPARE_THROW", "GND", resistor(10_000.0));
+    assert_clean(&loaded);
+    assert_fails(
+        &with_second_pole("GND"),
+        "PWR-DRIVER-CONTENTION",
+        "KILLSWITCH_BACKPOWER_PATH",
+    );
     assert_fails(
         &with_second_pole("V1V8"),
         "KS-",
@@ -296,7 +306,7 @@ fn x7_untrusted_gate_that_resets_the_controller_is_caught() {
 /// Divide a live rail down to an unused controller input through `top_ohm`.
 fn rail_sense(rail: &str, top_ohm: f64) -> LoadedDesign {
     let mut d = pd_node();
-    wire(&mut d, "U7", "20", "MCU_SENSE");
+    add_signal(&mut d, "20", "PA4", "MCU_SENSE");
     add(&mut d, "R90", rail, "MCU_SENSE", resistor(top_ohm));
     add(&mut d, "R91", "MCU_SENSE", "GND", resistor(top_ohm / 10.0));
     d

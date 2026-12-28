@@ -8,7 +8,7 @@ use serde_json::{Map, Value, json};
 use crate::contract::diagnostic::{Diagnostic, Location};
 use crate::ir::device_model::DeviceModel;
 use crate::ir::loader::LoadedDesign;
-use crate::ir::model::KillSwitchSpec;
+use crate::ir::model::{KillSwitchSpec, TrustDomain};
 use crate::verify::circuit::{Circuit, Node};
 use crate::verify::leakage;
 use crate::verify::logic::{Level, LogicSim, PoleKey, channel_flow, electronic_control};
@@ -29,16 +29,41 @@ fn on(ckt: &Circuit<'_>, node: Node) -> Location {
     }
 }
 
-/// Declaration checks shared by both modes.
+/// Domain classes whose untrusted silicon can spy or transmit, and so needs a physical switch.
+const SWITCHED_CLASSES: [&str; 6] = [
+    "baseband",
+    "wifi_bt",
+    "gnss",
+    "camera",
+    "microphone",
+    "sensors_av",
+];
+
+/// Whether a domain must have a kill switch, whatever the `[[kill_switches]]` list says.
+pub(crate) fn needs_kill_switch(dom: &TrustDomain) -> bool {
+    dom.requires_kill_switch
+        .unwrap_or(dom.untrusted && SWITCHED_CLASSES.contains(&dom.class.as_str()))
+}
+
+/// Declaration checks shared by both modes. The required switches come from the trust domains,
+/// so deleting a declaration leaves a visible gap in the denominator.
 pub fn verify_declared(design: &LoadedDesign, tr: &mut CheckTracker) {
     let m = &design.manifest;
-    if m.kill_switches.is_empty() {
-        if m.domains.iter().any(|d| d.class == "baseband") {
+    for dom in m.domains.iter().filter(|d| needs_kill_switch(d)) {
+        let id = format!("KS-DECL-{}", dom.id);
+        if m.kill_switches.iter().any(|ks| ks.target_domain == dom.id) {
+            tr.section(&id, Vec::new());
+        } else {
             tr.mark_unknown(
-                "KS-DECLARATIONS",
-                backpower("a baseband domain exists but no kill switch is declared".to_string()),
+                &id,
+                backpower(format!(
+                    "domain `{}` ({}) needs a kill switch but none is declared for it",
+                    dom.id, dom.class
+                )),
             );
         }
+    }
+    if m.kill_switches.is_empty() {
         return;
     }
     let mut errs = Vec::new();
@@ -95,13 +120,9 @@ fn settle<'c, 'a>(
     poles: &BTreeMap<PoleKey, usize>,
     forced: &BTreeSet<Node>,
 ) -> OffState<'c, 'a> {
-    let mut sim = LogicSim {
-        ckt,
-        supply_nodes: &tree.supply_nodes,
-        powered: tree.live.difference(forced).copied().collect(),
-        poles: poles.clone(),
-        released: false,
-    };
+    let powered = tree.live.difference(forced).copied().collect();
+    let mut sim = LogicSim::new(ckt, &tree.supply_nodes, powered);
+    sim.poles.clone_from(poles);
     loop {
         let fed: BTreeSet<Node> = tree
             .supplies
@@ -124,7 +145,8 @@ fn settle<'c, 'a>(
     }
 }
 
-fn mechanical_poles(ckt: &Circuit<'_>) -> Vec<(PoleKey, usize)> {
+/// Hand-operated poles and their number of throws.
+pub(super) fn mechanical_poles(ckt: &Circuit<'_>) -> Vec<(PoleKey, usize)> {
     (0..ckt.parts.len())
         .filter(|&i| electronic_control(ckt, i).is_none())
         .flat_map(|i| {
@@ -240,7 +262,20 @@ fn find_pole(
     None
 }
 
-/// No other pole, including a second pole on the same common net, may defeat the cut.
+/// Poles that a control signal operates, with their number of throws.
+fn electronic_poles(ckt: &Circuit<'_>) -> Vec<(PoleKey, usize)> {
+    let hand = mechanical_poles(ckt);
+    (0..ckt.parts.len())
+        .flat_map(|i| {
+            let poles = ckt.parts[i].poles().iter();
+            poles.map(move |p| ((i, p.com_pin.clone()), p.throws.len()))
+        })
+        .filter(|p| !hand.contains(p))
+        .collect()
+}
+
+/// No other pole may defeat the cut: not a second pole on the same common net, and not an analog
+/// switch whose control signal is free to choose either throw.
 fn check_other_poles(
     ckt: &Circuit<'_>,
     tree: &PowerTree,
@@ -250,7 +285,22 @@ fn check_other_poles(
     rails: &BTreeSet<Node>,
 ) -> Vec<Diagnostic> {
     let mut errs = Vec::new();
-    for (other, throws) in poles.iter().filter(|(k, _)| k != key) {
+    let off = settle(
+        ckt,
+        tree,
+        &BTreeMap::from([(key.clone(), throw)]),
+        &BTreeSet::new(),
+    );
+    let steered = electronic_poles(ckt)
+        .into_iter()
+        .filter(|((part, com), _)| off.sim.pole_throw(*part, com).is_none());
+    let others: Vec<(PoleKey, usize)> = poles
+        .iter()
+        .filter(|(k, _)| k != key)
+        .cloned()
+        .chain(steered)
+        .collect();
+    for (other, throws) in &others {
         for t in 0..*throws {
             let pos = BTreeMap::from([(key.clone(), throw), (other.clone(), t)]);
             let state = settle(ckt, tree, &pos, &BTreeSet::new());
@@ -456,7 +506,7 @@ fn live_sources(
 }
 
 /// Description of an energised push-pull driver on a pin, if it is one.
-fn live_driver(
+pub(super) fn live_driver(
     ckt: &Circuit<'_>,
     sim: &LogicSim<'_, '_>,
     dead: &BTreeSet<usize>,

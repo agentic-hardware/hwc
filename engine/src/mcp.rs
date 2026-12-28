@@ -269,7 +269,7 @@ impl McpSession {
                 "design_sha256": s.design_sha256,
                 "files_written": s.files_written,
             }),
-            Err(e) => failure(e),
+            Err(e) => failure(e.to_string()),
         })
     }
 }

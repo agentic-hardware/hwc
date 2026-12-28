@@ -150,7 +150,7 @@ fn pinmux_solver_counts_and_rejects() {
     let mut d = pd_node();
     let s = solve_pinmux(&d).unwrap();
     assert!(s.ok, "{:?}", s.problems);
-    assert_eq!((s.total_signals, s.exti_count), (11, 3));
+    assert_eq!((s.total_signals, s.exti_count), (16, 3));
     // PB4 shares interrupt line 4 with PC4.
     d.manifest.controller_config.as_mut().unwrap().signals[0].pin = "PB4".to_string();
     assert!(!solve_pinmux(&d).unwrap().ok);
@@ -167,19 +167,28 @@ fn mutation_suite_passes_with_and_without_a_peer() {
         .map(|m| m.id.as_str())
         .collect();
     assert!(missed.is_empty(), "missed {missed:?}");
-    assert_eq!((r.mutations_total, r.invariances_total), (24, 3));
+    assert_eq!((r.mutations_total, r.invariances_total), (24, 2));
     assert!(r.mutations_applicable >= 17, "{}", r.mutations_applicable);
     // This product has no mechanics file, so the thermal defect cannot apply.
     let by_id = |id: &str| r.mutations.iter().find(|m| m.id.starts_with(id)).unwrap();
     assert!(!by_id("M20").applicable && !by_id("M08").applicable);
     assert!(r.ok, "{:#?}", r.invariances);
 
-    // A broken peer fails the suite, and so does the same product as its own peer.
+    // Deleting the only kill switch of a private domain is one of the completeness probes.
+    let probed = r.invariances.iter().any(|i| {
+        i.id.starts_with("INV-2") && i.detail.contains("kill_switches.port_off") && i.passed
+    });
+    assert!(probed, "{:#?}", r.invariances);
+
+    // A product is no proof of generality for itself, so that invariance is not counted.
     let mut peer = pd_node();
-    assert!(!run_mutation_suite(&d, Some(&peer)).ok);
+    let own = run_mutation_suite(&d, Some(&peer));
+    assert!(own.ok && own.invariances_total == 2);
     peer.manifest.design_id = "other-product".to_string();
     peer.design_sha256 = "0".repeat(64);
-    assert!(run_mutation_suite(&d, Some(&peer)).ok);
+    let other = run_mutation_suite(&d, Some(&peer));
+    assert!(other.ok && other.invariances_total == 3);
+    // A broken peer fails the suite.
     part(&mut peer, "C1").pins.remove("2");
     assert!(!run_mutation_suite(&d, Some(&peer)).ok);
 }
@@ -395,7 +404,7 @@ fn emitted_header_bom_and_sidecar_follow_the_contract() {
         "#define NODE_DESIGN_ID \"synthetic-pd-node\"",
         "#define NODE_HOST_I2C_BUS \"i2c3\"",
         "#define NODE_IWDG_TIMEOUT_MS 1500U",
-        "#define NODE_SIGNAL_COUNT 11U",
+        "#define NODE_SIGNAL_COUNT 16U",
         "#define NODE_PIN_PD_INT_N \"PC4\"",
         "#define NODE_EXTI_COUNT 3U",
         "#define NODE_EXTI_MASK 0x001CU",

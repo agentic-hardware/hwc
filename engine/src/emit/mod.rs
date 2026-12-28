@@ -6,6 +6,7 @@ pub mod schematic;
 pub mod solvers;
 
 use std::collections::BTreeSet;
+use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -21,6 +22,25 @@ use crate::verify::verify_design;
 /// Marker written into every generated schematic page and SPICE deck.
 pub const GENERATOR: &str = "hwc";
 pub(crate) const DECK_STAMP: &str = "* hwc design_sha256:";
+
+/// Why a bundle was not written.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EmitError {
+    /// The output directory could not be read or written.
+    Io(String),
+    /// The design cannot be turned into a valid bundle.
+    Render(String),
+}
+
+impl fmt::Display for EmitError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Io(m) | Self::Render(m) => f.write_str(m),
+        }
+    }
+}
+
+impl std::error::Error for EmitError {}
 
 #[derive(Debug, Clone, Serialize)]
 pub struct EmitSummary {
@@ -86,7 +106,7 @@ fn render_bundle(design: &LoadedDesign) -> Result<Vec<Artifact>, String> {
             solvers::render_elmer_sif(design, mechanics),
         ));
     }
-    files.extend(solvers::render_spice_decks(design)?);
+    files.extend(solvers::render_spice_decks(design));
     files.extend(schematic::render_pages(design)?);
 
     // The bundle must survive the same audits that a third-party file would face.
@@ -106,8 +126,8 @@ fn render_bundle(design: &LoadedDesign) -> Result<Vec<Artifact>, String> {
 }
 
 /// Render the bundle, then write it. Nothing is written when rendering fails.
-pub fn emit_all(design: &LoadedDesign, out_dir: &Path) -> Result<EmitSummary, String> {
-    let files = render_bundle(design)?;
+pub fn emit_all(design: &LoadedDesign, out_dir: &Path) -> Result<EmitSummary, EmitError> {
+    let files = render_bundle(design).map_err(EmitError::Render)?;
     let mut dirs: BTreeSet<PathBuf> = BTreeSet::from([out_dir.to_path_buf()]);
     dirs.extend(
         files
@@ -115,11 +135,13 @@ pub fn emit_all(design: &LoadedDesign, out_dir: &Path) -> Result<EmitSummary, St
             .filter_map(|f| out_dir.join(&f.path).parent().map(Path::to_path_buf)),
     );
     for dir in &dirs {
-        fs::create_dir_all(dir).map_err(|e| format!("create {}: {e}", dir.display()))?;
+        fs::create_dir_all(dir)
+            .map_err(|e| EmitError::Io(format!("create {}: {e}", dir.display())))?;
     }
     for f in &files {
         let p = out_dir.join(&f.path);
-        fs::write(&p, &f.content).map_err(|e| format!("write {}: {e}", p.display()))?;
+        fs::write(&p, &f.content)
+            .map_err(|e| EmitError::Io(format!("write {}: {e}", p.display())))?;
     }
     let written: BTreeSet<&str> = files.iter().map(|f| f.path.as_str()).collect();
     remove_stale(
@@ -128,8 +150,9 @@ pub fn emit_all(design: &LoadedDesign, out_dir: &Path) -> Result<EmitSummary, St
         "kicad_sch",
         &schematic::generator_mark(),
         &written,
-    )?;
-    remove_stale(out_dir, "spice", "cir", DECK_STAMP, &written)?;
+    )
+    .map_err(EmitError::Io)?;
+    remove_stale(out_dir, "spice", "cir", DECK_STAMP, &written).map_err(EmitError::Io)?;
     Ok(EmitSummary {
         out_dir: out_dir.display().to_string(),
         design_sha256: design.design_sha256.clone(),

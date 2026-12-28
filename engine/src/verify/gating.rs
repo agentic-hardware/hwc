@@ -1,6 +1,6 @@
 //! Default-open gates: shared boot-flash multiplexing and external USB data.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 use crate::contract::diagnostic::Diagnostic;
 use crate::ir::device_model::DeviceModel;
@@ -119,13 +119,8 @@ pub(super) fn check_usb_gate(
     let bad = |msg: String, part: usize, node: Node| {
         Diagnostic::error("USB_BADUSB_UNPROTECTED", msg).with_location(at(ckt, Some(part), node))
     };
-    let sim = LogicSim {
-        ckt,
-        supply_nodes: &tree.supply_nodes,
-        powered: tree.live.clone(),
-        poles: BTreeMap::new(),
-        released: true,
-    };
+    let mut sim = LogicSim::new(ckt, &tree.supply_nodes, tree.live.clone());
+    sim.released = true;
     let mut errs = Vec::new();
     let mut gates: BTreeSet<usize> = BTreeSet::new();
     let starts = connector_nodes(ckt, is_usb_data);

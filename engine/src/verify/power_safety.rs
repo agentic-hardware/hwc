@@ -276,7 +276,32 @@ fn check_pd_netlist(
             }
         }
     }
+    errs.extend(check_dead_battery_ties(ckt));
     errs.extend(check_cc_lines(ckt, p));
+    errs
+}
+
+/// A sink with a flat battery is found only through the termination inside its CC protector, so
+/// those pins must sit on the connector side of the CC lines.
+fn check_dead_battery_ties(ckt: &Circuit<'_>) -> Vec<Diagnostic> {
+    let mut errs = Vec::new();
+    for (i, part) in ckt.parts.iter().enumerate() {
+        let Some(DeviceModel::ProtectionIc { rpd_ties, .. }) = part.model else {
+            continue;
+        };
+        for [rpd, cc] in rpd_ties {
+            let (a, b) = (ckt.pin_node(i, rpd), ckt.pin_node(i, cc));
+            if a.is_none() || a != b {
+                let net = |p: &String| part.inst.pins.get(p).map_or("nothing", String::as_str);
+                errs.push(pd(format!(
+                    "{}.{rpd} is on `{}` but its dead-battery termination needs the connector CC net of pin {cc}, `{}`",
+                    ckt.refdes(i),
+                    net(rpd),
+                    net(cc)
+                )));
+            }
+        }
+    }
     errs
 }
 

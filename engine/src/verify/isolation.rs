@@ -410,8 +410,9 @@ fn check_controller_power(
     errs
 }
 
-/// I2C segments joined by small resistors or open-drain-safe isolators.
-fn i2c_segments(ckt: &Circuit<'_>) -> Vec<BTreeSet<Node>> {
+/// I2C nodes joined by small resistors. With `across`, isolators join their two sides as well;
+/// without it, each segment is one electrical net that needs its own pull-up.
+fn i2c_segments(ckt: &Circuit<'_>, across: bool) -> Vec<BTreeSet<Node>> {
     let mut joined: BTreeMap<Node, BTreeSet<Node>> = BTreeMap::new();
     let mut join = |a: Node, b: Node| {
         joined.entry(a).or_default().insert(b);
@@ -424,7 +425,9 @@ fn i2c_segments(ckt: &Circuit<'_>) -> Vec<BTreeSet<Node>> {
         {
             join(a, b);
         }
-        if let Some(DeviceModel::Isolator { channels, .. }) = ckt.parts[i].model {
+        if let Some(DeviceModel::Isolator { channels, .. }) = ckt.parts[i].model
+            && across
+        {
             for c in channels {
                 if let (Some(a), Some(b)) = (ckt.pin_node(i, &c.a), ckt.pin_node(i, &c.b))
                     && (is_i2c(ckt, a) || is_i2c(ckt, b))
@@ -463,8 +466,7 @@ fn check_i2c(ckt: &Circuit<'_>, tree: &PowerTree) -> Vec<Diagnostic> {
         Diagnostic::error("KILLSWITCH_BUS_HANG", msg).with_location(at(ckt, part, node))
     };
     let mut errs = Vec::new();
-    for segment in i2c_segments(ckt) {
-        let mut pulled_up = false;
+    for segment in i2c_segments(ckt, true) {
         for &node in &segment {
             if ckt.is_gnd(node) || tree.supply_nodes.contains(&node) {
                 errs.push(hang(
@@ -474,36 +476,122 @@ fn check_i2c(ckt: &Circuit<'_>, tree: &PowerTree) -> Vec<Diagnostic> {
                 ));
                 continue;
             }
-            for e in &ckt.eps[node] {
-                if let Some((ohm, a, b)) = ckt.parts[e.part].resistance_min() {
-                    let other = ckt.pin_node(e.part, if a == e.pin { b } else { a });
-                    pulled_up |= ohm <= PULL_UP_MAX_OHM
-                        && other.is_some_and(|n| tree.supply_nodes.contains(&n));
-                }
-                if push_pull(ckt, e.part, e.pin, e.dir) {
-                    errs.push(hang(
-                        format!(
-                            "push-pull output {}.{} ({}) drives I2C line `{}`",
-                            ckt.refdes(e.part),
-                            e.pin,
-                            e.name,
-                            ckt.label(node)
-                        ),
-                        Some(e.part),
-                        node,
-                    ));
-                }
+            for e in ckt.eps[node]
+                .iter()
+                .filter(|e| push_pull(ckt, e.part, e.pin, e.dir))
+            {
+                errs.push(hang(
+                    format!(
+                        "push-pull output {}.{} ({}) drives I2C line `{}`",
+                        ckt.refdes(e.part),
+                        e.pin,
+                        e.name,
+                        ckt.label(node)
+                    ),
+                    Some(e.part),
+                    node,
+                ));
             }
         }
-        if !pulled_up && let Some(&n) = segment.first() {
+        let find = |line: Line| {
+            segment
+                .iter()
+                .copied()
+                .filter(|n| !ckt.is_gnd(*n) && !tree.supply_nodes.contains(n))
+                .find(|n| ckt.eps[*n].iter().any(|e| i2c_line(e.name) == Some(line)))
+        };
+        if let (Some(scl), Some(sda)) = (find(Line::Clock), find(Line::Data)) {
             errs.push(hang(
-                format!("I2C line `{}` has no pull-up", ckt.label(n)),
+                format!(
+                    "I2C clock `{}` is shorted to data `{}`",
+                    ckt.label(scl),
+                    ckt.label(sda)
+                ),
                 None,
-                n,
+                scl,
             ));
         }
     }
+    for segment in i2c_segments(ckt, false) {
+        errs.extend(check_pull_ups(ckt, tree, &segment).map(|(m, part, n)| hang(m, part, n)));
+    }
     errs
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Line {
+    Clock,
+    Data,
+}
+
+/// Which I2C line a pin name denotes. `SCLK` is an SPI clock.
+fn i2c_line(name: &str) -> Option<Line> {
+    let up = name.to_ascii_uppercase();
+    match (
+        up.contains("SCL") && !up.contains("SCLK"),
+        up.contains("SDA"),
+    ) {
+        (true, false) => Some(Line::Clock),
+        (false, true) => Some(Line::Data),
+        _ => None,
+    }
+}
+
+/// A segment needs a pull-up of its own, except on an isolator side that sources the current
+/// itself: there an external pull-up breaks the isolator's low-level detection.
+fn check_pull_ups(
+    ckt: &Circuit<'_>,
+    tree: &PowerTree,
+    segment: &BTreeSet<Node>,
+) -> Option<(String, Option<usize>, Node)> {
+    let signals = || {
+        segment
+            .iter()
+            .copied()
+            .filter(|n| !ckt.is_gnd(*n) && !tree.supply_nodes.contains(n))
+    };
+    let pulls: Vec<(usize, f64, Node)> = signals()
+        .flat_map(|n| ckt.eps[n].iter().map(move |e| (n, e)))
+        .filter_map(|(n, e)| {
+            let (ohm, a, b) = ckt.parts[e.part].resistance_min()?;
+            let other = ckt.pin_node(e.part, if a == e.pin { b } else { a })?;
+            tree.supply_nodes
+                .contains(&other)
+                .then_some((e.part, ohm, n))
+        })
+        .collect();
+    let sourced = signals().find_map(|n| {
+        let e = ckt.eps[n].iter().find(|e| {
+            matches!(ckt.parts[e.part].model, Some(DeviceModel::Isolator {
+                b_side_forbids_pullup: true,
+                channels,
+                ..
+            }) if channels.iter().any(|c| c.b == e.pin))
+        })?;
+        Some(e.part)
+    });
+    if let Some(iso) = sourced {
+        let &(part, ohm, node) = pulls.first()?;
+        return Some((
+            format!(
+                "{} ({ohm:.0} ohm) pulls up `{}`, but {} drives that side with its own current source",
+                ckt.refdes(part),
+                ckt.label(node),
+                ckt.refdes(iso)
+            ),
+            Some(part),
+            node,
+        ));
+    }
+    if pulls.iter().any(|(_, ohm, _)| *ohm <= PULL_UP_MAX_OHM) {
+        return None;
+    }
+    let node = signals().next()?;
+    Some((
+        format!("I2C line `{}` has no pull-up", ckt.label(node)),
+        None,
+        node,
+    ))
 }
 
 /// Whether a pin drives both high and low. Controller pins are open-drain in I2C mode.
