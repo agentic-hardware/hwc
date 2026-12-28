@@ -1,0 +1,462 @@
+.title Track B: 45 C hardware charge cutoff, U15 TLV1702 window comparator and Q13/Q11 cascode
+* @hwc-fault-override: r3_val=10k
+* ==============================================================================
+* Limits  : charging inhibited at or below 45.0 C, recovery hysteresis >= 0.8 C, exactly one
+*           crossing per ramp direction, inhibit within 1 us of EC_CHG_CE_N (PC3) going low.
+* Topology: matches subsystems/power_pd.toml (RN1-RN10, RT2, U15, Q13, Q11, U6.CE_N).
+*   NTC leg REGN - RN1 30.1k - RT2; reference ladder RN2 46.4k / RN3 38.3k / RN4 16.2k;
+*   hysteresis RN5 39.2k / RN6 4.70M; output pull-up RN7 10.0k; gate divider RN8 56.0k / RN9 120k;
+*   CE_N pull-up RN10 22.0k. Q13 bulk is tied to its source; U15 is inactive below 2.2 V supply.
+* Corners : REGN 4.35-6.40 V, slow ramp, open and shorted NTC at 85 C, PC3 low, supply ramp-up,
+*           fast PC3 release, and 3.80 V / 3.30 V brownout.
+* The fault override lowers RN4, which moves the hot trip point above 45 C.
+* ==============================================================================
+
+.param v_regn_0=4.70
+.param v_regn_1=4.70
+.param t_regn_r=1m
+.param v_pc3_0=1.80
+.param v_pc3_1=1.80
+.param t_pc3_d=100
+.param t_pc3_f=10n
+.param r_pu_ntc=30.1k
+.param r1_val=46.4k
+.param r2_val=38.3k
+.param r3_val=16.2k
+.param r_s_val=39.2k
+.param r_hys_val=4.70Meg
+.param r_pu_out=10.0k
+.param r_ser_val=56.0k
+.param r_pd_val=120k
+.param r_ce_pu=22.0k
+.param r25_ntc=10.0k
+.param b_ntc=3380.0
+.param vos_u15=0.0
+.param vol_u15=0.08
+.param q13_vto=1.60
+.param ntc_mode=0
+.param t_ramp=30m
+.param temp_lo=25.0
+.param temp_hi=55.0
+* ntc_mode: 0 = Beta model driven by V(temp_c), 1 = open-NTC, 2 = short-NTC
+
+V_regn    regn      0        PWL(0 {v_regn_0} {t_regn_r} {v_regn_1})
+V_pc3     pc3_drv   0        PULSE({v_pc3_0} {v_pc3_1} {t_pc3_d} {t_pc3_f} {t_pc3_f} 100 200)
+R_pc3_pd  pc3_drv   0        100k
+
+* Temperature sweep stimulus V(temp_c): temp_lo -> temp_hi -> temp_lo
+V_temp    temp_c    0        PWL(0 {temp_lo} {t_ramp} {temp_hi} {2 * t_ramp} {temp_lo})
+
+* --- RT2 NTC thermistor (NCP15XH103F03RC: R25=10k, B=3380K) — NO phantom C_ntc_flt ---
+R_pu_ntc  regn      v_ntc    {r_pu_ntc}
+B_rt2     v_ntc     0        I={ ntc_mode == 1 ? (V(v_ntc) / 100Meg) : (ntc_mode == 2 ? (V(v_ntc) / 1.0) : (V(v_ntc) / (r25_ntc * exp(b_ntc * (1.0 / (V(temp_c) + 273.15) - 1.0 / 298.15))))) }
+
+* --- Reference ladder (R1=46.4k, R2=38.3k, R3=16.2k; R_tot=100.9k) ---
+R1_ref    regn       v_ref_open {r1_val}
+R2_ref    v_ref_open v_ref_hot  {r2_val}
+R3_ref    v_ref_hot  0          {r3_val}
+
+* --- U15A Hysteresis network (R_S=39.2k, R_HYS=4.70M to CHG_WINDOW_OK) ---
+R_s       v_ntc     in1_p    {r_s_val}
+R_hys     chg_ok    in1_p    {r_hys_val}
+C_in1p    in1_p     0        10p
+
+* --- Behavioral TLV1702AIDGKR open-drain comparator (supply UVLO < 2.2 V & rail-clamped) ---
+.subckt TLV1702_CH inp inn outp vcc gnd PARAMS: vos=0.0 vol=0.08
+* Supply UVLO (TLV1702 guaranteed 2.2-36 V): comparator inactive below 2.2 V
+B_uvlo    uvlo_ok   gnd      V={ 0.5 * (1.0 + tanh(25.0 * (V(vcc, gnd) - 2.20))) }
+* Supply-gated input bias currents (<= 20 nA over -40..+125 C)
+B_ib_p    inp       gnd      I={ 20n * V(uvlo_ok, gnd) }
+B_ib_n    inn       gnd      I={ 20n * V(uvlo_ok, gnd) }
+* Rail-clamped differential output drive gated by supply UVLO
+B_diff    drv_n     gnd      V={ V(uvlo_ok, gnd) * 0.5 * (1.0 - tanh(500.0 * (V(inp, inn) + vos))) }
+R_del     drv_n     drv_f    1k
+C_del     drv_f     gnd      560p IC=0
+* Sink reference clamped to <= V(vcc,gnd) so unpowered supply cannot inject voltage
+B_vol_ref vol_nd    gnd      V={ V(vcc, gnd) < vol ? (V(vcc, gnd) > 0 ? V(vcc, gnd) : 0) : vol }
+S_od      outp      vol_nd   drv_f gnd SW_OD
+.model SW_OD SW(Vt=0.5 Vh=-0.05 Ron=50 Roff=100Meg)
+* Off-state leakage (70 nA typ/ch) gated by output voltage + lower rail ESD diode
+B_leak_oh outp      gnd      I={ 70n * tanh(5.0 * V(outp, gnd)) }
+.model D_ESD_LO D(IS=1e-12 N=1.05 RS=5)
+D_out_gnd gnd       outp     D_ESD_LO
+.ends TLV1702_CH
+
+* U15A (hot/short inhibit: trips LOW when V_1IN+ < V_REF_HOT)
+X_u15a    in1_p     v_ref_hot  chg_ok regn 0 TLV1702_CH PARAMS: vos={vos_u15} vol={vol_u15}
+* U15B (open-NTC/cold inhibit: trips LOW when V_NTC > V_REF_OPEN, i.e. 2IN+ < 2IN-)
+X_u15b    v_ref_open v_ntc     chg_ok regn 0 TLV1702_CH PARAMS: vos={vos_u15} vol={vol_u15}
+
+* Wire-OR pull-up to REGN (10.0k, ZERO 1V8_AON tie)
+R_pu_out  regn      chg_ok   {r_pu_out}
+
+* --- Q13 (2N7002K-7) gate divider (R_SER=56k, R_PD=120k) + Q11 (DMG1012T-7) cascode ---
+R_ser     chg_ok    q13_g    {r_ser_val}
+R_pd      q13_g     0        {r_pd_val}
+C_q13_g   q13_g     0        30p
+
+.model NMOS_2N7002K NMOS(LEVEL=1 VTO={q13_vto} KP=0.45 LAMBDA=0.02 RD=1.0 RS=0.5)
+.model NMOS_DMG1012T NMOS(LEVEL=1 VTO=0.75 KP=1.8 LAMBDA=0.02 RD=0.35 RS=0.15)
+
+* Q13 discrete SOT-23 bulk tied directly to source (casc_mid), NOT ground 0
+M_q13     ce_n      q13_g    casc_mid casc_mid NMOS_2N7002K W=1 L=1
+M_q11     casc_mid  pc3_drv  0        0        NMOS_DMG1012T W=1 L=1
+
+* --- U6.CE_N pull-up to REGN (22.0k +/-1%; V_IH >= 1.3 V inhibits charging) ---
+R_ce_pu   regn      ce_n     {r_ce_pu}
+C_ce_pin  ce_n      0        20p
+
+.options reltol=1e-4 abstol=1e-11 vntol=1e-6 method=gear
+.tran 50u 60m
+
+.control
+  set noaskquit
+  set all_ok = 1
+  set fail_reason = ""
+  set s_worst_trip = 0
+  set s_min_hys = 99
+
+  * 1. Sweep REGN across [4.35, 4.70, 5.00, 6.40] V, PC3=1.8 V (stuck-enable)
+  foreach vr 4.35 4.70 5.00 6.40
+    alterparam v_regn_0=$vr
+    alterparam v_regn_1=$vr
+    alterparam t_regn_r=1m
+    alterparam v_pc3_0=1.80
+    alterparam v_pc3_1=1.80
+    alterparam t_pc3_d=100
+    alterparam ntc_mode=0
+    alterparam q13_vto=1.60
+    alterparam vol_u15=0.08
+    alterparam t_ramp=30m
+    alterparam temp_lo=25.0
+    alterparam temp_hi=55.0
+    reset
+    run
+    meas tran t_end_r     MAX time
+    meas tran temp_trip   FIND v(temp_c) WHEN v(ce_n)=1.3 RISE=1
+    meas tran temp_rec    FIND v(temp_c) WHEN v(ce_n)=1.3 FALL=1
+    meas tran vgs_q13_min MIN v(q13_g)   from=20m to=35m
+    meas tran vce_inhibit MAX v(ce_n)    from=20m to=35m
+    meas tran vce_enable  MIN v(ce_n)    from=2m  to=10m
+    let hys_c = temp_trip - temp_rec
+
+    * Count every threshold crossing of V(ce_n)=1.3 V across entire transient (no chatter)
+    let n_pts = length(v(ce_n))
+    let r_cnt = 0
+    let f_cnt = 0
+    let idx = 1
+    while idx < n_pts
+      let vp = v(ce_n)[idx - 1]
+      let vc = v(ce_n)[idx]
+      if ( vc >= 1.3 ) & ( vp < 1.3 )
+        let r_cnt = r_cnt + 1
+      end
+      if ( vc < 1.3 ) & ( vp >= 1.3 )
+        let f_cnt = f_cnt + 1
+      end
+      let idx = idx + 1
+    end
+
+    set s_tend  = ( $&t_end_r )
+    set s_trip  = ( $&temp_trip )
+    set s_rec   = ( $&temp_rec )
+    set s_hys   = ( $&hys_c )
+    set s_vgs   = ( $&vgs_q13_min )
+    set s_vinh  = ( $&vce_inhibit )
+    set s_ven   = ( $&vce_enable )
+    set s_rcnt  = ( $&r_cnt )
+    set s_fcnt  = ( $&f_cnt )
+
+    echo "REGN=$vr V: t_end=$s_tend s trip=$s_trip C rec=$s_rec C hys=$s_hys C rises=$s_rcnt falls=$s_fcnt vgs_off=$s_vgs V vce_inh=$s_vinh V vce_en=$s_ven V"
+
+    if ( $#s_tend <> 1 ) | ( $#s_trip <> 1 ) | ( $#s_rec <> 1 ) | ( $#s_hys <> 1 ) | ( $#s_vgs <> 1 ) | ( $#s_vinh <> 1 ) | ( $#s_ven <> 1 )
+      set all_ok = 0
+      set fail_reason = "$fail_reason regn_${vr}:missing_vec"
+    else
+      if ( $s_tend >= 59.94m ) & ( $s_trip <= 45.0 ) & ( $s_trip >= 38.0 ) & ( $s_hys >= 0.8 ) & ( $s_vinh > 1.3 ) & ( $s_ven < 0.4 ) & ( $s_vgs < 0.85 ) & ( $s_rcnt = 1 ) & ( $s_fcnt = 1 )
+        if ( $s_trip > $s_worst_trip )
+          set s_worst_trip = $s_trip
+        end
+        if ( $s_hys < $s_min_hys )
+          set s_min_hys = $s_hys
+        end
+      else
+        set all_ok = 0
+        set fail_reason = "$fail_reason regn_${vr}:limit_or_chatter(trip=$s_trip,hys=$s_hys,r=$s_rcnt,f=$s_fcnt,tend=$s_tend)"
+      end
+    end
+  end
+
+  * 2. Slow-ramp chatter-free test (0.1 C/ms, t_ramp=300 ms, t_stop=600 ms, REGN=4.70 V)
+  alterparam v_regn_0=4.70
+  alterparam v_regn_1=4.70
+  alterparam v_pc3_0=1.80
+  alterparam v_pc3_1=1.80
+  alterparam ntc_mode=0
+  alterparam q13_vto=1.60
+  alterparam vol_u15=0.08
+  alterparam t_ramp=300m
+  alterparam temp_lo=25.0
+  alterparam temp_hi=55.0
+  reset
+  tran 500u 600m
+  meas tran t_end_slow      MAX time
+  meas tran temp_trip_slow  FIND v(temp_c) WHEN v(ce_n)=1.3 RISE=1
+  meas tran temp_rec_slow   FIND v(temp_c) WHEN v(ce_n)=1.3 FALL=1
+  let hys_slow = temp_trip_slow - temp_rec_slow
+
+  let n_pts = length(v(ce_n))
+  let r_cnt_s = 0
+  let f_cnt_s = 0
+  let idx = 1
+  while idx < n_pts
+    let vp = v(ce_n)[idx - 1]
+    let vc = v(ce_n)[idx]
+    if ( vc >= 1.3 ) & ( vp < 1.3 )
+      let r_cnt_s = r_cnt_s + 1
+    end
+    if ( vc < 1.3 ) & ( vp >= 1.3 )
+      let f_cnt_s = f_cnt_s + 1
+    end
+    let idx = idx + 1
+  end
+
+  set s_tend_sl = ( $&t_end_slow )
+  set s_trip_sl = ( $&temp_trip_slow )
+  set s_rec_sl  = ( $&temp_rec_slow )
+  set s_hys_sl  = ( $&hys_slow )
+  set s_rc_sl   = ( $&r_cnt_s )
+  set s_fc_sl   = ( $&f_cnt_s )
+  echo "SLOW_RAMP_0.1C_MS: t_end=$s_tend_sl s trip=$s_trip_sl C rec=$s_rec_sl C hys=$s_hys_sl C rises=$s_rc_sl falls=$s_fc_sl"
+
+  if ( $#s_tend_sl <> 1 ) | ( $#s_trip_sl <> 1 ) | ( $#s_hys_sl <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason slow_ramp:missing_vec"
+  else
+    if ( $s_tend_sl >= 599.4m ) & ( $s_trip_sl <= 45.0 ) & ( $s_hys_sl >= 0.8 ) & ( $s_rc_sl = 1 ) & ( $s_fc_sl = 1 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason slow_ramp(tend=$s_tend_sl,trip=$s_trip_sl,hys=$s_hys_sl,r=$s_rc_sl,f=$s_fc_sl)"
+    end
+  end
+
+  * 3a. Open-NTC fault corner (REGN=4.70 V, Q13 hot 85 C Vto=0.85 V, Vol=0.90 V, PC3=1.8 V)
+  alterparam t_ramp=30m
+  alterparam v_regn_0=4.70
+  alterparam v_regn_1=4.70
+  alterparam ntc_mode=1
+  alterparam q13_vto=0.85
+  alterparam vol_u15=0.90
+  reset
+  run
+  meas tran t_end_open   MAX time
+  meas tran vce_open_ntc MIN v(ce_n)  from=5m to=55m
+  meas tran vgs_open_ntc MAX v(q13_g) from=5m to=55m
+  set s_tend_op = ( $&t_end_open )
+  set s_vce_op  = ( $&vce_open_ntc )
+  set s_vgs_op  = ( $&vgs_open_ntc )
+  echo "OPEN_NTC_WC85C: t_end=$s_tend_op s vce_min=$s_vce_op V vgs_max=$s_vgs_op V"
+  if ( $#s_tend_op <> 1 ) | ( $#s_vce_op <> 1 ) | ( $#s_vgs_op <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason open_ntc:missing_vec"
+  else
+    if ( $s_tend_op >= 59.94m ) & ( $s_vce_op > 1.3 ) & ( $s_vgs_op < 0.85 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason open_ntc(vce=$s_vce_op,vgs=$s_vgs_op)"
+    end
+  end
+
+  * 3b. Short-NTC fault corner (REGN=6.40 V, Q13 hot 85 C Vto=0.85 V, Vol=0.90 V, PC3=1.8 V)
+  alterparam v_regn_0=6.40
+  alterparam v_regn_1=6.40
+  alterparam ntc_mode=2
+  alterparam q13_vto=0.85
+  alterparam vol_u15=0.90
+  reset
+  run
+  meas tran t_end_sh      MAX time
+  meas tran vce_short_ntc MIN v(ce_n)  from=5m to=55m
+  meas tran vgs_short_ntc MAX v(q13_g) from=5m to=55m
+  set s_tend_sh = ( $&t_end_sh )
+  set s_vce_sh  = ( $&vce_short_ntc )
+  set s_vgs_sh  = ( $&vgs_short_ntc )
+  echo "SHORT_NTC_WC85C: t_end=$s_tend_sh s vce_min=$s_vce_sh V vgs_max=$s_vgs_sh V"
+  if ( $#s_tend_sh <> 1 ) | ( $#s_vce_sh <> 1 ) | ( $#s_vgs_sh <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason short_ntc:missing_vec"
+  else
+    if ( $s_tend_sh >= 59.94m ) & ( $s_vce_sh > 1.3 ) & ( $s_vgs_sh < 0.85 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason short_ntc(vce=$s_vce_sh,vgs=$s_vgs_sh)"
+    end
+  end
+
+  * 4. PC3 = 0 V inhibited corner at 25 C benign temp (Q13 ON, Q11 OFF -> CE_N inhibited)
+  alterparam v_regn_0=4.70
+  alterparam v_regn_1=4.70
+  alterparam v_pc3_0=0.0
+  alterparam v_pc3_1=0.0
+  alterparam ntc_mode=0
+  alterparam q13_vto=1.60
+  alterparam vol_u15=0.08
+  alterparam temp_lo=25.0
+  alterparam temp_hi=25.0
+  reset
+  run
+  meas tran t_end_pc3   MAX time
+  meas tran vce_pc3_inh MIN v(ce_n)  from=5m to=55m
+  meas tran vgs_pc3_inh MIN v(q13_g) from=5m to=55m
+  set s_tend_p0 = ( $&t_end_pc3 )
+  set s_vce_p0  = ( $&vce_pc3_inh )
+  set s_vgs_p0  = ( $&vgs_pc3_inh )
+  echo "PC3_0V_INHIBITED_25C: t_end=$s_tend_p0 s vce_min=$s_vce_p0 V vgs_q13_min=$s_vgs_p0 V"
+  if ( $#s_tend_p0 <> 1 ) | ( $#s_vce_p0 <> 1 ) | ( $#s_vgs_p0 <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason pc3_0v:missing_vec"
+  else
+    if ( $s_tend_p0 >= 59.94m ) & ( $s_vce_p0 > 4.5 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason pc3_0v(vce=$s_vce_p0)"
+    end
+  end
+
+  * 5a. Supply ramp-up 0 -> 4.7 V over 5 ms at 50 C hot fault (PC3=1.8 V stuck-enable)
+  alterparam v_regn_0=0.0
+  alterparam v_regn_1=4.70
+  alterparam t_regn_r=5m
+  alterparam v_pc3_0=1.80
+  alterparam v_pc3_1=1.80
+  alterparam t_pc3_d=100
+  alterparam ntc_mode=0
+  alterparam q13_vto=1.60
+  alterparam vol_u15=0.08
+  alterparam temp_lo=50.0
+  alterparam temp_hi=50.0
+  reset
+  tran 50u 20m uic
+  meas tran t_end_rhot   MAX time
+  meas tran vce_rhot_min MIN v(ce_n)  from=3m to=19m
+  meas tran vgs_rhot_max MAX v(q13_g) from=3m to=19m
+  set s_tend_rh = ( $&t_end_rhot )
+  set s_vce_rh  = ( $&vce_rhot_min )
+  set s_vgs_rh  = ( $&vgs_rhot_max )
+  echo "RAMP_0_TO_4V7_50C_HOT: t_end=$s_tend_rh s vce_min_post_uvlo=$s_vce_rh V vgs_max_post_uvlo=$s_vgs_rh V"
+  if ( $#s_tend_rh <> 1 ) | ( $#s_vce_rh <> 1 ) | ( $#s_vgs_rh <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason ramp_hot:missing_vec"
+  else
+    if ( $s_tend_rh >= 19.98m ) & ( $s_vce_rh > 1.3 ) & ( $s_vgs_rh < 0.85 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason ramp_hot(vce=$s_vce_rh,vgs=$s_vgs_rh)"
+    end
+  end
+
+  * 5b. Supply ramp-up 0 -> 4.7 V at 25 C (verifies enabled once REGN settled)
+  alterparam temp_lo=25.0
+  alterparam temp_hi=25.0
+  reset
+  tran 50u 20m uic
+  meas tran t_end_r25    MAX time
+  meas tran vce_r25_end  AVG v(ce_n) from=10m to=19m
+  set s_tend_r25 = ( $&t_end_r25 )
+  set s_vce_r25  = ( $&vce_r25_end )
+  echo "RAMP_0_TO_4V7_25C_OK: t_end=$s_tend_r25 s vce_settled=$s_vce_r25 V"
+  if ( $#s_tend_r25 <> 1 ) | ( $#s_vce_r25 <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason ramp_25c:missing_vec"
+  else
+    if ( $s_tend_r25 >= 19.98m ) & ( $s_vce_r25 < 0.4 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason ramp_25c(vce=$s_vce_r25)"
+    end
+  end
+
+  * 5c. Fast PC3 release edge (1.8 V -> 0 V at t=10 us) @ 25 C, REGN=4.70 V -> < 1 us inhibit
+  alterparam v_regn_0=4.70
+  alterparam v_regn_1=4.70
+  alterparam v_pc3_0=1.80
+  alterparam v_pc3_1=0.0
+  alterparam t_pc3_d=10u
+  alterparam t_pc3_f=10n
+  alterparam temp_lo=25.0
+  alterparam temp_hi=25.0
+  reset
+  tran 20n 50u
+  meas tran t_end_rel   MAX time
+  meas tran t_ce_rise   WHEN v(ce_n)=1.3 RISE=1 td=9u
+  meas tran vce_postrel AVG v(ce_n) from=30u to=49u
+  let t_pc3_inh = t_ce_rise - 10u
+  set s_tend_rel = ( $&t_end_rel )
+  set s_tinh     = ( $&t_pc3_inh )
+  set s_vpost    = ( $&vce_postrel )
+  echo "PC3_RELEASE_EDGE: t_end=$s_tend_rel s t_inhibit=$s_tinh s vce_post_release=$s_vpost V"
+  if ( $#s_tend_rel <> 1 ) | ( $#s_tinh <> 1 ) | ( $#s_vpost <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason pc3_rel:missing_vec"
+  else
+    if ( $s_tend_rel >= 49.95u ) & ( $s_tinh > 0 ) & ( $s_tinh < 1.0u ) & ( $s_vpost > 4.5 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason pc3_rel(t_inh=$s_tinh,vpost=$s_vpost)"
+    end
+  end
+
+  * 6. REGN < 4.35 V brownout corners (3.80 V & 3.30 V, Vto=2.50 V max lot, Vol=0.60 V) ASSERTED
+  foreach vr_low 3.80 3.30
+    alterparam v_regn_0=$vr_low
+    alterparam v_regn_1=$vr_low
+    alterparam v_pc3_0=1.80
+    alterparam v_pc3_1=1.80
+    alterparam t_pc3_d=100
+    alterparam ntc_mode=0
+    alterparam q13_vto=2.50
+    alterparam vol_u15=0.60
+    alterparam t_ramp=30m
+    alterparam temp_lo=25.0
+    alterparam temp_hi=55.0
+    reset
+    run
+    meas tran t_end_bo        MAX time
+    meas tran vce_brownout_ht MIN v(ce_n)  from=25m to=35m
+    meas tran vgs_brownout_of MAX v(q13_g) from=25m to=35m
+    meas tran vgs_brownout_on MAX v(q13_g) from=1m  to=10m
+    set s_tend_bo = ( $&t_end_bo )
+    set s_vce_bo  = ( $&vce_brownout_ht )
+    set s_vgsof   = ( $&vgs_brownout_of )
+    set s_vgson   = ( $&vgs_brownout_on )
+    echo "BROWNOUT_REGN=$vr_low V: t_end=$s_tend_bo s vce_hot_min=$s_vce_bo V vgs_off_max=$s_vgsof V vgs_on_max=$s_vgson V"
+    if ( $#s_tend_bo <> 1 ) | ( $#s_vce_bo <> 1 ) | ( $#s_vgsof <> 1 ) | ( $#s_vgson <> 1 )
+      set all_ok = 0
+      set fail_reason = "$fail_reason brownout_${vr_low}:missing_vec"
+    else
+      if ( $s_tend_bo >= 59.94m ) & ( $s_vce_bo > 1.3 ) & ( $s_vgsof < 0.85 )
+        * pass (fail-safe inhibit guaranteed at hot fault during REGN brownout)
+      else
+        set all_ok = 0
+        set fail_reason = "$fail_reason brownout_${vr_low}(vce=$s_vce_bo,vgsof=$s_vgsof)"
+      end
+    end
+  end
+
+  echo "SUMMARY_HW_45C: worst_trip=$s_worst_trip C min_hys=$s_min_hys C"
+  if ( $all_ok = 1 )
+    echo "PASS: hw_45c_cutoff_comparator"
+    quit 0
+  else
+    echo "FAIL: hw_45c_cutoff_comparator ($fail_reason)"
+    quit 1
+  end
+.endc
+.end

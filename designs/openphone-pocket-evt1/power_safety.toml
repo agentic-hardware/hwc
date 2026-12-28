@@ -1,0 +1,94 @@
+schema_version = "0.1.0"
+
+[pd_sink]
+pd_max_contract_v = 9.0
+vbus_tvs_v_rwm_min_v = 24.0
+vbus_cap_rated_min_v = 35.0
+vbus_efuse_abs_max_min_v = 28.0
+cc_abs_max_v = 6.0
+usb_data_gate_required = true
+
+[battery_charger]
+charger_abs_max_v = 14.0
+charger_vreg_v = 4.16
+charger_vreg_ceiling_v = 4.208
+charger_watchdog_cfg = "00"
+hw_charge_cutoff_max_degc = 45.0
+controller_iwdg_max_s = 2.0
+hw_ce_n_inhibit = true
+dpr_throttle_vbat_v = 3.7
+dpr_modem_burst_cap_a = 2.6
+r_vsys_path_ohm = 0.011
+r_vbat_path_ohm = 0.039
+regn_min_v = 4.35
+regn_max_v = 6.4
+
+[battery_charger.ntc_network]
+r_pu_ntc_ohm = 30100.0
+r1_ohm = 46400.0
+r2_ohm = 38300.0
+r3_ohm = 16200.0
+r_s_ohm = 39200.0
+r_hys_ohm = 4700000.0
+r_pu_out_ohm = 10000.0
+r_ser_ohm = 56000.0
+r_pd_ohm = 120000.0
+r_ce_pu_ohm = 22000.0
+r_tol_frac = 0.01
+ntc_r25_ohm = 10000.0
+ntc_beta_k = 3380.0
+ntc_tol_frac = 0.01
+comp_vos_max_v = 0.0055
+comp_ib_max_a = 2e-08
+comp_ioh_max_a = 7e-08
+comp_vol_max_v = 0.9
+
+[[barriers]]
+kind = "ovp"
+role_ref = "charger"
+mpn = "BQ25890RTWR"
+net = "VBAT_PACK"
+rated_value = 4.208
+rated_unit = "V"
+operating_max_value = 4.16
+datasheet_sha256 = "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb"
+
+[[barriers]]
+kind = "uvp"
+role_ref = "charger"
+mpn = "BQ25890RTWR"
+net = "VBAT_PACK"
+rated_value = 2.5
+rated_unit = "V"
+operating_max_value = 2.5
+datasheet_sha256 = "4538974a81366d774fcd750aa5583bc7800d7aff1c98b32a7e1f8bc5fb1b7eeb"
+
+[[barriers]]
+kind = "ocp"
+role_ref = "vbat_fuse"
+mpn = "0437008.WR"
+net = "VBAT_PACK"
+rated_value = 8.0
+rated_unit = "A"
+operating_max_value = 6.0
+datasheet_sha256 = "a7789cf92a0beba572e2a374397649b71f0d426cfc91903d9526388df5e98fe8"
+
+[[barriers]]
+kind = "ntc_cutoff"
+role_ref = "ntc_comparator"
+mpn = "TLV1702AIDGKR"
+net = "CHG_CE_N_HW"
+rated_value = 45.0
+rated_unit = "degC"
+operating_max_value = 43.67
+datasheet_sha256 = "182fb45f5b166ce4e32f1b2df7661aa9de4c91ac76958bb4a30016bc23776846"
+
+[[barriers]]
+kind = "secondary_protector"
+role_ref = "secondary_protector"
+mpn = "BQ29700DSET"
+net = "VBAT_PACK"
+rated_value = 4.275
+rated_unit = "V"
+operating_max_value = 4.208
+datasheet_sha256 = "011527de4b541f4ce5170c7621b383cb5fcc5e2e01fee9caeaaaaa54cc495e56"

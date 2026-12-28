@@ -1,0 +1,39 @@
+schema_version = "0.1.0"
+track = "track-a-som"
+date = "2026-12-28"
+status = "SELECTED_PENDING_RESTOCK_ETA"
+po_status = "ZERO_POS_PLACED"
+trust_scope = "BSP_POWER_THERMAL_ONLY"
+governing_rule = "ADR 0012 (buy -> copy -> wrap -> build)"
+
+[selected_som]
+vendor = "Radxa"
+model = "CM5 V2.21"
+sku = "RM120-D16E128R26"
+soc = "Rockchip RK3588S"
+ram_gb = 16
+emmc_gb = 128
+eight_gb_waiver = false
+openness_tier = "O1"
+public_schematic = true
+unburned_otp = true
+reachable_maskrom = true
+wipeable_emmc = true
+usb_only_modem_path = true
+
+[trust_scope_limit]
+reason = "Radxa CM5 V2.21 occupies FSPI_M0 (eMMC) and FSPI_M2 (onboard GbE PHY) and straps SARADC_IN5 on-module."
+ec_verified_boot_proven_on_track_a = false
+ec_verified_boot_deferred_to = "Track C (chip-down RK3588S HDI)"
+
+[evaluation_goals]
+items = [
+  "Mainline U-Boot + TF-A + postmarketOS + Panthor GPU bring-up",
+  "DVFS power and s2idle/deep sleep current characterization",
+  "RM520N-GL / FN990A28 Full Sub-6 5G PA thermal and DPR* backoff bench tests",
+  "USB-C 5V/9V PD negotiation and charger thermal correlation",
+]
+
+[rejected_alternatives]
+stm32u575_note = "On Track B carrier, STM32U575RIT6 (64-pin) rejected in favor of STM32U585VIT6 (100-pin, PKA+SAES)."
+eight_gb_cm5_note = "No 8 GB waiver permitted; Track A stays locked to 16 GB."

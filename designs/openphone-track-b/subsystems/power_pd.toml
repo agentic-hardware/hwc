@@ -1,0 +1,2743 @@
+# USB-C PD input, OVP eFuse, charger, battery safety, regulators, load switches and telemetry.
+
+[[rails]]
+id = "VBUS_IN"
+v_nom_v = 9.0
+v_tol_pct = 5.0
+i_rated_ma = 5000.0
+load_ma_steady = 2500.0
+load_ma_burst = 3000.0
+source_domain = "dom_io"
+
+[[rails]]
+id = "VBUS_PROT"
+v_nom_v = 9.0
+v_tol_pct = 5.0
+i_rated_ma = 4000.0
+load_ma_steady = 2500.0
+load_ma_burst = 3000.0
+source_domain = "dom_io"
+
+[[rails]]
+id = "VBAT_PACK"
+v_nom_v = 3.85
+v_tol_pct = 8.0
+i_rated_ma = 8000.0
+load_ma_steady = 1550.0
+load_ma_burst = 5400.0
+source_domain = "dom_ec"
+
+[[rails]]
+id = "VSYS_NVDC"
+v_nom_v = 3.85
+v_tol_pct = 5.0
+i_rated_ma = 6000.0
+load_ma_steady = 1550.0
+load_ma_burst = 5050.0
+source_domain = "dom_ec"
+
+[[rails]]
+id = "REGN_LDO"
+v_nom_v = 5.375
+v_tol_pct = 19.1
+i_rated_ma = 50.0
+load_ma_steady = 2.0
+load_ma_burst = 5.0
+source_domain = "dom_ec"
+
+[[rails]]
+id = "VCC_SYSIN"
+v_nom_v = 4.0
+v_tol_pct = 3.0
+i_rated_ma = 6000.0
+load_ma_steady = 650.0
+load_ma_burst = 3200.0
+source_domain = "dom_ec"
+parent_rail = "VSYS_NVDC"
+
+[[rails]]
+id = "VCC_3V8_MODEM"
+v_nom_v = 3.8
+v_tol_pct = 2.0
+i_rated_ma = 5000.0
+load_ma_steady = 250.0
+load_ma_burst = 3500.0
+source_domain = "dom_ec"
+parent_rail = "VSYS_NVDC"
+
+[[rails]]
+id = "1V8_AON"
+v_nom_v = 1.8
+v_tol_pct = 3.0
+i_rated_ma = 300.0
+load_ma_steady = 45.0
+load_ma_burst = 180.0
+source_domain = "dom_ec"
+parent_rail = "VSYS_NVDC"
+
+[[rails]]
+id = "VBAT_COIN"
+v_nom_v = 3.0
+v_tol_pct = 5.0
+i_rated_ma = 5.0
+load_ma_steady = 0.01
+load_ma_burst = 0.1
+source_domain = "dom_ec"
+
+[[rails]]
+id = "VBAT_EC"
+v_nom_v = 2.8
+v_tol_pct = 10.0
+i_rated_ma = 5.0
+load_ma_steady = 0.01
+load_ma_burst = 0.1
+source_domain = "dom_ec"
+parent_rail = "VBAT_COIN"
+
+[[rails]]
+id = "VDD_3V3_AON"
+v_nom_v = 3.3
+v_tol_pct = 3.0
+i_rated_ma = 300.0
+load_ma_steady = 50.0
+load_ma_burst = 180.0
+source_domain = "dom_ec"
+parent_rail = "VSYS_NVDC"
+
+[[rails]]
+id = "3V3_PD"
+v_nom_v = 3.3
+v_tol_pct = 3.0
+i_rated_ma = 300.0
+load_ma_steady = 12.0
+load_ma_burst = 45.0
+source_domain = "dom_ec"
+parent_rail = "VDD_3V3_AON"
+
+[[rails]]
+id = "VDD_3V3_ROT"
+v_nom_v = 3.3
+v_tol_pct = 3.0
+i_rated_ma = 300.0
+load_ma_steady = 15.0
+load_ma_burst = 60.0
+source_domain = "dom_ec"
+parent_rail = "VDD_3V3_AON"
+
+[[rails]]
+id = "AVDD_3V3_AUD"
+v_nom_v = 3.3
+v_tol_pct = 3.0
+i_rated_ma = 300.0
+load_ma_steady = 18.0
+load_ma_burst = 65.0
+source_domain = "dom_ec"
+parent_rail = "VSYS_NVDC"
+
+[[rails]]
+id = "VDD_3V3_PERIPH"
+v_nom_v = 3.3
+v_tol_pct = 3.0
+i_rated_ma = 2000.0
+load_ma_steady = 225.0
+load_ma_burst = 930.0
+source_domain = "dom_ec"
+parent_rail = "VSYS_NVDC"
+
+[[rails]]
+id = "VCC_1V8_S0"
+v_nom_v = 1.8
+v_tol_pct = 3.0
+i_rated_ma = 500.0
+load_ma_steady = 30.0
+load_ma_burst = 100.0
+source_domain = "dom_ap"
+parent_rail = "VCC_SYSIN"
+
+[[rails]]
+id = "VCC_1V8_AUD"
+v_nom_v = 1.8
+v_tol_pct = 3.0
+i_rated_ma = 200.0
+load_ma_steady = 12.0
+load_ma_burst = 50.0
+source_domain = "dom_ec"
+parent_rail = "VSYS_NVDC"
+
+[[rails]]
+id = "VCC_3V3_CM5"
+v_nom_v = 3.3
+v_tol_pct = 3.0
+i_rated_ma = 500.0
+load_ma_steady = 10.0
+load_ma_burst = 40.0
+source_domain = "dom_ap"
+parent_rail = "VCC_SYSIN"
+
+[[rails]]
+id = "VDD_WIFI_3V3"
+v_nom_v = 3.3
+v_tol_pct = 3.0
+i_rated_ma = 1000.0
+load_ma_steady = 120.0
+load_ma_burst = 500.0
+source_domain = "dom_ec"
+parent_rail = "VDD_3V3_PERIPH"
+
+[[rails]]
+id = "VDD_MIC_1V8"
+v_nom_v = 1.8
+v_tol_pct = 3.0
+i_rated_ma = 100.0
+load_ma_steady = 5.0
+load_ma_burst = 20.0
+source_domain = "dom_ec"
+parent_rail = "VDD_3V3_AON"
+
+[[rails]]
+id = "VDD_CAM_3V3"
+v_nom_v = 3.3
+v_tol_pct = 3.0
+i_rated_ma = 600.0
+load_ma_steady = 80.0
+load_ma_burst = 350.0
+source_domain = "dom_ec"
+parent_rail = "VDD_3V3_PERIPH"
+
+[[rails]]
+id = "VDD_GNSS_3V3"
+v_nom_v = 3.3
+v_tol_pct = 3.0
+i_rated_ma = 200.0
+load_ma_steady = 25.0
+load_ma_burst = 80.0
+source_domain = "dom_ec"
+parent_rail = "VDD_3V3_PERIPH"
+
+[[rails]]
+id = "UIM1_PWR"
+v_nom_v = 1.8
+v_tol_pct = 5.0
+i_rated_ma = 100.0
+load_ma_steady = 5.0
+load_ma_burst = 30.0
+source_domain = "dom_ec"
+parent_rail = "VCC_3V8_MODEM"
+
+[[rails]]
+id = "VCC_1V8_MODEM_IO"
+v_nom_v = 1.8
+v_tol_pct = 2.0
+i_rated_ma = 300.0
+load_ma_steady = 10.0
+load_ma_burst = 30.0
+source_domain = "dom_baseband"
+parent_rail = "VCC_3V8_MODEM"
+
+[[sequencing_edges]]
+from_rail = "VBUS_IN"
+to_rail = "VBUS_PROT"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VBUS_PROT"
+to_rail = "REGN_LDO"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VBUS_PROT"
+to_rail = "VSYS_NVDC"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VBAT_PACK"
+to_rail = "VSYS_NVDC"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VSYS_NVDC"
+to_rail = "1V8_AON"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VSYS_NVDC"
+to_rail = "VDD_3V3_AON"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VSYS_NVDC"
+to_rail = "VDD_3V3_PERIPH"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VDD_3V3_AON"
+to_rail = "3V3_PD"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VDD_3V3_AON"
+to_rail = "AVDD_3V3_AUD"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VDD_3V3_AON"
+to_rail = "VDD_3V3_ROT"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "1V8_AON"
+to_rail = "VCC_SYSIN"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VCC_SYSIN"
+to_rail = "VCC_1V8_S0"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VCC_1V8_S0"
+to_rail = "VCC_1V8_AUD"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VCC_SYSIN"
+to_rail = "VCC_3V3_CM5"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "1V8_AON"
+to_rail = "VCC_3V8_MODEM"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VCC_3V8_MODEM"
+to_rail = "UIM1_PWR"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VDD_3V3_PERIPH"
+to_rail = "VDD_WIFI_3V3"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "AVDD_3V3_AUD"
+to_rail = "VDD_MIC_1V8"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VDD_3V3_PERIPH"
+to_rail = "VDD_CAM_3V3"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VDD_3V3_PERIPH"
+to_rail = "VDD_GNSS_3V3"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VBAT_COIN"
+to_rail = "VBAT_EC"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "1V8_AON"
+to_rail = "VBAT_EC"
+min_delay_ms = 0.0
+
+[[sequencing_edges]]
+from_rail = "VCC_3V8_MODEM"
+to_rail = "VCC_1V8_MODEM_IO"
+min_delay_ms = 0.0
+
+[[instances]]
+refdes = "C69"
+mpn = "GRM32ER71H106KA12L"
+role = "vbus_upstream_cap"
+domain = "dom_io"
+sheet = "power_pd"
+unit_cost_usd = 0.2335
+props = { v_rated_v = 50.0, c_uf = 10.0 }
+pins = { "1" = "VBUS_IN", "2" = "GND" }
+
+[[instances]]
+refdes = "C70"
+mpn = "GRM32ER71H106KA12L"
+role = "vbus_downstream_cap"
+domain = "dom_io"
+sheet = "power_pd"
+unit_cost_usd = 0.2335
+props = { v_rated_v = 50.0, c_uf = 10.0 }
+pins = { "1" = "VBUS_PROT", "2" = "GND" }
+
+[[instances]]
+refdes = "C71"
+mpn = "EEEFK0J471P"
+role = "decoupling_cap"
+domain = "dom_baseband"
+sheet = "power_regs"
+description = "Modem burst bulk"
+unit_cost_usd = 0.35
+pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
+
+[[instances]]
+refdes = "C164"
+mpn = "EEEFK0J471P"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 upstream bulk (Option A1)"
+unit_cost_usd = 0.35
+pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C165"
+mpn = "EEEFK0J471P"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 upstream bulk (Option A1)"
+unit_cost_usd = 0.35
+pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C201"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "U6_PMID", "2" = "GND" }
+
+[[instances]]
+refdes = "C202"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "U6_BTST", "2" = "U6_SW" }
+
+[[instances]]
+refdes = "C203"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "REGN_LDO", "2" = "GND" }
+
+[[instances]]
+refdes = "C204"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "U14_VBIAS", "2" = "GND" }
+
+[[instances]]
+refdes = "C205"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "U13_DVDT", "2" = "GND" }
+
+[[instances]]
+refdes = "C212"
+mpn = "GRM188R61A106KAALD"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "U9_VCC_5V", "2" = "GND" }
+
+[[instances]]
+refdes = "C213"
+mpn = "GRM188R61A106KAALD"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "U10_VCC_5V", "2" = "GND" }
+
+[[instances]]
+refdes = "C214"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "U9_BOOT1", "2" = "U9_SW1" }
+
+[[instances]]
+refdes = "C215"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "U9_BOOT2", "2" = "U9_SW2" }
+
+[[instances]]
+refdes = "C216"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "U10_BOOT1", "2" = "U10_SW1" }
+
+[[instances]]
+refdes = "C217"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "U10_BOOT2", "2" = "U10_SW2" }
+
+[[instances]]
+refdes = "C218"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "U13_ITIMER", "2" = "GND" }
+
+[[instances]]
+refdes = "C219"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "U94_CT", "2" = "GND" }
+
+[[instances]]
+refdes = "C231"
+mpn = "GRM155R71H682KA88D"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 C_COMP (Option A1)"
+unit_cost_usd = 0.02
+pins = { "1" = "U9_COMP_RC", "2" = "GND" }
+
+[[instances]]
+refdes = "C232"
+mpn = "GRM1555C1H391JA01D"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 C_HF (Option A1)"
+unit_cost_usd = 0.02
+pins = { "1" = "U9_COMP", "2" = "GND" }
+
+[[instances]]
+refdes = "C233"
+mpn = "GRM155R71H682KA88D"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 C_COMP (Option A1)"
+unit_cost_usd = 0.02
+pins = { "1" = "U10_COMP_RC", "2" = "GND" }
+
+[[instances]]
+refdes = "C234"
+mpn = "GRM1555C1H391JA01D"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 C_HF (Option A1)"
+unit_cost_usd = 0.02
+pins = { "1" = "U10_COMP", "2" = "GND" }
+
+[[instances]]
+refdes = "C240"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "VBAT_PACK", "2" = "GND" }
+
+[[instances]]
+refdes = "C241"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VSYS_NVDC", "2" = "GND" }
+
+[[instances]]
+refdes = "C242"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_SYSIN", "2" = "GND" }
+
+[[instances]]
+refdes = "C243"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_baseband"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
+
+[[instances]]
+refdes = "C244"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_baseband"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_1V8_MODEM_IO", "2" = "GND" }
+
+[[instances]]
+refdes = "C246"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "GND" }
+
+[[instances]]
+refdes = "C247"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VBAT_COIN", "2" = "GND" }
+
+[[instances]]
+refdes = "C248"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VBAT_EC", "2" = "GND" }
+
+[[instances]]
+refdes = "C249"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_3V3_AON", "2" = "GND" }
+
+[[instances]]
+refdes = "C250"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "3V3_PD", "2" = "GND" }
+
+[[instances]]
+refdes = "C251"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_rot"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_3V3_ROT", "2" = "GND" }
+
+[[instances]]
+refdes = "C252"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_av"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "AVDD_3V3_AUD", "2" = "GND" }
+
+[[instances]]
+refdes = "C253"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_3V3_PERIPH", "2" = "GND" }
+
+[[instances]]
+refdes = "C254"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ap"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_1V8_S0", "2" = "GND" }
+
+[[instances]]
+refdes = "C255"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_av"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_1V8_AUD", "2" = "GND" }
+
+[[instances]]
+refdes = "C256"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ap"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_3V3_CM5", "2" = "GND" }
+
+[[instances]]
+refdes = "C257"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_wifi"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_WIFI_3V3", "2" = "GND" }
+
+[[instances]]
+refdes = "C258"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_mic"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_MIC_1V8", "2" = "GND" }
+
+[[instances]]
+refdes = "C259"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_cam"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_CAM_3V3", "2" = "GND" }
+
+[[instances]]
+refdes = "C260"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_gnss"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_GNSS_3V3", "2" = "GND" }
+
+[[instances]]
+refdes = "C261"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_baseband"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "UIM1_PWR", "2" = "GND" }
+
+[[instances]]
+refdes = "C262"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "VSYS_CHG_OUT", "2" = "GND" }
+
+[[instances]]
+refdes = "C263"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C264"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C265"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C266"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_3V3_AON_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C267"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_3V3_PERIPH_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C268"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_1V8_AUD_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C269"
+mpn = "GRM188R61A106KAALD"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "AVDD_3V3_AUD_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C270"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "3V3_PD_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C271"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_WIFI_3V3_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C272"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_CAM_3V3_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C273"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_GNSS_3V3_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C275"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U84/U86 VCC bypass"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "GND" }
+
+[[instances]]
+refdes = "C276"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 upstream ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C277"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 upstream ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C278"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 upstream ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C279"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 upstream ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C280"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 upstream ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C281"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 upstream ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C282"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "SoM-side VCC_SYSIN ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_SYSIN", "2" = "GND" }
+
+[[instances]]
+refdes = "C283"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "SoM-side VCC_SYSIN ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_SYSIN", "2" = "GND" }
+
+[[instances]]
+refdes = "C284"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "SoM-side VCC_SYSIN ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_SYSIN", "2" = "GND" }
+
+[[instances]]
+refdes = "C285"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "SoM-side VCC_SYSIN ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_SYSIN", "2" = "GND" }
+
+[[instances]]
+refdes = "C286"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "SoM-side VCC_SYSIN ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_SYSIN", "2" = "GND" }
+
+[[instances]]
+refdes = "C287"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "SoM-side VCC_SYSIN ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_SYSIN", "2" = "GND" }
+
+[[instances]]
+refdes = "C288"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 upstream ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C289"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 upstream ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C290"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 upstream ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C291"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 upstream ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C292"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 upstream ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C293"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 upstream ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "C294"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_baseband"
+sheet = "power_regs"
+description = "Modem-side ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
+
+[[instances]]
+refdes = "C295"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_baseband"
+sheet = "power_regs"
+description = "Modem-side ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
+
+[[instances]]
+refdes = "C296"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_baseband"
+sheet = "power_regs"
+description = "Modem-side ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
+
+[[instances]]
+refdes = "C297"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_baseband"
+sheet = "power_regs"
+description = "Modem-side ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
+
+[[instances]]
+refdes = "C298"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_baseband"
+sheet = "power_regs"
+description = "Modem-side ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
+
+[[instances]]
+refdes = "C299"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_baseband"
+sheet = "power_regs"
+description = "Modem-side ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
+
+[[instances]]
+refdes = "C300"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9/U10 shared input ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VSYS_NVDC", "2" = "GND" }
+
+[[instances]]
+refdes = "C301"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9/U10 shared input ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VSYS_NVDC", "2" = "GND" }
+
+[[instances]]
+refdes = "C302"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9/U10 shared input ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VSYS_NVDC", "2" = "GND" }
+
+[[instances]]
+refdes = "C303"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9/U10 shared input ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VSYS_NVDC", "2" = "GND" }
+
+[[instances]]
+refdes = "C304"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9/U10 shared input ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VSYS_NVDC", "2" = "GND" }
+
+[[instances]]
+refdes = "C305"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9/U10 shared input ceramic bank"
+unit_cost_usd = 0.2335
+pins = { "1" = "VSYS_NVDC", "2" = "GND" }
+
+[[instances]]
+refdes = "C306"
+mpn = "GRM32ER71H106KA12L"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_pd"
+description = "Charger SYS output bulk"
+unit_cost_usd = 0.2335
+pins = { "1" = "VSYS_CHG_OUT", "2" = "GND" }
+
+[[instances]]
+refdes = "C307"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9/U10 input high-frequency bypass"
+unit_cost_usd = 0.02
+pins = { "1" = "VSYS_NVDC", "2" = "GND" }
+
+[[instances]]
+refdes = "C308"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9/U10 input high-frequency bypass"
+unit_cost_usd = 0.02
+pins = { "1" = "VSYS_NVDC", "2" = "GND" }
+
+[[instances]]
+refdes = "C_U12_BAT"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "U12_BAT_FILT", "2" = "BAT_NEG" }
+
+[[instances]]
+refdes = "D2"
+mpn = "SMBJ24A"
+role = "vbus_tvs"
+domain = "dom_io"
+sheet = "power_pd"
+description = "VBUS TVS on the connector side of F2, as in spice/vbus_20v_ovp_fault.cir"
+unit_cost_usd = 0.1254
+props = { v_rwm_v = 24.0, bidirectional = false }
+pins = { "1" = "VBUS_RAW", "2" = "GND" }
+
+[[instances]]
+refdes = "D4"
+mpn = "BZT52C5V1S-7-F"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+description = "5.1 V clamp holding U13 EN/UVLO (6.5 V abs max) below 5.4 V at 20-28 V VBUS"
+unit_cost_usd = 0.0355
+pins = { "1" = "U13_EN_UVLO", "2" = "GND" }
+
+[[instances]]
+refdes = "F1"
+mpn = "0437008.WR"
+role = "vbat_fuse"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.1687
+pins = { "1" = "VBAT_PACK_FUSE_IN", "2" = "VBAT_PACK" }
+
+[[instances]]
+refdes = "F2"
+mpn = "0466005.NRHF"
+role = "vbus_fuse"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.0786
+pins = { "1" = "VBUS_RAW", "2" = "VBUS_FUSED" }
+
+[[instances]]
+refdes = "J1"
+mpn = "USB4105-GF-A"
+role = "usbc_receptacle"
+domain = "dom_io"
+sheet = "power_pd"
+unit_cost_usd = 1.0228
+[instances.pins]
+A1 = "GND"
+A4 = "VBUS_RAW"
+A5 = "USBC_CC1"
+A6 = "USBC_USB2_DP"
+A7 = "USBC_USB2_DM"
+A8 = "USBC_SBU1"
+A9 = "VBUS_RAW"
+A12 = "GND"
+B1 = "GND"
+B4 = "VBUS_RAW"
+B5 = "USBC_CC2"
+B6 = "USBC_USB2_DP"
+B7 = "USBC_USB2_DM"
+B8 = "USBC_SBU2"
+B9 = "VBUS_RAW"
+B12 = "GND"
+S1 = "GND"
+S2 = "GND"
+S3 = "GND"
+S4 = "GND"
+
+[[instances]]
+refdes = "J8"
+mpn = "B3P-VH(LF)(SN)"
+role = "battery_connector"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.0886
+pins = { "1" = "VBAT_PACK_RAW", "2" = "PACK_NTC_ID", "3" = "BAT_NEG" }
+
+[[instances]]
+refdes = "JP1"
+mpn = "DB2EVC-5.08-2P-GN"
+role = "power_link"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.081
+pins = { "1" = "VBUS_FUSED", "2" = "VBUS_IN" }
+
+[[instances]]
+refdes = "JP2"
+mpn = "DB2EVC-5.08-2P-GN"
+role = "power_link"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.081
+pins = { "1" = "VSYS_PRE", "2" = "VSYS_NVDC" }
+
+[[instances]]
+refdes = "JP3"
+mpn = "DB2EVC-5.08-2P-GN"
+role = "power_link"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.081
+pins = { "1" = "VCC_SYSIN_RAW", "2" = "VCC_SYSIN" }
+
+[[instances]]
+refdes = "JP4"
+mpn = "DB2EVC-5.08-2P-GN"
+role = "power_link"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.081
+pins = { "1" = "VCC_3V8_MODEM_PRE", "2" = "VCC_3V8_MODEM_J" }
+
+[[instances]]
+refdes = "JP5"
+mpn = "PZ254V-11-02P"
+role = "power_link"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.0187
+pins = { "1" = "1V8_AON_PRE", "2" = "1V8_AON" }
+
+[[instances]]
+refdes = "JP6"
+mpn = "PZ254V-11-02P"
+role = "power_link"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.0187
+pins = { "1" = "VDD_3V3_AON_RAW", "2" = "VDD_3V3_AON" }
+
+[[instances]]
+refdes = "JP7"
+mpn = "PZ254V-11-02P"
+role = "power_link"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.0187
+pins = { "1" = "3V3_PD_RAW", "2" = "3V3_PD" }
+
+[[instances]]
+refdes = "JP8"
+mpn = "DB2EVC-5.08-2P-GN"
+role = "power_link"
+domain = "dom_baseband"
+sheet = "power_regs"
+unit_cost_usd = 0.081
+pins = { "1" = "VCC_3V8_MODEM_J", "2" = "VCC_3V8_MODEM" }
+
+[[instances]]
+refdes = "JP9"
+mpn = "PZ254V-11-02P"
+role = "power_link"
+domain = "dom_wifi"
+sheet = "power_regs"
+unit_cost_usd = 0.0187
+pins = { "1" = "VDD_WIFI_3V3_RAW", "2" = "VDD_WIFI_3V3" }
+
+[[instances]]
+refdes = "JP10"
+mpn = "PZ254V-11-02P"
+role = "power_link"
+domain = "dom_av"
+sheet = "power_regs"
+unit_cost_usd = 0.0187
+pins = { "1" = "AVDD_3V3_AUD_RAW", "2" = "AVDD_3V3_AUD" }
+
+[[instances]]
+refdes = "JP11"
+mpn = "PZ254V-11-02P"
+role = "power_link"
+domain = "dom_cam"
+sheet = "power_regs"
+unit_cost_usd = 0.0187
+pins = { "1" = "VDD_CAM_3V3_RAW", "2" = "VDD_CAM_3V3" }
+
+[[instances]]
+refdes = "JP12"
+mpn = "PZ254V-11-02P"
+role = "power_link"
+domain = "dom_gnss"
+sheet = "power_regs"
+unit_cost_usd = 0.0187
+pins = { "1" = "VDD_GNSS_3V3_RAW", "2" = "VDD_GNSS_3V3" }
+
+[[instances]]
+refdes = "JP13"
+mpn = "DB2EVC-5.08-2P-GN"
+role = "power_link"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.081
+pins = { "1" = "VCC_1V8_AUD_RAW", "2" = "VCC_1V8_AUD" }
+
+[[instances]]
+refdes = "JP14"
+mpn = "DB2EVC-5.08-2P-GN"
+role = "power_link"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.081
+pins = { "1" = "VDD_3V3_PERIPH_PRE", "2" = "VDD_3V3_PERIPH" }
+
+[[instances]]
+refdes = "JP15"
+mpn = "DB2EVC-5.08-2P-GN"
+role = "power_link"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.081
+pins = { "1" = "VBAT_PACK_RAW", "2" = "VBAT_PACK_FUSE_IN" }
+
+[[instances]]
+refdes = "L1"
+mpn = "IHLP2525CZER2R2M01"
+role = "inductor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.5131
+pins = { "1" = "U6_SW", "2" = "VSYS_CHG_OUT" }
+
+[[instances]]
+refdes = "L2"
+mpn = "IHLP2525CZER2R2M01"
+role = "inductor"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.5131
+pins = { "1" = "U10_SW1", "2" = "U10_SW2" }
+
+[[instances]]
+refdes = "L3"
+mpn = "IHLP2525CZER2R2M01"
+role = "inductor"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.5131
+pins = { "1" = "U9_SW1", "2" = "U9_SW2" }
+
+[[instances]]
+refdes = "L4"
+mpn = "DFE201612E-R47M=P2"
+role = "inductor"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.1715
+pins = { "1" = "U52_L1", "2" = "U52_L2" }
+
+[[instances]]
+refdes = "Q1"
+mpn = "SISA14BDN-T1-GE3"
+role = "power_switch"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.4262
+[instances.pins]
+"1" = "U9_SW1"
+"2" = "U9_SW1"
+"3" = "U9_SW1"
+"4" = "U9_DR1H"
+"5" = "VSYS_NVDC"
+"6" = "VSYS_NVDC"
+"7" = "VSYS_NVDC"
+"8" = "VSYS_NVDC"
+
+[[instances]]
+refdes = "Q2"
+mpn = "SISA14BDN-T1-GE3"
+role = "power_switch"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.4262
+[instances.pins]
+"1" = "GND"
+"2" = "GND"
+"3" = "GND"
+"4" = "U9_DR1L"
+"5" = "U9_SW1"
+"6" = "U9_SW1"
+"7" = "U9_SW1"
+"8" = "U9_SW1"
+
+[[instances]]
+refdes = "Q3"
+mpn = "SISA14BDN-T1-GE3"
+role = "power_switch"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.4262
+[instances.pins]
+"1" = "U10_SW1"
+"2" = "U10_SW1"
+"3" = "U10_SW1"
+"4" = "U10_DR1H"
+"5" = "VSYS_NVDC"
+"6" = "VSYS_NVDC"
+"7" = "VSYS_NVDC"
+"8" = "VSYS_NVDC"
+
+[[instances]]
+refdes = "Q4"
+mpn = "SISA14BDN-T1-GE3"
+role = "power_switch"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.4262
+[instances.pins]
+"1" = "GND"
+"2" = "GND"
+"3" = "GND"
+"4" = "U10_DR1L"
+"5" = "U10_SW1"
+"6" = "U10_SW1"
+"7" = "U10_SW1"
+"8" = "U10_SW1"
+
+[[instances]]
+refdes = "Q5"
+mpn = "AO4402G"
+role = "power_switch"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.3924
+[instances.pins]
+"1" = "BAT_NEG"
+"2" = "BAT_NEG"
+"3" = "BAT_NEG"
+"4" = "BQ29700_DOUT"
+"5" = "PACK_FET_MID"
+"6" = "PACK_FET_MID"
+"7" = "PACK_FET_MID"
+"8" = "PACK_FET_MID"
+
+[[instances]]
+refdes = "Q6"
+mpn = "DMG1012T-7"
+role = "power_switch"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.1015
+pins = { "1" = "EC_USB_DATA_GATE_EN", "2" = "GND", "3" = "EC_USB_GATE_OE_N" }
+
+[[instances]]
+refdes = "Q11"
+mpn = "DMG1012T-7"
+role = "ntc_cascode_bot"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.1015
+pins = { "1" = "EC_CHG_CE_N", "2" = "GND", "3" = "CHG_CASCODE_MID" }
+
+[[instances]]
+refdes = "Q12"
+mpn = "AO4402G"
+role = "power_switch"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.3924
+[instances.pins]
+"1" = "GND"
+"2" = "GND"
+"3" = "GND"
+"4" = "BQ29700_COUT"
+"5" = "PACK_FET_MID"
+"6" = "PACK_FET_MID"
+"7" = "PACK_FET_MID"
+"8" = "PACK_FET_MID"
+
+[[instances]]
+refdes = "Q13"
+mpn = "2N7002K-7"
+role = "ntc_cascode_top"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.0797
+pins = { "1" = "NTC_GATE_DRV", "2" = "CHG_CASCODE_MID", "3" = "CHG_CE_N_HW" }
+
+[[instances]]
+refdes = "R10"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+description = "U13 EN/UVLO top; V_UVLO = 1.2 * (1 + 100/38.3) = 4.333 V"
+unit_cost_usd = 0.02
+pins = { "1" = "VBUS_IN", "2" = "U13_EN_UVLO" }
+
+[[instances]]
+refdes = "R11"
+mpn = "CRCW040238K3FKED"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+description = "U13 EN/UVLO bottom"
+unit_cost_usd = 0.02
+pins = { "1" = "U13_EN_UVLO", "2" = "GND" }
+
+[[instances]]
+refdes = "R12"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+description = "U13 OVLO top; V_OVLO = 1.2 * (1 + 100/11.5) = 11.635 V"
+unit_cost_usd = 0.02
+pins = { "1" = "VBUS_IN", "2" = "U13_OVLO" }
+
+[[instances]]
+refdes = "R13"
+mpn = "CRCW040211K5FKED"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+description = "U13 OVLO bottom"
+unit_cost_usd = 0.02
+pins = { "1" = "U13_OVLO", "2" = "GND" }
+
+[[instances]]
+refdes = "R16"
+mpn = "CRCW04021K00FKED"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+description = "U13 ILM; I_LIM = 3334 / 1000 = 3.334 A"
+unit_cost_usd = 0.02
+pins = { "1" = "U13_ILM", "2" = "GND" }
+
+[[instances]]
+refdes = "R49"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "Fail-safe pull-down: modem buck-boost off by default"
+unit_cost_usd = 0.02
+pins = { "1" = "U9_EN", "2" = "GND" }
+
+[[instances]]
+refdes = "R51"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "Fail-safe pull-down while the EC is in reset"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_MODEM_BB_EN", "2" = "GND" }
+
+[[instances]]
+refdes = "R101"
+mpn = "WSKW06122L000FEA"
+role = "shunt"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 1.1556
+[instances.pins]
+"1" = "VBUS_PROT"
+"2" = "U30_INP"
+"3" = "U30_INN"
+"4" = "VBUS_CHG"
+
+[[instances]]
+refdes = "R102"
+mpn = "WSKW06122L000FEA"
+role = "shunt"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 1.1556
+[instances.pins]
+"1" = "VSYS_CHG_OUT"
+"2" = "U31_INP"
+"3" = "U31_INN"
+"4" = "VSYS_PRE"
+
+[[instances]]
+refdes = "R103"
+mpn = "WSKW06122L000FEA"
+role = "shunt"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 1.1556
+[instances.pins]
+"1" = "VCC_3V8_MODEM_RAW"
+"2" = "U32_INP"
+"3" = "U32_INN"
+"4" = "VCC_3V8_MODEM_PRE"
+
+[[instances]]
+refdes = "R104"
+mpn = "WSKW06122L000FEA"
+role = "shunt"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 1.1556
+[instances.pins]
+"1" = "1V8_AON_RAW"
+"2" = "U33_INP"
+"3" = "U33_INN"
+"4" = "1V8_AON_PRE"
+
+[[instances]]
+refdes = "R105"
+mpn = "WSKW06122L000FEA"
+role = "shunt"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 1.1556
+[instances.pins]
+"1" = "VDD_3V3_PERIPH_RAW"
+"2" = "R105_SENSE_P"
+"3" = "R105_SENSE_N"
+"4" = "VDD_3V3_PERIPH_PRE"
+
+[[instances]]
+refdes = "R120"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "Fail-safe pull-down: isolators open by default"
+unit_cost_usd = 0.02
+pins = { "1" = "BB_PWR_GOOD_SW", "2" = "GND" }
+
+[[instances]]
+refdes = "R205"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "U13_FLT_N" }
+
+[[instances]]
+refdes = "R206"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "U13_AUXOFF" }
+
+[[instances]]
+refdes = "R208"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "U14_FLT_N" }
+
+[[instances]]
+refdes = "R209"
+mpn = "CRCW04021M00FKED"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "U14_SBU1_PROT", "2" = "GND" }
+
+[[instances]]
+refdes = "R210"
+mpn = "CRCW04021M00FKED"
+role = "passive"
+domain = "dom_io"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "U14_SBU2_PROT", "2" = "GND" }
+
+[[instances]]
+refdes = "R211"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_FUSB_INT_N" }
+
+[[instances]]
+refdes = "R212"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_I2C2_SCL" }
+
+[[instances]]
+refdes = "R213"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_I2C2_SDA" }
+
+[[instances]]
+refdes = "R214"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_USB_GATE_OE_N", "2" = "3V3_PD" }
+
+[[instances]]
+refdes = "R215"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "PACK_NTC_ID", "2" = "GND" }
+
+[[instances]]
+refdes = "R216"
+mpn = "CRCW04022K20FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "U12_VM_SENSE", "2" = "GND" }
+
+[[instances]]
+refdes = "R217"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "CHG_STAT_N" }
+
+[[instances]]
+refdes = "R218"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_CHG_INT_N" }
+
+[[instances]]
+refdes = "R219"
+mpn = "CRCW0402162RFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "CHG_ILIM", "2" = "GND" }
+
+[[instances]]
+refdes = "R220"
+mpn = "CRCW04025K23FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "REGN_LDO", "2" = "CHG_TS" }
+
+[[instances]]
+refdes = "R220B"
+mpn = "CRCW040230K1FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "CHG_TS", "2" = "GND" }
+
+[[instances]]
+refdes = "R221"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "VSYS_NVDC", "2" = "CHG_QON" }
+
+[[instances]]
+refdes = "R222"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "CHG_DSEL" }
+
+[[instances]]
+refdes = "R223"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_I2C1_SCL" }
+
+[[instances]]
+refdes = "R224"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_I2C1_SDA" }
+
+[[instances]]
+refdes = "R225"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_NTC_ADC" }
+
+[[instances]]
+refdes = "R229"
+mpn = "CRCW0402560KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_3V3_PERIPH_RAW", "2" = "U52_FB" }
+
+[[instances]]
+refdes = "R230"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "U52_FB", "2" = "GND" }
+
+[[instances]]
+refdes = "R231"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "U52_PG" }
+
+[[instances]]
+refdes = "R232"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 FB top; V_OUT = 1.2 * (1 + 100/46.4) = 3.786 V"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "U9_FB" }
+
+[[instances]]
+refdes = "R233"
+mpn = "CRCW040246K4FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 FB bottom"
+unit_cost_usd = 0.02
+pins = { "1" = "U9_FB", "2" = "GND" }
+
+[[instances]]
+refdes = "R234"
+mpn = "CRCW040251K1FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 FSW: 20 GHz*ohm / 51.1k = 391 kHz (nearest catalog value to 49.9k / 400 kHz)"
+unit_cost_usd = 0.02
+pins = { "1" = "U9_FSW", "2" = "GND" }
+
+[[instances]]
+refdes = "R235"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "U9_CDC", "2" = "GND" }
+
+[[instances]]
+refdes = "R236"
+mpn = "CRCW040233K2FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 ILIM: 330 kV / 33.2k = 9.94 A"
+unit_cost_usd = 0.02
+pins = { "1" = "U9_ILIM", "2" = "GND" }
+
+[[instances]]
+refdes = "R237"
+mpn = "CRCW040233K2FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 R_COMP (Option A1)"
+unit_cost_usd = 0.02
+pins = { "1" = "U9_COMP", "2" = "U9_COMP_RC" }
+
+[[instances]]
+refdes = "R238"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U9 open-drain PG pull-up"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "U9_PG" }
+
+[[instances]]
+refdes = "R239"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "U9_CC" }
+
+[[instances]]
+refdes = "R240"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 FB top; V_OUT = 1.2 * (1 + 100/42.2) = 4.0436 V"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_SYSIN_RAW", "2" = "U10_FB" }
+
+[[instances]]
+refdes = "R241"
+mpn = "ERA2AEB4222X"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 FB bottom, 0.1 %"
+unit_cost_usd = 0.08
+pins = { "1" = "U10_FB", "2" = "GND" }
+
+[[instances]]
+refdes = "R242"
+mpn = "CRCW040251K1FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 FSW: 20 GHz*ohm / 51.1k = 391 kHz (nearest catalog value to 49.9k / 400 kHz)"
+unit_cost_usd = 0.02
+pins = { "1" = "U10_FSW", "2" = "GND" }
+
+[[instances]]
+refdes = "R243"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "U10_CDC", "2" = "GND" }
+
+[[instances]]
+refdes = "R244"
+mpn = "CRCW040233K2FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 ILIM: 330 kV / 33.2k = 9.94 A"
+unit_cost_usd = 0.02
+pins = { "1" = "U10_ILIM", "2" = "GND" }
+
+[[instances]]
+refdes = "R245"
+mpn = "CRCW040233K2FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "U10 R_COMP (Option A1)"
+unit_cost_usd = 0.02
+pins = { "1" = "U10_COMP", "2" = "U10_COMP_RC" }
+
+[[instances]]
+refdes = "R246"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "U10_PG" }
+
+[[instances]]
+refdes = "R247"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "U10_CC" }
+
+[[instances]]
+refdes = "R248"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "R105_SENSE_P", "2" = "R105_SENSE_N" }
+
+[[instances]]
+refdes = "R283"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_CHG_CE_N", "2" = "GND" }
+
+[[instances]]
+refdes = "R284"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_USB_DATA_GATE_EN", "2" = "GND" }
+
+[[instances]]
+refdes = "R_U12_BAT"
+mpn = "CRCW0402330RFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "VBAT_PACK", "2" = "U12_BAT_FILT" }
+
+[[instances]]
+refdes = "R_U30"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "INA30_ALERT" }
+
+[[instances]]
+refdes = "R_U31"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "INA31_ALERT" }
+
+[[instances]]
+refdes = "R_U32"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "INA32_ALERT" }
+
+[[instances]]
+refdes = "R_U33"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "INA33_ALERT" }
+
+[[instances]]
+refdes = "RN1"
+mpn = "CRCW040230K1FKED"
+role = "ntc_resistor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+props = { ntc_param = "r_pu_ntc", r_ohm = 30100.0 }
+pins = { "1" = "REGN_LDO", "2" = "NTC_SENSE" }
+
+[[instances]]
+refdes = "RN2"
+mpn = "CRCW040246K4FKED"
+role = "ntc_resistor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+props = { ntc_param = "r1", r_ohm = 46400.0 }
+pins = { "1" = "REGN_LDO", "2" = "NTC_REF_MID" }
+
+[[instances]]
+refdes = "RN3"
+mpn = "CRCW040238K3FKED"
+role = "ntc_resistor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+props = { ntc_param = "r2", r_ohm = 38300.0 }
+pins = { "1" = "NTC_REF_MID", "2" = "NTC_REF" }
+
+[[instances]]
+refdes = "RN4"
+mpn = "CRCW040216K2FKED"
+role = "ntc_resistor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+props = { ntc_param = "r3", r_ohm = 16200.0 }
+pins = { "1" = "NTC_REF", "2" = "GND" }
+
+[[instances]]
+refdes = "RN5"
+mpn = "CRCW040239K2FKED"
+role = "ntc_resistor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+props = { ntc_param = "r_s", r_ohm = 39200.0 }
+pins = { "1" = "NTC_SENSE", "2" = "NTC_CMP_IN" }
+
+[[instances]]
+refdes = "RN6"
+mpn = "CRCW04024M70FKED"
+role = "ntc_resistor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+props = { ntc_param = "r_hys", r_ohm = 4700000.0 }
+pins = { "1" = "NTC_CMP_IN", "2" = "NTC_OK_OUT" }
+
+[[instances]]
+refdes = "RN7"
+mpn = "CRCW040210K0FKED"
+role = "ntc_resistor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+props = { ntc_param = "r_pu_out", r_ohm = 10000.0 }
+pins = { "1" = "REGN_LDO", "2" = "NTC_OK_OUT" }
+
+[[instances]]
+refdes = "RN8"
+mpn = "CRCW040256K0FKED"
+role = "ntc_resistor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+props = { ntc_param = "r_ser", r_ohm = 56000.0 }
+pins = { "1" = "NTC_OK_OUT", "2" = "NTC_GATE_DRV" }
+
+[[instances]]
+refdes = "RN9"
+mpn = "CRCW0402120KFKED"
+role = "ntc_resistor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+props = { ntc_param = "r_pd", r_ohm = 120000.0 }
+pins = { "1" = "NTC_GATE_DRV", "2" = "GND" }
+
+[[instances]]
+refdes = "RN10"
+mpn = "CRCW040222K0FKED"
+role = "ntc_resistor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+props = { ntc_param = "r_ce_pu", r_ohm = 22000.0 }
+pins = { "1" = "REGN_LDO", "2" = "CHG_CE_N_HW" }
+
+[[instances]]
+refdes = "RT1"
+mpn = "NCP15XH103F03RC"
+role = "ntc_thermistor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_NTC_ADC", "2" = "GND" }
+
+[[instances]]
+refdes = "RT2"
+mpn = "NCP15XH103F03RC"
+role = "ntc_thermistor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "NTC_SENSE", "2" = "GND" }
+
+[[instances]]
+refdes = "RT3"
+mpn = "NCP15XH103F03RC"
+role = "ntc_thermistor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.02
+pins = { "1" = "CHG_TS", "2" = "GND" }
+
+[[instances]]
+refdes = "U6"
+mpn = "BQ25890RTWR"
+role = "charger"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 2.2341
+props = { vreg_v = 4.16, watchdog_cfg = "00" }
+[instances.pins]
+"1" = "VBUS_CHG"
+"2" = "CHG_USB2_DP"
+"3" = "CHG_USB2_DM"
+"4" = "CHG_STAT_N"
+"5" = "EC_I2C1_SCL"
+"6" = "EC_I2C1_SDA"
+"7" = "EC_CHG_INT_N"
+"8" = "GND"
+"9" = "CHG_CE_N_HW"
+"10" = "CHG_ILIM"
+"11" = "CHG_TS"
+"12" = "CHG_QON"
+"13" = "VBAT_PACK"
+"14" = "VBAT_PACK"
+"15" = "VSYS_CHG_OUT"
+"16" = "VSYS_CHG_OUT"
+"17" = "GND"
+"18" = "GND"
+"19" = "U6_SW"
+"20" = "U6_SW"
+"21" = "U6_BTST"
+"22" = "REGN_LDO"
+"23" = "U6_PMID"
+"24" = "CHG_DSEL"
+"25" = "GND"
+
+[[instances]]
+refdes = "U7"
+mpn = "FUSB302BMPX"
+role = "usb_pd_ctrl"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.9016
+[instances.pins]
+"1" = "PD_CC2"
+"2" = "VBUS_PROT"
+"3" = "3V3_PD"
+"4" = "3V3_PD"
+"5" = "EC_FUSB_INT_N"
+"6" = "EC_I2C2_SCL"
+"7" = "EC_I2C2_SDA"
+"8" = "GND"
+"9" = "GND"
+"10" = "PD_CC1"
+"11" = "PD_CC1"
+"12" = "VDD_3V3_AON"
+"13" = "VDD_3V3_AON"
+"14" = "PD_CC2"
+"15" = "GND"
+
+[[instances]]
+refdes = "U9"
+mpn = "TPS552882RPMR"
+role = "buck_boost"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 5.5959
+[instances.pins]
+"1" = "U9_DR1L"
+"2" = "U9_DR1H"
+"3" = "VSYS_NVDC"
+"4" = "U9_EN"
+"5" = "U9_PG"
+"6" = "U9_CC"
+"7" = "GND"
+"8" = "U9_FSW"
+"9" = "GND"
+"10" = "GND"
+"11" = "VCC_3V8_MODEM_RAW"
+"12" = "VCC_3V8_MODEM_RAW"
+"13" = "VCC_3V8_MODEM_RAW"
+"14" = "U9_FB"
+"15" = "GND"
+"16" = "U9_CDC"
+"17" = "U9_ILIM"
+"18" = "U9_COMP"
+"19" = "U9_VCC_5V"
+"20" = "U9_BOOT2"
+"21" = "U9_SW2"
+"22" = "U9_BOOT1"
+"23" = "U9_SW1"
+"24" = "GND"
+"25" = "U9_SW2"
+"26" = "VCC_3V8_MODEM_RAW"
+
+[[instances]]
+refdes = "U10"
+mpn = "TPS552882RPMR"
+role = "buck_boost"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 5.5959
+[instances.pins]
+"1" = "U10_DR1L"
+"2" = "U10_DR1H"
+"3" = "VSYS_NVDC"
+"4" = "EC_SYSIN_EN"
+"5" = "U10_PG"
+"6" = "U10_CC"
+"7" = "GND"
+"8" = "U10_FSW"
+"9" = "GND"
+"10" = "GND"
+"11" = "VCC_SYSIN_RAW"
+"12" = "VCC_SYSIN_RAW"
+"13" = "VCC_SYSIN_RAW"
+"14" = "U10_FB"
+"15" = "GND"
+"16" = "U10_CDC"
+"17" = "U10_ILIM"
+"18" = "U10_COMP"
+"19" = "U10_VCC_5V"
+"20" = "U10_BOOT2"
+"21" = "U10_SW2"
+"22" = "U10_BOOT1"
+"23" = "U10_SW1"
+"24" = "GND"
+"25" = "U10_SW2"
+"26" = "VCC_SYSIN_RAW"
+
+[[instances]]
+refdes = "U12"
+mpn = "BQ29700DSET"
+role = "secondary_protector"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.7032
+nc_pins = ["1"]
+[instances.pins]
+"2" = "BQ29700_COUT"
+"3" = "BQ29700_DOUT"
+"4" = "BAT_NEG"
+"5" = "U12_BAT_FILT"
+"6" = "U12_VM_SENSE"
+
+[[instances]]
+refdes = "U13"
+mpn = "TPS259470ARPWR"
+role = "vbus_ovp_efuse"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 1.3769
+props = { abs_max_v = 28.0, ovlo_v = 11.635 }
+[instances.pins]
+"1" = "U13_EN_UVLO"
+"2" = "U13_OVLO"
+"3" = "U13_AUXOFF"
+"4" = "U13_FLT_N"
+"5" = "VBUS_IN"
+"6" = "VBUS_PROT"
+"7" = "U13_DVDT"
+"8" = "GND"
+"9" = "U13_ILM"
+"10" = "U13_ITIMER"
+
+[[instances]]
+refdes = "U14"
+mpn = "TPD6S300ARUKR"
+role = "usb_cc_protector"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 1.7703
+props = { cc_ov_v = 24.0, vbias_cap_v = 50.0 }
+nc_pins = ["16", "17"]
+[instances.pins]
+"1" = "USBC_SBU1"
+"2" = "USBC_SBU2"
+"3" = "U14_VBIAS"
+"4" = "USBC_CC1"
+"5" = "USBC_CC2"
+"6" = "PD_CC2"
+"7" = "PD_CC1"
+"8" = "GND"
+"9" = "U14_FLT_N"
+"10" = "3V3_PD"
+"11" = "PD_CC2"
+"12" = "PD_CC1"
+"13" = "GND"
+"14" = "U14_SBU2_PROT"
+"15" = "U14_SBU1_PROT"
+"18" = "GND"
+"19" = "USBC_USB2_DM"
+"20" = "USBC_USB2_DP"
+"21" = "GND"
+
+[[instances]]
+refdes = "U15"
+mpn = "TLV1702AIDGKR"
+role = "ntc_comparator"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 1.1048
+[instances.pins]
+"1" = "NTC_OK_OUT"
+"2" = "NTC_REF"
+"3" = "NTC_CMP_IN"
+"4" = "GND"
+"5" = "NTC_REF_MID"
+"6" = "NTC_SENSE"
+"7" = "NTC_OK_OUT"
+"8" = "REGN_LDO"
+
+[[instances]]
+refdes = "U30"
+mpn = "INA232BIDDFR"
+role = "sensor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 1.3834
+[instances.pins]
+"1" = "U30_INP"
+"2" = "U30_INN"
+"3" = "GND"
+"4" = "1V8_AON"
+"5" = "EC_I2C1_SCL"
+"6" = "EC_I2C1_SDA"
+"7" = "GND"
+"8" = "INA30_ALERT"
+
+[[instances]]
+refdes = "U31"
+mpn = "INA232BIDDFR"
+role = "sensor"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 1.3834
+[instances.pins]
+"1" = "U31_INP"
+"2" = "U31_INN"
+"3" = "GND"
+"4" = "1V8_AON"
+"5" = "EC_I2C1_SCL"
+"6" = "EC_I2C1_SDA"
+"7" = "1V8_AON"
+"8" = "INA31_ALERT"
+
+[[instances]]
+refdes = "U32"
+mpn = "INA232BIDDFR"
+role = "sensor"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 1.3834
+[instances.pins]
+"1" = "U32_INP"
+"2" = "U32_INN"
+"3" = "GND"
+"4" = "1V8_AON"
+"5" = "EC_I2C1_SCL"
+"6" = "EC_I2C1_SDA"
+"7" = "EC_I2C1_SDA"
+"8" = "INA32_ALERT"
+
+[[instances]]
+refdes = "U33"
+mpn = "INA232BIDDFR"
+role = "sensor"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 1.3834
+[instances.pins]
+"1" = "U33_INP"
+"2" = "U33_INN"
+"3" = "GND"
+"4" = "1V8_AON"
+"5" = "EC_I2C1_SCL"
+"6" = "EC_I2C1_SDA"
+"7" = "EC_I2C1_SCL"
+"8" = "INA33_ALERT"
+
+[[instances]]
+refdes = "U50"
+mpn = "TPS7A2018PDBVR"
+role = "ldo"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.259
+nc_pins = ["4"]
+[instances.pins]
+"1" = "VSYS_NVDC"
+"2" = "GND"
+"3" = "VSYS_NVDC"
+"5" = "1V8_AON_RAW"
+
+[[instances]]
+refdes = "U51"
+mpn = "TPS7A2033PDBVR"
+role = "ldo"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.2054
+nc_pins = ["4"]
+[instances.pins]
+"1" = "VSYS_NVDC"
+"2" = "GND"
+"3" = "VSYS_NVDC"
+"5" = "VDD_3V3_AON_RAW"
+
+[[instances]]
+refdes = "U52"
+mpn = "TPS63802DLAR"
+role = "buck_boost"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.9245
+[instances.pins]
+"1" = "VSYS_NVDC"
+"2" = "VSYS_NVDC"
+"3" = "GND"
+"4" = "U52_FB"
+"5" = "U52_PG"
+"6" = "VDD_3V3_PERIPH_RAW"
+"7" = "U52_L2"
+"8" = "GND"
+"9" = "U52_L1"
+"10" = "VSYS_NVDC"
+
+[[instances]]
+refdes = "U60"
+mpn = "TS3USB221ARSER"
+role = "usb_data_gate"
+domain = "dom_ec"
+sheet = "power_pd"
+unit_cost_usd = 0.2423
+props = { default_open = true, ec_controlled = true, oe_pin = 6, s_pin = 9 }
+[instances.pins]
+"1" = "AP_OTG_USB2_DP"
+"2" = "AP_OTG_USB2_DM"
+"3" = "CHG_USB2_DP"
+"4" = "CHG_USB2_DM"
+"5" = "GND"
+"6" = "EC_USB_GATE_OE_N"
+"7" = "USBC_USB2_DM"
+"8" = "USBC_USB2_DP"
+"9" = "GND"
+"10" = "3V3_PD"
+
+[[instances]]
+refdes = "U84"
+mpn = "SN74LVC1G08DBVR"
+role = "logic_and"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "Hardware modem enable: U9_EN = SW1_MODEM_EN AND EC_MODEM_BB_EN"
+unit_cost_usd = 0.0451
+[instances.pins]
+"1" = "SW1_MODEM_EN"
+"2" = "EC_MODEM_BB_EN"
+"3" = "GND"
+"4" = "U9_EN"
+"5" = "1V8_AON"
+
+[[instances]]
+refdes = "U86"
+mpn = "SN74LVC1G08DBVR"
+role = "logic_and"
+domain = "dom_ec"
+sheet = "power_regs"
+description = "BB_PWR_GOOD_SW = SW1_MODEM_EN AND U9_PG; gates both USB isolators (Q14, Q15)"
+unit_cost_usd = 0.0451
+[instances.pins]
+"1" = "SW1_MODEM_EN"
+"2" = "U9_PG"
+"3" = "GND"
+"4" = "BB_PWR_GOOD_SW"
+"5" = "1V8_AON"
+
+[[instances]]
+refdes = "U90"
+mpn = "TPS7A2018PDBVR"
+role = "ldo"
+domain = "dom_baseband"
+sheet = "power_regs"
+unit_cost_usd = 0.259
+nc_pins = ["4"]
+[instances.pins]
+"1" = "VCC_3V8_MODEM"
+"2" = "GND"
+"3" = "VCC_3V8_MODEM"
+"5" = "VCC_1V8_MODEM_IO"
+
+[[instances]]
+refdes = "U91"
+mpn = "TPS7A2018PDBVR"
+role = "ldo"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.259
+nc_pins = ["4"]
+[instances.pins]
+"1" = "VDD_3V3_AON"
+"2" = "GND"
+"3" = "SW3_MIC_3V3"
+"5" = "VDD_MIC_1V8"
+
+[[instances]]
+refdes = "U92"
+mpn = "TPS7A2018PDBVR"
+role = "ldo"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.259
+nc_pins = ["4"]
+[instances.pins]
+"1" = "VSYS_NVDC"
+"2" = "GND"
+"3" = "VSYS_NVDC"
+"5" = "VCC_1V8_AUD_RAW"
+
+[[instances]]
+refdes = "U93"
+mpn = "TPS7A2033PDBVR"
+role = "ldo"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.2054
+nc_pins = ["4"]
+[instances.pins]
+"1" = "VSYS_NVDC"
+"2" = "GND"
+"3" = "VSYS_NVDC"
+"5" = "AVDD_3V3_AUD_RAW"
+
+[[instances]]
+refdes = "U94"
+mpn = "TPS22918DBVR"
+role = "load_switch"
+domain = "dom_ec"
+sheet = "power_regs"
+unit_cost_usd = 0.3511
+props = { leakage_ua = 2.0 }
+[instances.pins]
+"1" = "VDD_3V3_AON"
+"2" = "GND"
+"3" = "1V8_AON"
+"4" = "U94_CT"
+"5" = "3V3_PD_RAW"
+"6" = "3V3_PD_RAW"

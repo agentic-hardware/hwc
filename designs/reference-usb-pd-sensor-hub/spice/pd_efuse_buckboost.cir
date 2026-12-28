@@ -1,0 +1,151 @@
+.title Sensor hub: 20 V VBUS fault through U1 TPS259470A, then U12 TPS552882 and U5 TPS63802 regulation
+* @hwc-fault-override: r_ovlo_bot=3.0k
+* Limits  : VBUS_PROT < 14 V and U1 EN/UVLO < 6.0 V while J1 is driven to 20 V (28 V ramp for the
+*           dividers); U5 VIN < 5.5 V (6.0 V abs max); VDD_3V3 settled within 3.3 V +/-3% at every
+*           corner, and within +/-5% during the load steps.
+* Topology: matches design.toml. J1 with D1 on VBUS_RAW -> F1 -> VBUS_IN: C1, U1 (R1/R2 + D2 on
+*           EN/UVLO, R3/R4 on OVLO, R5 on ILM) -> VBUS_PROT: C3, C13, C14 -> U12 -> VSYS_4V8 -> U5.
+* Why U12 : U5 is limited to 5.5 V in, so it cannot run from a 9 V contract without a pre-regulator.
+* Models  : U12 and U5 are cycle-averaged behavioural models; U1 is behavioural with 1.2 us turn-off.
+* Timeline: 5 V attach; 170 -> 500 mA load step at 0.4 ms, back at 0.9 ms; VBUS 5 -> 9 V at 1.2 ms;
+*           load step at 1.6 ms; faulty source drives 20 V at 2.2 ms.
+* Corners : nominal, and both references and dividers at their +/-1% extremes.
+* The fault override raises V_OVLO to 41 V, so U1 passes 20 V downstream.
+
+.param r_uvlo_top=100k
+.param r_uvlo_bot=38.3k
+.param r_ovlo_top=100k
+.param r_ovlo_bot=11.5k
+.param r_ilm=1.00k
+.param t_ovlo_off=1.20u
+.param tol=0
+.param i_lo=170m
+.param i_hi=500m
+
+* --- Source, cable, D1 TVS and F1 fuse ---
+V_src     vsrc      0         DC 0 PWL(0 5 1.2m 5 1.25m 9 2.2m 9 2.2002m 20 2.6m 20)
+R_cable   vsrc      vc        50m
+L_cable   vc        vbus_raw  100n IC=0
+C_raw     vbus_raw  0         100p IC=5
+.model D_SMBJ24A D(IS=1e-9 N=1.5 BV=26.7 IBV=1m RS=0.35 CJO=650p VJ=0.7 M=0.33)
+D1_tvs    0         vbus_raw  D_SMBJ24A
+R_f1      vbus_raw  f1_mid    11m
+L_f1      f1_mid    vbus_in   1.5n
+C1_cap    vbus_in   c1_n      7.4u IC=5
+R_c1_esr  c1_n      0         10m
+
+* --- U1 dividers and D2 clamp ---
+.model D_ZENER_5V1 D(IS=1e-12 N=1.05 BV=5.10 IBV=5m RS=20 CJO=35p)
+R1_uvlo   vbus_in   en_uvlo   {r_uvlo_top}
+R2_uvlo   en_uvlo   0         {r_uvlo_bot}
+D2_zener  0         en_uvlo   D_ZENER_5V1
+R3_ovlo   vbus_in   ovlo_pin  {r_ovlo_top}
+R4_ovlo   ovlo_pin  0         {r_ovlo_bot}
+
+* --- Same dividers on a 0 -> 28 V ramp: static trip points and the EN/UVLO clamp at 28 V ---
+V_ramp    ramp      0         PWL(0 0 2.6m 28)
+R1_s      ramp      en_s      {r_uvlo_top}
+R2_s      en_s      0         {r_uvlo_bot}
+D2_s      0         en_s      D_ZENER_5V1
+R3_s      ramp      ov_s      {r_ovlo_top}
+R4_s      ov_s      0         {r_ovlo_bot}
+
+* --- U1 TPS259470A: 1.2 V EN/UVLO and OVLO comparators, 28 mOhm switch, 3334/R_ILM current limit ---
+B_gate    gate_raw  0         V={ 5.0*0.25*(1+tanh(40*(V(en_uvlo)-1.2)))*(1-tanh(40*(V(ovlo_pin)-1.2))) }
+R_gate    gate_raw  gate      1k
+C_gate    gate      0         {t_ovlo_off/0.693147e3} IC=5
+B_u1_sw   vbus_in   u1_mid    I={ V(vbus_in,u1_mid)*(1e-7 + 0.5*(1+tanh(8*(V(gate)-2.5)))/28m) }
+V_u1_i    u1_mid    u1_s      0
+B_u1_lim  u1_s      vbus_prot V={ (abs(I(V_u1_i))-3334/r_ilm + sqrt((abs(I(V_u1_i))-3334/r_ilm)^2+1e-3))*tanh(10*I(V_u1_i)) }
+C_prot    vbus_prot cprot_n   22.2u IC=5
+R_prot    cprot_n   0         4m
+
+* --- U12 TPS552882 pre-regulator: V_REF 1.2 V, 190 uA/V EA, G_cs 18.18 A/V, R24 limit 5.89 A ---
+B_en12    en12      0         V={ 0.5*(1+tanh(20*(V(vbus_prot)*46.4/146.4-1.2))) }
+R21_fb    vsys      fb12      {100k*(1+tol*0.01)}
+R22_fb    fb12      0         {33.2k*(1-tol*0.01)}
+B_ea12    0         comp12    I={ 350u*tanh(190u/350u*(1.2*(1+tol*0.01)-V(fb12))) }
+R_ea12    comp12    0         5Meg
+R25_comp  comp12    comp12_rc 10k
+C16_comp  comp12_rc 0         6.8n IC=0.5
+C17_hf    comp12    0         100p IC=0.5
+B_c12_lim comp12    0         I={ 1m*(1+tanh(20*(V(comp12)-1.6))) - 1m*(1+tanh(20*(-0.1-V(comp12)))) }
+B_il12    il12_c    0         V={ V(en12)*0.5*(V(comp12)-0.45+sqrt((V(comp12)-0.45)^2+1e-4))*18.18 }
+R_il12    il12_c    il12      1k
+C_il12    il12      0         0.8n
+B_out12   0         vsys      I={ min(V(il12),5.89)*0.5*(1+tanh(4*(V(vbus_prot)-1.0))) }
+B_in12    vbus_prot 0         I={ min(V(il12),5.89)*0.5*(1+tanh(4*(V(vbus_prot)-1.0)))*max(V(vsys),0)/(0.90*max(V(vbus_prot),2.0)) }
+C_vsys    vsys      cvsys_n   36u IC=4.8
+R_vsys    cvsys_n   0         4m
+
+* --- U5 TPS63802: V_REF 0.5 V, R6/R7 divider, 4 A switch limit; runs only for 2.3 V < VIN ---
+R6_fb     vdd33     fb5       {560k*(1+tol*0.01)}
+R7_fb     fb5       0         {100k*(1-tol*0.01)}
+C_fb5     fb5       0         1p
+B_ea5     0         comp5     I={ 100u*tanh(2*(0.5*(1+tol*0.01)-V(fb5))) }
+R_ea5     comp5     0         20Meg
+R_comp5   comp5     comp5_rc  40k
+C_comp5   comp5_rc  0         1n IC=0
+B_c5_lim  comp5     0         I={ 1m*(1+tanh(20*(V(comp5)-1.0))) - 1m*(1+tanh(20*(-0.3-V(comp5)))) }
+B_out5    0         vdd33     I={ 4*max(V(comp5),0)*0.5*(1+tanh(20*(V(vsys)-2.3))) }
+B_in5     vsys      0         I={ 4*max(V(comp5),0)*0.5*(1+tanh(20*(V(vsys)-2.3)))*max(V(vdd33),0)/(0.90*max(V(vsys),2.0)) }
+C_vdd33   vdd33     c33_n     19u IC=3.3
+R_vdd33   c33_n     0         4m
+B_load    vdd33     0         I={ V(iload)*tanh(5*max(V(vdd33),0)) }
+V_iload   iload     0         PWL(0 {i_lo} 0.4m {i_lo} 0.401m {i_hi} 0.9m {i_hi} 0.901m {i_lo} 1.6m {i_lo} 1.601m {i_hi} 2.2m {i_hi})
+
+.options reltol=1e-4 abstol=1e-9 vntol=1e-6 method=gear itl4=100
+.ic v(vsrc)=5 v(vc)=5 v(vbus_raw)=5 v(vbus_in)=5 v(vbus_prot)=5 v(vsys)=4.8 v(vdd33)=3.3 v(fb12)=1.2 v(fb5)=0.5 v(comp12)=0.5 v(comp5)=0 v(gate)=5
+.tran 0.2u 2.6m 0 1u uic
+
+.control
+  set noaskquit
+  set hub_fail = 0
+  foreach t 0 1 -1
+    set good = 0
+    alterparam tol=$t
+    reset
+    tran 0.2u 2.6m 0 1u uic
+    let tend = time[length(time)-1]
+    meas tran vprot_pk MAX v(vbus_prot) from=2.2m to=2.6m
+    meas tran vin_pk   MAX v(vbus_in)   from=2.2m to=2.6m
+    meas tran en_pk    MAX v(en_uvlo)   from=0 to=2.6m
+    meas tran ov_pk    MAX v(ovlo_pin)  from=0 to=2.6m
+    meas tran prot_end FIND v(vbus_prot) AT=2.59m
+    meas tran prot_9v  FIND v(vbus_prot) AT=2.15m
+    meas tran vsys_mx  MAX v(vsys)  from=0.1m to=2.6m
+    meas tran vsys_mn  MIN v(vsys)  from=0.1m to=2.2m
+    meas tran v33_mn   MIN v(vdd33) from=0.2m to=2.2m
+    meas tran v33_mx   MAX v(vdd33) from=0.2m to=2.2m
+    meas tran v33_5v   AVG v(vdd33) from=0.75m to=0.88m
+    meas tran v33_9v   AVG v(vdd33) from=2.0m to=2.19m
+    meas tran uvlo_trip FIND v(ramp) WHEN v(en_s)=1.2 RISE=1
+    meas tran ovlo_trip FIND v(ramp) WHEN v(ov_s)=1.2 RISE=1
+    meas tran en_28v    MAX v(en_s)  from=0 to=2.6m
+    let ok_t = 0
+    if ( uvlo_trip > 4.15 ) & ( uvlo_trip < 4.55 ) & ( ovlo_trip > 11.1 ) & ( ovlo_trip < 12.15 ) & ( en_28v < 6.0 )
+      let ok_t = 1
+    end
+    if ( ok_t = 1 ) & ( tend > 2.59m ) & ( vprot_pk < 14 ) & ( vin_pk > 19 ) & ( en_pk < 6.0 ) & ( en_pk > 4.5 ) & ( ov_pk < 6.5 )
+      if ( prot_9v > 8.5 ) & ( prot_end < 14 ) & ( vsys_mx < 5.5 ) & ( vsys_mn > 4.3 )
+        if ( v33_mn > 3.135 ) & ( v33_mx < 3.465 ) & ( v33_5v > 3.201 ) & ( v33_5v < 3.399 ) & ( v33_9v > 3.201 ) & ( v33_9v < 3.399 )
+          set good = 1
+        end
+      end
+    end
+    echo "CORNER tol=$t: prot_pk=$&vprot_pk V vin_pk=$&vin_pk V en_pk=$&en_pk V ovlo_pk=$&ov_pk V vsys=[$&vsys_mn,$&vsys_mx] V vdd33=[$&v33_mn,$&v33_mx] V 5Vin=$&v33_5v V 9Vin=$&v33_9v V"
+    echo "  STATIC: v_uvlo=$&uvlo_trip V v_ovlo=$&ovlo_trip V en_at_28V=$&en_28v V"
+    if $good = 0
+      set hub_fail = 1
+      echo "  corner tol=$t is outside its limits"
+    end
+  end
+* A corner is good only if every limit holds; a missing measurement leaves it bad.
+  if $hub_fail = 0
+    echo "PASS: pd_efuse_buckboost"
+    quit 0
+  end
+  echo "FAIL: pd_efuse_buckboost"
+  quit 1
+.endc
+.end

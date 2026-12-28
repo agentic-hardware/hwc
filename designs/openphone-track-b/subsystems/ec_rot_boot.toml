@@ -1,0 +1,617 @@
+# Embedded controller, root of trust, boot NOR and boot interlocks.
+
+[[instances]]
+refdes = "BT2"
+mpn = "3000"
+role = "coin_cell"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.3426
+pins = { "1" = "VBAT_COIN", "2" = "VBAT_COIN", "3" = "GND" }
+
+[[instances]]
+refdes = "C220"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "U71_CT", "2" = "GND" }
+
+[[instances]]
+refdes = "C221"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "U54_CT", "2" = "GND" }
+
+[[instances]]
+refdes = "C222"
+mpn = "GRM188R61A106KAALD"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_VCAP", "2" = "GND" }
+
+[[instances]]
+refdes = "D3"
+mpn = "BAT54C,215"
+role = "diode_or"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.0179
+pins = { "1" = "1V8_AON", "2" = "VBAT_COIN", "3" = "VBAT_EC" }
+
+[[instances]]
+refdes = "J5"
+mpn = "B-2100S03P-A110"
+role = "connector"
+domain = "dom_debug"
+sheet = "ec_rot"
+unit_cost_usd = 0.0343
+nc_pins = ["3"]
+pins = { "1" = "AP_SARADC_BOOT", "2" = "GND" }
+
+[[instances]]
+refdes = "J6"
+mpn = "PZ254V-11-04P"
+role = "connector"
+domain = "dom_debug"
+sheet = "ec_rot"
+unit_cost_usd = 0.0274
+[instances.pins]
+"1" = "VCC_3V3_CM5"
+"2" = "AP_UART2_TX"
+"3" = "AP_UART2_RX"
+"4" = "GND"
+
+[[instances]]
+refdes = "J7"
+mpn = "20021221-00010C4LF"
+role = "connector"
+domain = "dom_debug"
+sheet = "ec_rot"
+unit_cost_usd = 1.1048
+nc_pins = ["7", "8"]
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "EC_SWDIO"
+"3" = "GND"
+"4" = "EC_SWCLK"
+"5" = "GND"
+"6" = "EC_SWO"
+"9" = "GND"
+"10" = "EC_NRST"
+
+[[instances]]
+refdes = "J13"
+mpn = "PM254-1-08-Z-8.5"
+role = "connector"
+domain = "dom_rot"
+sheet = "ec_rot"
+unit_cost_usd = 0.1715
+nc_pins = ["1", "2"]
+[instances.pins]
+"3" = "ROT_SPI_CS_3V3"
+"4" = "ROT_SPI_SCK_3V3"
+"5" = "ROT_SPI_MISO_3V3"
+"6" = "ROT_SPI_MOSI_3V3"
+"7" = "VDD_3V3_ROT"
+"8" = "GND"
+
+[[instances]]
+refdes = "J14"
+mpn = "PM254-1-08-Z-8.5"
+role = "connector"
+domain = "dom_rot"
+sheet = "ec_rot"
+unit_cost_usd = 0.1715
+nc_pins = ["2", "3", "4", "5", "6"]
+pins = { "1" = "GND", "7" = "ROT_INT_GPO_3V3", "8" = "VDD_3V3_ROT" }
+
+[[instances]]
+refdes = "J15"
+mpn = "PZ254V-11-02P"
+role = "tamper_header"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.0187
+pins = { "1" = "EC_CASE_TAMPER_IN", "2" = "GND" }
+
+[[instances]]
+refdes = "R249"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_rot"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "NOR_HOLD_N" }
+
+[[instances]]
+refdes = "R250"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_rot"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_U24_WP_N", "2" = "GND" }
+
+[[instances]]
+refdes = "R251"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "AP_RST_LATCH_Q_N", "2" = "GND" }
+
+[[instances]]
+refdes = "R252"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_NRST_MR_N" }
+
+[[instances]]
+refdes = "R253"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_BOOT0", "2" = "GND" }
+
+[[instances]]
+refdes = "R254"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_debug"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_SWO", "2" = "1V8_AON" }
+
+[[instances]]
+refdes = "R255"
+mpn = "CRCW04021M00FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "VBAT_EC", "2" = "EC_CASE_TAMPER_IN" }
+
+[[instances]]
+refdes = "R256"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_BTN_POWER_N" }
+
+[[instances]]
+refdes = "R257"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_BTN_VOL_N" }
+
+[[instances]]
+refdes = "R258"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_USART1_TX" }
+
+[[instances]]
+refdes = "R259"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_USART1_RX" }
+
+[[instances]]
+refdes = "R260"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ap"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_1V8_S0", "2" = "AP_INT_N_OD" }
+
+[[instances]]
+refdes = "R261"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ap"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "VSYS_NVDC", "2" = "AP_PWRON_L_OD" }
+
+[[instances]]
+refdes = "R262"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_1V8_S0", "2" = "EC_AP_S0_PWR_GOOD" }
+
+[[instances]]
+refdes = "R262B"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_AP_S0_PWR_GOOD", "2" = "GND" }
+
+[[instances]]
+refdes = "R263"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "AP_RESET_L_DRV", "2" = "EC_AP_RESET_SENSE" }
+
+[[instances]]
+refdes = "R289"
+mpn = "CRCW04024K70FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_I2C3_SCL" }
+
+[[instances]]
+refdes = "R290"
+mpn = "CRCW04024K70FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "EC_I2C3_SDA" }
+
+[[instances]]
+refdes = "R291"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "I2C_ISO_EN_GATED", "2" = "GND" }
+
+[[instances]]
+refdes = "SW6"
+mpn = "SKQGABE010"
+role = "power_button"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.124
+[instances.pins]
+"1" = "EC_BTN_POWER_N"
+"2" = "EC_BTN_POWER_N"
+"3" = "GND"
+"4" = "GND"
+
+[[instances]]
+refdes = "SW7"
+mpn = "SKQGABE010"
+role = "volume_button"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.124
+[instances.pins]
+"1" = "EC_BTN_VOL_N"
+"2" = "EC_BTN_VOL_N"
+"3" = "GND"
+"4" = "GND"
+
+[[instances]]
+refdes = "U2"
+mpn = "MIKROE-6559"
+role = "root_of_trust"
+domain = "dom_rot"
+sheet = "ec_rot"
+unit_cost_usd = 19.0
+nc_pins = ["1", "2", "10", "11", "12", "13", "14", "16"]
+[instances.pins]
+"3" = "ROT_SPI_CS_3V3"
+"4" = "ROT_SPI_SCK_3V3"
+"5" = "ROT_SPI_MISO_3V3"
+"6" = "ROT_SPI_MOSI_3V3"
+"7" = "VDD_3V3_ROT"
+"8" = "GND"
+"9" = "GND"
+"15" = "ROT_INT_GPO_3V3"
+
+[[instances]]
+refdes = "U3"
+mpn = "STM32U585VIT6"
+role = "embedded_controller"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 13.55
+nc_pins = [
+  "1", "2", "3", "4", "5", "12", "13", "38", "39", "40", "41", "43", "44", "45", "46", "55", "56",
+  "59", "60", "62", "70", "83", "88", "97", "98",
+]
+[instances.pins]
+"6" = "VBAT_EC"
+"7" = "EC_CASE_TAMPER_IN"
+"8" = "EC_OSC32_IN"
+"9" = "EC_OSC32_OUT"
+"10" = "GND"
+"11" = "1V8_AON"
+"14" = "EC_NRST"
+"15" = "EC_I2C3_SCL"
+"16" = "EC_I2C3_SDA"
+"17" = "EC_U24_WP_N"
+"18" = "EC_CHG_CE_N"
+"19" = "GND"
+"20" = "GND"
+"21" = "1V8_AON"
+"22" = "1V8_AON"
+"23" = "EC_BTN_VOL_N"
+"24" = "EC_BB_RESET_DRV"
+"25" = "EC_BB_DPR_N"
+"26" = "EC_BTN_POWER_N"
+"27" = "GND"
+"28" = "1V8_AON"
+"29" = "EC_SPI1_NSS"
+"30" = "EC_SPI1_SCK"
+"31" = "EC_SPI1_MISO"
+"32" = "EC_SPI1_MOSI"
+"33" = "EC_AP_RESET_SENSE"
+"34" = "EC_MODEM_RI_WAKE"
+"35" = "EC_AP_RST_REL"
+"36" = "EC_ROT_EC_OE"
+"37" = "EC_ROT_AP_OE"
+"42" = "EC_KILL_SW_GNSS"
+"47" = "EC_BB_WDIS1_DRV"
+"48" = "EC_VCAP"
+"49" = "GND"
+"50" = "1V8_AON"
+"51" = "EC_AP_INT_N"
+"52" = "EC_I2C2_SCL"
+"53" = "EC_I2C2_SDA"
+"54" = "EC_BB_PWR_OFF_DRV"
+"57" = "EC_CHG_INT_N"
+"58" = "EC_NTC_ADC"
+"61" = "EC_FUSB_INT_N"
+"63" = "EC_KILL_SW_CELL"
+"64" = "EC_KILL_SW_WIFI"
+"65" = "EC_KILL_SW_MIC_N"
+"66" = "EC_KILL_SW_CAM"
+"67" = "EC_USB_DATA_GATE_EN"
+"68" = "EC_USART1_TX"
+"69" = "EC_USART1_RX"
+"71" = "BB_PWR_GOOD_SW"
+"72" = "EC_SWDIO"
+"73" = "1V8_AON"
+"74" = "GND"
+"75" = "1V8_AON"
+"76" = "EC_SWCLK"
+"77" = "EC_SPI3_CS_N"
+"78" = "EC_SPI3_SCK"
+"79" = "EC_SPI3_MISO"
+"80" = "EC_SPI3_MOSI"
+"81" = "EC_AP_PWRON_L"
+"82" = "EC_ROT_PWR_EN"
+"84" = "EC_I2C_ISO_EN"
+"85" = "EC_SYSIN_EN"
+"86" = "EC_MODEM_BB_EN"
+"87" = "EC_AP_S0_PWR_GOOD"
+"89" = "EC_NOR_MUX_SEL"
+"90" = "EC_NOR_MUX_EN_N"
+"91" = "EC_AUD_MUX_SEL"
+"92" = "EC_I2C1_SCL"
+"93" = "EC_I2C1_SDA"
+"94" = "EC_BOOT0"
+"95" = "EC_OSC_12M288_EN"
+"96" = "EC_AP_RST_LATCH_CLK"
+"99" = "GND"
+"100" = "1V8_AON"
+
+[[instances]]
+refdes = "U11"
+mpn = "TXU0304PWR"
+role = "rot_spi_translator"
+domain = "dom_rot"
+sheet = "ec_rot"
+unit_cost_usd = 0.8016
+nc_pins = ["6", "9"]
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "ROT_SPI_CS_1V8"
+"3" = "ROT_SPI_SCK_1V8"
+"4" = "ROT_SPI_MOSI_1V8"
+"5" = "ROT_SPI_MISO_1V8"
+"7" = "GND"
+"8" = "ROT_GRANT_ANY"
+"10" = "ROT_SPI_MISO_3V3"
+"11" = "ROT_SPI_MOSI_3V3"
+"12" = "ROT_SPI_SCK_3V3"
+"13" = "ROT_SPI_CS_3V3"
+"14" = "VDD_3V3_ROT"
+
+[[instances]]
+refdes = "U18"
+mpn = "SN74LVC1G08DBVR"
+role = "logic_and"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.0451
+[instances.pins]
+"1" = "AP_RST_LATCH_Q"
+"2" = "EC_AP_RST_REL"
+"3" = "GND"
+"4" = "AP_RESET_L_DRV"
+"5" = "1V8_AON"
+
+[[instances]]
+refdes = "U24"
+mpn = "W25Q256JWEIM"
+role = "boot_nor"
+domain = "dom_rot"
+sheet = "ec_rot"
+unit_cost_usd = 10.3
+[instances.pins]
+"1" = "NOR_CS_N"
+"2" = "NOR_DO"
+"3" = "EC_U24_WP_N"
+"4" = "GND"
+"5" = "NOR_DI"
+"6" = "NOR_CLK"
+"7" = "NOR_HOLD_N"
+"8" = "1V8_AON"
+"9" = "GND"
+
+[[instances]]
+refdes = "U43"
+mpn = "TMUX1574PWR"
+role = "nor_bbm_mux"
+domain = "dom_rot"
+sheet = "ec_rot"
+unit_cost_usd = 0.4508
+[instances.pins]
+"1" = "EC_NOR_MUX_SEL"
+"2" = "EC_SPI1_NSS"
+"3" = "AP_NOR_CS_N"
+"4" = "NOR_CS_N"
+"5" = "EC_SPI1_SCK"
+"6" = "AP_NOR_CLK"
+"7" = "NOR_CLK"
+"8" = "GND"
+"9" = "NOR_DI"
+"10" = "AP_NOR_DI"
+"11" = "EC_SPI1_MOSI"
+"12" = "NOR_DO"
+"13" = "AP_NOR_DO"
+"14" = "EC_SPI1_MISO"
+"15" = "EC_NOR_MUX_EN_N"
+"16" = "1V8_AON"
+
+[[instances]]
+refdes = "U44"
+mpn = "TMUX1574PWR"
+role = "rot_bbm_mux"
+domain = "dom_rot"
+sheet = "ec_rot"
+unit_cost_usd = 0.4508
+props = { t_open_bbm_ns = 0.5 }
+[instances.pins]
+"1" = "EC_ROT_AP_OE"
+"2" = "EC_SPI3_CS_N"
+"3" = "AP_SPI_ROT_CS_N"
+"4" = "ROT_SPI_CS_1V8"
+"5" = "EC_SPI3_SCK"
+"6" = "AP_SPI_ROT_SCK"
+"7" = "ROT_SPI_SCK_1V8"
+"8" = "GND"
+"9" = "ROT_SPI_MOSI_1V8"
+"10" = "AP_SPI_ROT_MOSI"
+"11" = "EC_SPI3_MOSI"
+"12" = "ROT_SPI_MISO_1V8"
+"13" = "AP_SPI_ROT_MISO"
+"14" = "EC_SPI3_MISO"
+"15" = "ROT_MUX_EN_N"
+"16" = "1V8_AON"
+
+[[instances]]
+refdes = "U53"
+mpn = "SN74LVC1G74DCUR"
+role = "boot_latch"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.298
+[instances.pins]
+"1" = "EC_AP_RST_LATCH_CLK"
+"2" = "1V8_AON"
+"3" = "AP_RST_LATCH_Q_N"
+"4" = "GND"
+"5" = "AP_RST_LATCH_Q"
+"6" = "EC_NRST"
+"7" = "1V8_AON"
+"8" = "1V8_AON"
+
+[[instances]]
+refdes = "U54"
+mpn = "TPS3808G18DBVR"
+role = "supervisor"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.5196
+[instances.pins]
+"1" = "EC_NRST"
+"2" = "GND"
+"3" = "EC_NRST_MR_N"
+"4" = "U54_CT"
+"5" = "1V8_AON"
+"6" = "1V8_AON"
+
+[[instances]]
+refdes = "U69"
+mpn = "SN74LVC1G86DCKR"
+role = "rot_interlock_xor"
+domain = "dom_rot"
+sheet = "ec_rot"
+unit_cost_usd = 0.0653
+props = { logic_fn = "xor" }
+[instances.pins]
+"1" = "EC_ROT_EC_OE"
+"2" = "EC_ROT_AP_OE"
+"3" = "GND"
+"4" = "ROT_GRANT_ANY"
+"5" = "1V8_AON"
+
+[[instances]]
+refdes = "U70"
+mpn = "SN74LVC1G04DCKR"
+role = "rot_interlock_inv"
+domain = "dom_rot"
+sheet = "ec_rot"
+unit_cost_usd = 0.0858
+props = { logic_fn = "inv" }
+nc_pins = ["1"]
+[instances.pins]
+"2" = "ROT_GRANT_ANY"
+"3" = "GND"
+"4" = "ROT_MUX_EN_N"
+"5" = "1V8_AON"
+
+[[instances]]
+refdes = "U71"
+mpn = "TPS22918DBVR"
+role = "load_switch"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.3511
+props = { leakage_ua = 2.0 }
+[instances.pins]
+"1" = "VDD_3V3_AON"
+"2" = "GND"
+"3" = "EC_ROT_PWR_EN"
+"4" = "U71_CT"
+"5" = "VDD_3V3_ROT"
+"6" = "VDD_3V3_ROT"
+
+[[instances]]
+refdes = "Y1"
+mpn = "Q13FC13500003"
+role = "other"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.2043
+pins = { "1" = "EC_OSC32_IN", "2" = "EC_OSC32_OUT" }

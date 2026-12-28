@@ -1,0 +1,308 @@
+schema_version = "0.1.0"
+design_id = "openphone-pocket-evt1"
+revision = "evt1-g0"
+gate_id = "G0"
+trust_scope = "FULL_SUB6_5G_CHIP_DOWN_TARGET"
+po_status = "ZERO_POS_PLACED"
+mode = "envelope"
+catalog_dir = "../../catalog"
+fw_header_prefix = "EC"
+includes = []
+
+[[domains]]
+id = "dom_ap"
+class = "ap_rich_os"
+max_openness = "O1"
+untrusted = false
+
+[[domains]]
+id = "dom_ec"
+class = "embedded_controller"
+max_openness = "O0"
+untrusted = false
+
+[[domains]]
+id = "dom_rot"
+class = "root_of_trust"
+max_openness = "O0"
+untrusted = false
+
+[[domains]]
+id = "dom_baseband"
+class = "baseband"
+max_openness = "O2"
+untrusted = true
+
+[[domains]]
+id = "dom_wifi"
+class = "wifi_bt"
+max_openness = "O2"
+untrusted = true
+
+[[domains]]
+id = "dom_gnss"
+class = "gnss"
+max_openness = "O2"
+untrusted = true
+
+[[domains]]
+id = "dom_av"
+class = "sensors_av"
+max_openness = "O1"
+untrusted = false
+
+[[domains]]
+id = "dom_mic"
+class = "microphone"
+max_openness = "O1"
+untrusted = false
+
+[[domains]]
+id = "dom_cam"
+class = "camera"
+max_openness = "O1"
+untrusted = false
+
+[[kill_switches]]
+id = "kill_sw_cell"
+target_domain = "dom_baseband"
+cut_rails = ["VCC_3V8_MODEM"]
+max_leakage_ua = 50.0
+
+[[kill_switches]]
+id = "kill_sw_wifi"
+target_domain = "dom_wifi"
+cut_rails = ["VDD_WIFI_3V3"]
+max_leakage_ua = 50.0
+
+[[kill_switches]]
+id = "kill_sw_mic"
+target_domain = "dom_mic"
+cut_rails = ["VDD_MIC_1V8"]
+max_leakage_ua = 50.0
+
+[[kill_switches]]
+id = "kill_sw_cam"
+target_domain = "dom_cam"
+cut_rails = ["VDD_CAM_3V3"]
+max_leakage_ua = 50.0
+
+[[kill_switches]]
+id = "kill_sw_gnss"
+target_domain = "dom_gnss"
+cut_rails = ["VDD_GNSS_3V3"]
+max_leakage_ua = 50.0
+
+[boot_policy]
+measured_boot = true
+anti_rollback_counters = true
+boot_flash_layer = "buried_shielded"
+nor_qe_bit = 0
+nor_bp_relock = "0100b"
+
+[debug_policy]
+production_fuse_locked = true
+swd_gated_or_removable = true
+undeclared_debug_headers = []
+
+[[instances]]
+refdes = "U1"
+mpn = "RK3588S"
+role = "application_processor"
+domain = "dom_ap"
+unit_cost_usd = 65.0
+props = { openness_tier = "O1" }
+
+[[instances]]
+refdes = "U2"
+mpn = "TROPIC01"
+role = "root_of_trust"
+domain = "dom_rot"
+unit_cost_usd = 9.0
+props = { openness_tier = "O0" }
+
+[[instances]]
+refdes = "U3"
+mpn = "STM32U585VIT6"
+role = "embedded_controller"
+domain = "dom_ec"
+unit_cost_usd = 7.8
+props = { openness_tier = "O0" }
+
+[[instances]]
+refdes = "U4"
+mpn = "RG520N-NA"
+role = "modem"
+domain = "dom_baseband"
+unit_cost_usd = 310.0
+props = { openness_tier = "O2", non_quectel_alternate = "FE990A", form_factor = "lga", package_mm = "41.0x44.0x2.75" }
+
+[[rails]]
+id = "VBAT_PACK"
+v_nom_v = 3.85
+v_tol_pct = 5.0
+i_rated_ma = 8000.0
+load_ma_steady = 1550.0
+load_ma_burst = 5400.0
+source_domain = "dom_ec"
+
+[[rails]]
+id = "VSYS_NVDC"
+v_nom_v = 3.85
+v_tol_pct = 5.0
+i_rated_ma = 6000.0
+load_ma_steady = 1550.0
+load_ma_burst = 5050.0
+source_domain = "dom_ec"
+parent_rail = "VBAT_PACK"
+
+[[rails]]
+id = "VCC_SYSIN"
+v_nom_v = 4.0
+v_tol_pct = 3.0
+i_rated_ma = 6000.0
+load_ma_steady = 650.0
+load_ma_burst = 3200.0
+source_domain = "dom_ec"
+parent_rail = "VSYS_NVDC"
+
+[[rails]]
+id = "1V8_AON"
+v_nom_v = 1.8
+v_tol_pct = 2.0
+i_rated_ma = 500.0
+load_ma_steady = 45.0
+load_ma_burst = 180.0
+source_domain = "dom_ec"
+parent_rail = "VSYS_NVDC"
+
+[[rails]]
+id = "VDD_3V3_AON"
+v_nom_v = 3.3
+v_tol_pct = 2.0
+i_rated_ma = 300.0
+load_ma_steady = 50.0
+load_ma_burst = 180.0
+source_domain = "dom_ec"
+parent_rail = "VSYS_NVDC"
+
+[[rails]]
+id = "VDD_3V3_PERIPH"
+v_nom_v = 3.3
+v_tol_pct = 3.0
+i_rated_ma = 2000.0
+load_ma_steady = 225.0
+load_ma_burst = 930.0
+source_domain = "dom_ec"
+parent_rail = "VSYS_NVDC"
+
+[[rails]]
+id = "VDD_WIFI_3V3"
+v_nom_v = 3.3
+v_tol_pct = 3.0
+i_rated_ma = 500.0
+load_ma_steady = 80.0
+load_ma_burst = 350.0
+source_domain = "dom_ec"
+parent_rail = "VDD_3V3_PERIPH"
+
+[[rails]]
+id = "VDD_MIC_1V8"
+v_nom_v = 1.8
+v_tol_pct = 2.0
+i_rated_ma = 100.0
+load_ma_steady = 10.0
+load_ma_burst = 25.0
+source_domain = "dom_ec"
+parent_rail = "VDD_3V3_PERIPH"
+
+[[rails]]
+id = "VDD_CAM_3V3"
+v_nom_v = 3.3
+v_tol_pct = 3.0
+i_rated_ma = 800.0
+load_ma_steady = 90.0
+load_ma_burst = 420.0
+source_domain = "dom_ec"
+parent_rail = "VDD_3V3_PERIPH"
+
+[[rails]]
+id = "VDD_GNSS_3V3"
+v_nom_v = 3.3
+v_tol_pct = 3.0
+i_rated_ma = 250.0
+load_ma_steady = 45.0
+load_ma_burst = 135.0
+source_domain = "dom_ec"
+parent_rail = "VDD_3V3_PERIPH"
+
+[[rails]]
+id = "VCC_3V8_MODEM"
+v_nom_v = 3.8
+v_tol_pct = 2.0
+i_rated_ma = 5000.0
+load_ma_steady = 250.0
+load_ma_burst = 3500.0
+source_domain = "dom_ec"
+parent_rail = "VSYS_NVDC"
+
+[[high_speed_buses]]
+id = "modem_usb3"
+protocol = "usb3"
+from_domain = "dom_ap"
+to_domain = "dom_baseband"
+dma_capable = false
+target_ohm = 90.0
+
+[[clocks]]
+name = "ddr_ck"
+freq_mhz = 400.0
+max_harmonic = 12
+fundamental_dbm = -72.0
+rolloff_db_per_order = 12.0
+
+[[clocks]]
+name = "i2s_mclk"
+freq_mhz = 12.288
+max_harmonic = 8
+fundamental_dbm = -78.0
+rolloff_db_per_order = 14.0
+
+[[rf_chains]]
+id = "rf_5g_sub6_4x4"
+antenna_keepout_clear_mm = 4.0
+antenna_keepout_min_mm = 3.0
+isolation_db = 16.0
+min_isolation_db = 12.0
+sar_head_1g_w_per_kg = 1.15
+sar_body_10g_w_per_kg = 1.40
+
+[[rf_chains.bands]]
+name = "n71"
+f_low_mhz = 617.0
+f_high_mhz = 652.0
+rx_noise_floor_dbm = -105.0
+s11_db = -8.5
+max_s11_db = -6.0
+efficiency_pct = 42.0
+min_efficiency_pct = 30.0
+
+[[rf_chains.bands]]
+name = "n77_n78"
+f_low_mhz = 3300.0
+f_high_mhz = 4200.0
+rx_noise_floor_dbm = -105.0
+s11_db = -9.2
+max_s11_db = -6.0
+efficiency_pct = 48.0
+min_efficiency_pct = 30.0
+
+[[rf_chains.bands]]
+name = "gnss_l1"
+f_low_mhz = 1574.0
+f_high_mhz = 1577.0
+rx_noise_floor_dbm = -110.0
+s11_db = -10.5
+max_s11_db = -8.0
+efficiency_pct = 40.0
+min_efficiency_pct = 25.0

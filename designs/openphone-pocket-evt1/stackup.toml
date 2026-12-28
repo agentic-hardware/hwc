@@ -1,0 +1,103 @@
+schema_version = "0.1.0"
+layer_count = 10
+stackup_code = "2+6+2"
+laminate = "Megtron-6 / FR-4 Hybrid High-Tg"
+ul94_rating = "UL 94 V-0"
+nominal_thickness_mm = 0.90
+tolerance_pct = 10.0
+bare_thickness_mm = 0.870
+bare_tol_mm = 0.040
+mask_allowance_mm = [0.02, 0.04]
+min_trace_um = 50.0
+min_space_um = 50.0
+min_drill_mm = 0.10
+min_via_pad_mm = 0.25
+min_annular_ring_mm = 0.075
+microvias_allowed = true
+vippo_allowed = true
+stacked_vias_allowed = false
+
+[[layers]]
+index = 1
+name = "L1_TOP_SIG"
+kind = "signal"
+copper_oz = 0.5
+dielectric_above_mm = 0.000
+
+[[layers]]
+index = 2
+name = "L2_GND"
+kind = "plane_gnd"
+copper_oz = 0.5
+dielectric_above_mm = 0.055
+
+[[layers]]
+index = 3
+name = "L3_SIG"
+kind = "signal"
+copper_oz = 0.5
+dielectric_above_mm = 0.055
+
+[[layers]]
+index = 4
+name = "L4_PWR"
+kind = "plane_power"
+copper_oz = 1.0
+dielectric_above_mm = 0.070
+
+[[layers]]
+index = 5
+name = "L5_GND"
+kind = "plane_gnd"
+copper_oz = 0.5
+dielectric_above_mm = 0.095
+
+[[layers]]
+index = 6
+name = "L6_GND"
+kind = "plane_gnd"
+copper_oz = 0.5
+dielectric_above_mm = 0.110
+
+[[layers]]
+index = 7
+name = "L7_PWR"
+kind = "plane_power"
+copper_oz = 1.0
+dielectric_above_mm = 0.095
+
+[[layers]]
+index = 8
+name = "L8_SIG"
+kind = "signal"
+copper_oz = 0.5
+dielectric_above_mm = 0.070
+
+[[layers]]
+index = 9
+name = "L9_GND"
+kind = "plane_gnd"
+copper_oz = 0.5
+dielectric_above_mm = 0.055
+
+[[layers]]
+index = 10
+name = "L10_BOT_SIG"
+kind = "signal"
+copper_oz = 0.5
+dielectric_above_mm = 0.055
+
+[[impedances]]
+id = "Z_SE_50"
+mode = "single_ended"
+target_ohm = 50.0
+tolerance_pct = 10.0
+trace_width_mm = 0.090
+
+[[impedances]]
+id = "Z_DIFF_90_USB"
+mode = "differential"
+target_ohm = 90.0
+tolerance_pct = 10.0
+trace_width_mm = 0.080
+gap_mm = 0.110

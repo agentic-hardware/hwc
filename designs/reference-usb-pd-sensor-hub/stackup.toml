@@ -1,0 +1,61 @@
+schema_version = "0.1.0"
+layer_count = 4
+stackup_code = "S/G/P/S"
+laminate = "FR-4 High-Tg (Tg >= 150 degC)"
+ul94_rating = "UL 94 V-0"
+nominal_thickness_mm = 1.6
+tolerance_pct = 10.0
+bare_thickness_mm = 1.56
+bare_tol_mm = 0.11
+mask_allowance_mm = [0.03, 0.05]
+min_trace_um = 127.0
+min_space_um = 127.0
+min_drill_mm = 0.3
+min_via_pad_mm = 0.6
+min_annular_ring_mm = 0.15
+microvias_allowed = false
+vippo_allowed = false
+stacked_vias_allowed = false
+
+[[layers]]
+index = 1
+name = "L1_TOP_SIG"
+kind = "signal"
+copper_oz = 1.0
+dielectric_above_mm = 0.0
+
+[[layers]]
+index = 2
+name = "L2_GND"
+kind = "plane_gnd"
+copper_oz = 0.5
+dielectric_above_mm = 0.2
+
+[[layers]]
+index = 3
+name = "L3_PWR"
+kind = "plane_power"
+copper_oz = 0.5
+dielectric_above_mm = 1.055
+
+[[layers]]
+index = 4
+name = "L4_BOT_SIG"
+kind = "signal"
+copper_oz = 1.0
+dielectric_above_mm = 0.2
+
+[[impedances]]
+id = "Z_SE_50"
+mode = "single_ended"
+target_ohm = 50.0
+tolerance_pct = 10.0
+trace_width_mm = 0.34
+
+[[impedances]]
+id = "Z_DIFF_90_USB"
+mode = "differential"
+target_ohm = 90.0
+tolerance_pct = 10.0
+trace_width_mm = 0.3
+gap_mm = 0.25

@@ -1,0 +1,523 @@
+schema_version = "0.1.0"
+design_id = "openphone-track-b"
+revision = "trackb-g0"
+gate_id = "G0"
+trust_scope = "BSP_POWER_THERMAL_ONLY"
+po_status = "ZERO_POS_PLACED"
+mode = "full_netlist"
+catalog_dir = "../../catalog"
+fw_header_prefix = "EC"
+includes = [
+  "subsystems/power_pd.toml", "subsystems/ec_rot_boot.toml", "subsystems/som_modem_audio.toml",
+]
+
+[[domains]]
+id = "dom_ap"
+class = "ap_rich_os"
+max_openness = "O1"
+untrusted = false
+
+[[domains]]
+id = "dom_rot"
+class = "root_of_trust"
+max_openness = "O1"
+untrusted = false
+
+[[domains]]
+id = "dom_ec"
+class = "embedded_controller"
+max_openness = "O1"
+untrusted = false
+
+[[domains]]
+id = "dom_baseband"
+class = "baseband"
+max_openness = "O2"
+untrusted = true
+
+[[domains]]
+id = "dom_wifi"
+class = "wifi_bt"
+max_openness = "O2"
+untrusted = true
+
+[[domains]]
+id = "dom_gnss"
+class = "gnss"
+max_openness = "O2"
+untrusted = true
+
+[[domains]]
+id = "dom_av"
+class = "sensors_av"
+max_openness = "O1"
+untrusted = false
+
+[[domains]]
+id = "dom_mic"
+class = "microphone"
+max_openness = "O1"
+untrusted = false
+
+[[domains]]
+id = "dom_cam"
+class = "camera"
+max_openness = "O1"
+untrusted = false
+
+[[domains]]
+id = "dom_io"
+class = "external_io"
+max_openness = "O1"
+untrusted = true
+
+[[domains]]
+id = "dom_debug"
+class = "debug"
+max_openness = "O1"
+untrusted = true
+
+[boot_policy]
+measured_boot = true
+anti_rollback_counters = true
+boot_flash_layer = "buried_shielded"
+nor_qe_bit = 0
+nor_bp_relock = "0100b"
+
+[debug_policy]
+production_fuse_locked = false
+swd_gated_or_removable = true
+undeclared_debug_headers = []
+
+[controller_config]
+mcu_mpn = "STM32U585VIT6"
+host_i2c_bus = "i2c3"
+low_power_mode = "STOP2"
+iwdg_timeout_ms = 2000
+boot_release_sequence = ["verify_nor", "clock_rst_latch", "release_pb0_npor"]
+required_boot_order = ["verify_nor", "clock_rst_latch", "release_pb0_npor"]
+
+[[controller_config.signals]]
+signal = "ap_int_n"
+pin = "PB12"
+io_voltage_v = 1.8
+active_low = false
+
+[[controller_config.signals]]
+signal = "ap_pwron_l"
+pin = "PD0"
+io_voltage_v = 1.8
+active_low = false
+
+[[controller_config.signals]]
+signal = "ap_reset_sense"
+pin = "PC4"
+io_voltage_v = 1.8
+exti = true
+
+[[controller_config.signals]]
+signal = "ap_rst_rel"
+pin = "PB0"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "ap_s0_pwr_good"
+pin = "PD6"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "audio_mux_sel"
+pin = "PB5"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "bb_dpr_n"
+pin = "PA2"
+io_voltage_v = 1.8
+active_low = true
+
+[[controller_config.signals]]
+signal = "bb_full_card_pwr_off"
+pin = "PB15"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "bb_pwr_good_sw"
+pin = "PA12"
+io_voltage_v = 1.8
+exti = true
+
+[[controller_config.signals]]
+signal = "bb_reset_drv"
+pin = "PA1"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "bb_w_disable1_drv"
+pin = "PB10"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "btn_power_n"
+pin = "PA3"
+io_voltage_v = 1.8
+exti = true
+active_low = true
+
+[[controller_config.signals]]
+signal = "btn_volume_n"
+pin = "PA0"
+io_voltage_v = 1.8
+exti = true
+active_low = true
+
+[[controller_config.signals]]
+signal = "case_tamper_in"
+pin = "PC13"
+io_voltage_v = 1.8
+exti = true
+is_tamper = true
+
+[[controller_config.signals]]
+signal = "chg_ce_n"
+pin = "PC3"
+io_voltage_v = 1.8
+active_low = false
+
+[[controller_config.signals]]
+signal = "chg_int_n"
+pin = "PD10"
+io_voltage_v = 1.8
+exti = true
+active_low = true
+
+[[controller_config.signals]]
+signal = "ec_ap_rst_latch_clk"
+pin = "PB9"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "fusb_int_n"
+pin = "PD14"
+io_voltage_v = 1.8
+exti = true
+active_low = true
+
+[[controller_config.signals]]
+signal = "i2c1_scl"
+pin = "PB6"
+af = "AF4:I2C1_SCL"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "i2c1_sda"
+pin = "PB7"
+af = "AF4:I2C1_SDA"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "i2c2_scl"
+pin = "PB13"
+af = "AF4:I2C2_SCL"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "i2c2_sda"
+pin = "PB14"
+af = "AF4:I2C2_SDA"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "i2c3_scl"
+pin = "PC0"
+af = "AF4:I2C3_SCL"
+io_voltage_v = 1.8
+requires_lp_wake = true
+
+[[controller_config.signals]]
+signal = "i2c3_sda"
+pin = "PC1"
+af = "AF4:I2C3_SDA"
+io_voltage_v = 1.8
+requires_lp_wake = true
+
+[[controller_config.signals]]
+signal = "i2c_iso_en"
+pin = "PD3"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "kill_sw_cam"
+pin = "PC9"
+io_voltage_v = 1.8
+exti = true
+
+[[controller_config.signals]]
+signal = "kill_sw_cell"
+pin = "PC6"
+io_voltage_v = 1.8
+exti = true
+
+[[controller_config.signals]]
+signal = "kill_sw_gnss"
+pin = "PE11"
+io_voltage_v = 1.8
+exti = true
+
+[[controller_config.signals]]
+signal = "kill_sw_mic_n"
+pin = "PC8"
+io_voltage_v = 1.8
+exti = true
+active_low = true
+
+[[controller_config.signals]]
+signal = "kill_sw_wifi"
+pin = "PC7"
+io_voltage_v = 1.8
+exti = true
+
+[[controller_config.signals]]
+signal = "modem_bb_en"
+pin = "PD5"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "modem_ri_wake"
+pin = "PC5"
+io_voltage_v = 1.8
+exti = true
+
+[[controller_config.signals]]
+signal = "nor_mux_en_n"
+pin = "PB4"
+io_voltage_v = 1.8
+active_low = true
+
+[[controller_config.signals]]
+signal = "nor_mux_sel"
+pin = "PB3"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "osc_12m288_en"
+pin = "PB8"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "rot_ap_oe"
+pin = "PB2"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "rot_ec_oe"
+pin = "PB1"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "rot_pwr_en"
+pin = "PD1"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "rt1_ntc_adc"
+pin = "PD11"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "spi1_miso"
+pin = "PA6"
+af = "AF5:SPI1_MISO"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "spi1_mosi"
+pin = "PA7"
+af = "AF5:SPI1_MOSI"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "spi1_nss"
+pin = "PA4"
+af = "AF5:SPI1_NSS"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "spi1_sck"
+pin = "PA5"
+af = "AF5:SPI1_SCK"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "spi3_cs_n"
+pin = "PA15"
+io_voltage_v = 1.8
+active_low = true
+
+[[controller_config.signals]]
+signal = "spi3_miso"
+pin = "PC11"
+af = "AF6:SPI3_MISO"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "spi3_mosi"
+pin = "PC12"
+af = "AF6:SPI3_MOSI"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "spi3_sck"
+pin = "PC10"
+af = "AF6:SPI3_SCK"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "sysin_en"
+pin = "PD4"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "u24_wp_n"
+pin = "PC2"
+io_voltage_v = 1.8
+active_low = true
+
+[[controller_config.signals]]
+signal = "usart1_rx"
+pin = "PA10"
+af = "AF7:USART1_RX"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "usart1_tx"
+pin = "PA9"
+af = "AF7:USART1_TX"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "usb_data_gate_en"
+pin = "PA8"
+io_voltage_v = 1.8
+
+[[i2c_buses]]
+bus_id = "ec_pwr_i2c1"
+peripheral_name = "i2c1"
+io_voltage_v = 1.8
+timingr_hex = "0x30962939"
+sda_hold_ns = 150
+devices = [
+  { name = "BQ25890", addr_7bit = 106, domain = "dom_ec" },
+  { name = "INA232_VBUS", addr_7bit = 72, domain = "dom_ec" },
+  { name = "INA232_VSYS", addr_7bit = 73, domain = "dom_ec" },
+  { name = "INA232_MODEM", addr_7bit = 74, domain = "dom_ec" },
+  { name = "INA232_AON", addr_7bit = 75, domain = "dom_ec" },
+]
+wake_required = false
+
+[[i2c_buses]]
+bus_id = "ec_pd_i2c2"
+peripheral_name = "i2c2"
+io_voltage_v = 1.8
+devices = [
+  { name = "FUSB302B", addr_7bit = 34, domain = "dom_ec" },
+]
+wake_required = false
+
+[[i2c_buses]]
+bus_id = "ap_ec_i2c"
+peripheral_name = "i2c3"
+io_voltage_v = 1.8
+devices = [
+  { name = "EC_HOST_TARGET", addr_7bit = 56, domain = "dom_ec" },
+]
+wake_required = true
+
+[[kill_switches]]
+id = "kill_sw_cell"
+target_domain = "dom_baseband"
+cut_rails = ["VCC_3V8_MODEM"]
+crossing_nets = [
+  "BB_DPR_N", "BB_USB2_DP", "BB_USB2_DM", "BB_USB3_RXP", "BB_USB3_RXN", "BB_USB3_TXP",
+  "BB_USB3_TXN", "BB_RI_ISO", "BB_WDIS1_ISO", "BB_WDIS2_ISO", "BB_RST_ISO", "BB_PWR_OFF_ISO",
+]
+max_leakage_ua = 50.0
+
+[[kill_switches]]
+id = "kill_sw_wifi"
+target_domain = "dom_wifi"
+cut_rails = ["VDD_WIFI_3V3"]
+crossing_nets = ["WIFI_REG_ON_ISO", "WIFI_BT_WAKE_ISO", "WIFI_HOST_IRQ_ISO", "WIFI_PWR_EN_ISO"]
+max_leakage_ua = 50.0
+
+[[kill_switches]]
+id = "kill_sw_mic"
+target_domain = "dom_mic"
+cut_rails = ["VDD_MIC_1V8"]
+crossing_nets = ["MIC_BIAS_SW", "MIC_BIAS_EN_ISO"]
+max_leakage_ua = 50.0
+
+[[kill_switches]]
+id = "kill_sw_cam"
+target_domain = "dom_cam"
+cut_rails = ["VDD_CAM_3V3"]
+crossing_nets = [
+  "CAM_I2C_SCL_ISO", "CAM_I2C_SDA_ISO", "CAM_RST_ISO", "CAM_PWDN_ISO", "CAM_MCLK_EN_ISO",
+  "CAM_STROBE_ISO",
+]
+max_leakage_ua = 50.0
+
+[[kill_switches]]
+id = "kill_sw_gnss"
+target_domain = "dom_gnss"
+cut_rails = ["VDD_GNSS_3V3"]
+crossing_nets = ["GNSS_LNA_EN_ISO"]
+max_leakage_ua = 50.0
+
+[[high_speed_buses]]
+id = "m2_5g_usb3"
+protocol = "usb3"
+from_domain = "dom_ap"
+to_domain = "dom_baseband"
+dma_capable = false
+target_ohm = 90.0
+nets = ["BB_USB3_RXP", "BB_USB3_RXN", "BB_USB3_TXP", "BB_USB3_TXN"]
+
+[[high_speed_buses]]
+id = "m2_5g_usb2"
+protocol = "usb2"
+from_domain = "dom_ap"
+to_domain = "dom_baseband"
+dma_capable = false
+target_ohm = 90.0
+nets = ["AP_USB2_HOST1_DP", "AP_USB2_HOST1_DM", "BB_USB2_DP", "BB_USB2_DM"]
+
+[[high_speed_buses]]
+id = "usbc_otg_usb2"
+protocol = "usb2"
+from_domain = "dom_io"
+to_domain = "dom_ap"
+dma_capable = false
+target_ohm = 90.0
+nets = ["USBC_USB2_DP", "USBC_USB2_DM", "AP_OTG_USB2_DP", "AP_OTG_USB2_DM"]
+
+[[clocks]]
+name = "i2s_mclk"
+freq_mhz = 12.288
+max_harmonic = 8
+fundamental_dbm = -78.0
+rolloff_db_per_order = 14.0
+
+[[rf_chains]]
+id = "rf_5g_sub6_main"
+antenna_keepout_clear_mm = 4.0
+antenna_keepout_min_mm = 3.0
+isolation_db = 15.0
+min_isolation_db = 12.0
+sar_head_1g_w_per_kg = 1.2
+sar_body_10g_w_per_kg = 1.45
+bands = [
+  { name = "n71", f_low_mhz = 617.0, f_high_mhz = 652.0, rx_noise_floor_dbm = -105.0, s11_db = -8.5, max_s11_db = -6.0, efficiency_pct = 42.0, min_efficiency_pct = 30.0 },
+  { name = "n77_n78", f_low_mhz = 3300.0, f_high_mhz = 4200.0, rx_noise_floor_dbm = -105.0, s11_db = -9.0, max_s11_db = -6.0, efficiency_pct = 46.0, min_efficiency_pct = 30.0 },
+  { name = "gnss_l1", f_low_mhz = 1574.0, f_high_mhz = 1577.0, rx_noise_floor_dbm = -110.0, s11_db = -10.0, max_s11_db = -8.0, efficiency_pct = 38.0, min_efficiency_pct = 25.0 },
+]

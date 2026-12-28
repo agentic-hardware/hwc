@@ -1,0 +1,749 @@
+.title Track B: U9 (3.786 V) and U10 (4.044 V) TPS552882 buck-boost at 400 kHz, corners C0-C6
+* @hwc-fault-override: c_hf_val=100p
+* Limits  : both rails within +/-3% loaded; U9 dynamic minimum >= 3.55 V; U10 dynamic minimum
+*           >= 3.82 V (SoM floor 3.80 V); I_L < 12 A; PM >= 55 deg and GM >= 10 dB in every mode.
+* Silicon : G_EA = 190 uA/V clamped +/-350 uA, R_SENSE = 55 mOhm (G_cs = 18.18 A/V).
+* Topology: matches subsystems/power_pd.toml.
+*   FB   U9 R232/R233 = 100k/46.4k -> 3.7862 V; U10 R240/R241 = 100k/42.2k 0.1% -> 4.0436 V
+*   COMP R237/R245 = 33.2k, C231/C233 = 6.8 nF, C232/C234 = 390 pF C0G; ILIM R236/R244 = 33.2k
+*   Each output bank: 6x GRM32ER71H106KA12L (7.4 uF effective) + 1x GRM188R61A106KAALD -> 48 uF
+*   Bulk: C164 / C165 = 470 uF upstream of JP3 / JP4 and C71 = 470 uF at the modem
+*   R234/R242 = 51.1k set 391 kHz, 2% below the 400 kHz modelled here.
+* Corners : C0 0 V soft-start; C1-C3 U9 load steps; C4 U10 step at nominal; C4B U10 step at the
+*           worst-case low setpoint for ESR 15/45/60 mOhm; C5 open-link 1.5 A; C6 loop gain.
+* The fault override cuts C_HF, which drops the C6 gain margin below 10 dB.
+
+.param v_u6_bat=3.95
+.param r_batfet=19m
+.param r_r102=2m
+.param f_sw=400k
+.param t_per={1.0 / f_sw}
+.param v_gs_drv=3.70
+.param fet_vto=2.20
+.param c_gate_eff=2.2n
+* Option A1 Type-II COMP (TI SLVSFC5 §8.2.2.8 Eq. 24-26)
+.param r_comp_val=33.2k
+.param c_comp_val=6.8n
+.param c_hf_val=390p
+* Option A1 bias-derated output capacitors + upstream C164/C165 470 uF electrolytics
+.param c_up_cer=48u
+.param c_up_elec=470u
+.param r_cer_esr=6m
+.param esr_elec=45m
+.param c_u9_ld_cer=48u
+.param c_u9_ld_elec=470u
+.param c_u10_ld_cer=48u
+* TI SLVSFC5 silicon parameters
+.param g_ea_val=190u
+.param g_cs_val=18.1818
+.param l_main_val=2.2u
+.param d_buck_op=0.88
+.param f_samp_ac=200k
+* Fitted FB dividers, per-rail V_REF & R_ILIM
+.param v_ref_u9=1.200
+.param v_ref_u10=1.200
+.param r232_val=100k
+.param r233_val=46.4k
+.param r240_val=100k
+.param r241_val=42.2k
+.param r_ilim_val=33.2k
+* Link impedance & load step parameters
+.param r_link_u9=12m
+.param r_link_u10=10m
+.param i_u9_lo=0.25
+.param i_u9_hi=3.50
+.param i_u10_lo=0.65
+.param i_u10_hi=0.65
+.param i_u9_up_lo=0.0
+.param i_u9_up_hi=0.0
+.param i_u10_up_lo=0.0
+.param i_u10_up_hi=0.0
+* Startup / step timing parameters (ss_mode=1 -> C0 0 V startup, NO pre-charged cap IC)
+.param ss_mode=0
+.param t_ss=0.8m
+.param t_step_d=400u
+.param t_step_w=1.2m
+
+* PART 1: SWITCHED 400 kHz TRANSIENT TESTBENCH (CORNERS C0-C5)
+* --- U6.BAT source -> U6 BATFET -> U6.SYS -> JP2/R102 -> VSYS_DIST ---
+V_u6_bat   u6_bat    0         DC {v_u6_bat}
+R_batfet   u6_bat    u6_sys    {r_batfet}
+C16_sys    u6_sys    c16_e     12u IC={v_u6_bat}
+R_c16_esr  c16_e     0         8m
+R_r102     u6_sys    vsys_dist {r_r102}
+
+* Bias-derated VSYS_DIST input capacitor banks: 2x 12 uF + 100 nF per reg (4x 12 uF total)
+C_in_u9    vsys_dist cin9_e    24u IC={v_u6_bat}
+R_cin9_esr cin9_e    0         6m
+C_in_u9hf  vsys_dist 0         100n IC={v_u6_bat}
+C_in_u10   vsys_dist cin10_e   24u IC={v_u6_bat}
+R_cin10_e  cin10_e   0         6m
+C_in_u10hf vsys_dist 0         100n IC={v_u6_bat}
+
+* Aligned concurrent steady VSYS loads (electrical-intent.json):
+*   95 mA AON LDOs (U50+U51) + 0.7425 W / 0.90 = 0.825 W steady VDD_3V3_PERIPH (U52)
+B_aon_ldo  vsys_dist 0         I={ 0.095 * 0.5 * (1.0 + tanh(20.0 * (V(vsys_dist) - 0.5))) }
+B_periph   vsys_dist 0         I={ 0.825 * 0.5 * (1.0 + tanh(20.0 * (V(vsys_dist) - 0.5))) / (V(vsys_dist) > 2.5 ? V(vsys_dist) : 2.5) }
+
+* --- Shared 400 kHz symmetric triangle carrier (exact 25 ns dead-time on BOTH edges) ---
+V_ramp     ramp_v    0         PULSE(0 1 0 {0.5 * t_per} {0.5 * t_per} 1n {t_per})
+
+* --- Independent soft-start V_REF sources (0 -> v_ref in t_ss when ss_mode=1; v_ref DC when ss_mode=0) ---
+V_ref_u9   vref_u9   0         PULSE({ss_mode > 0.5 ? 0.0 : v_ref_u9}  {v_ref_u9}  0 {ss_mode > 0.5 ? t_ss : 1n} 1n 100m 200m)
+V_ref_u10  vref_u10  0         PULSE({ss_mode > 0.5 ? 0.0 : v_ref_u10} {v_ref_u10} 0 {ss_mode > 0.5 ? t_ss : 1n} 1n 100m 200m)
+
+* --- Parameterized TPS552882 4-switch buck-boost stage (TI SLVSFC5 silicon model) ---
+.subckt TPS552882_BB vin_p vout_up vout_ld ramp_p vcc_src vref_p gnd_p PARAMS: r_fb_top=100k r_fb_bot=46.4k r_ilim=33.2k r_comp=33.2k c_comp=6.8n c_hf=390p fet_vto=2.20 c_gate=2.2n c_up_c=48u c_up_e=470u r_cer=6m r_elec=45m c_ld_c=48u c_ld_e=470u r_link=12m v_ic=3.7862 ic_en=1
+.param v_cap_ic={ic_en > 0.5 ? v_ic : 0.0}
+.param v_cmp_ic={ic_en > 0.5 ? 0.54 : 0.0}
+.param i_ind_ic={ic_en > 0.5 ? 0.60 : 0.0}
+.param u_pi_ic={ic_en > 0.5 ? 1.00 : 0.02}
+
+* Local gate-drive VCC LDO sense ammeter (measures true 2x Qg * f_SW draw)
+V_igate    vcc_src   vcc_drv   DC 0.0
+
+* Fitted FB resistor divider from vout_up -> fb_nd (V_REF = 1.200 V)
+R_fb_t     vout_up   fb_nd     {r_fb_top}
+R_fb_b     fb_nd     gnd_p     {r_fb_bot}
+
+* TI SLVSFC5 Transconductance EA: G_EA = 190 uA/V, smoothly clamped +/-350 uA + Type-II COMP
+B_ea       gnd_p     comp_nd   I={ 350u * tanh((190.0 / 350.0) * (V(vref_p, gnd_p) - V(fb_nd, gnd_p))) }
+R_ea_ro    comp_nd   gnd_p     5Meg
+R_comp_s   comp_nd   comp_mid  {r_comp}
+C_comp_s   comp_mid  gnd_p     {c_comp} IC={v_cmp_ic}
+C_comp_hf  comp_nd   gnd_p     {c_hf}   IC={v_cmp_ic}
+* Soft clamp COMP within [0.20 V, 2.50 V]
+.model D_CLMP D(IS=1e-12 N=1.05 RS=50)
+V_chi      comp_hi   gnd_p     DC 2.50
+V_clo      comp_lo   gnd_p     DC 0.20
+D_chi      comp_nd   comp_hi   D_CLMP
+D_clo      comp_lo   comp_nd   D_CLMP
+
+* R_ILIM resistor (33.2k -> I_avg_lim = 330,000 / 33,200 = 9.94 A)
+R_ilim_p   ilim_nd   gnd_p     {r_ilim}
+I_ilim_ref gnd_p     ilim_nd   DC 100u
+
+* TI SLVSFC5 Inner current command: R_SENSE = 55 mOhm -> G_cs = 18.1818 A/V, clamped [0, I_avg_lim]
+B_icmd     icmd_nd   gnd_p     V={ (g_cs_val * (V(comp_nd, gnd_p) - 0.50)) < 0.0 ? 0.0 : ((g_cs_val * (V(comp_nd, gnd_p) - 0.50)) > (330000.0 / r_ilim) ? (330000.0 / r_ilim) : (g_cs_val * (V(comp_nd, gnd_p) - 0.50))) }
+
+* Filtered inductor current sense (723 kHz anti-spike filter)
+B_isns_raw isns_raw  gnd_p     V={ I(V_il_sens) }
+R_isns_f   isns_raw  isns_f    1k
+C_isns_f   isns_f    gnd_p     220p IC={i_ind_ic}
+
+* Zero-static-error inner average current-mode PI PWM stage (f_ci ~ 70 kHz, f_zi ~ 16 kHz, anti-windup)
+B_ci_int   gnd_p     ci_nd     I={ 250u * (V(icmd_nd, gnd_p) - V(isns_f, gnd_p)) }
+C_ci_int   ci_nd     gnd_p     10n IC={u_pi_ic}
+R_ci_bld   ci_nd     gnd_p     10Meg
+V_ci_hi    ci_hi     gnd_p     DC 1.48
+V_ci_lo    ci_lo     gnd_p     DC 0.02
+D_ci_hi    ci_nd     ci_hi     D_CLMP
+D_ci_lo    ci_lo     ci_nd     D_CLMP
+B_ucmd     u_cmd     gnd_p     V={ (V(ci_nd, gnd_p) + 0.25 * (V(icmd_nd, gnd_p) - V(isns_f, gnd_p))) < 0.02 ? 0.02 : ((V(ci_nd, gnd_p) + 0.25 * (V(icmd_nd, gnd_p) - V(isns_f, gnd_p))) > 1.50 ? 1.50 : (V(ci_nd, gnd_p) + 0.25 * (V(icmd_nd, gnd_p) - V(isns_f, gnd_p)))) }
+
+* Smooth, kink-free 4-switch Buck -> Buck-Boost duty split:
+*   u_cmd in [0.02, 0.88]: Buck mode (d_buck = u_cmd, d_bst <= 0 -> boost HS 100% ON, LS 100% OFF)
+*   u_cmd in (0.88, 1.50]: Buck-Boost overlap (d_buck = 0.88, d_bst = u_cmd - 0.88)
+B_dbuck    d_buck    gnd_p     V={ V(u_cmd, gnd_p) < 0.02 ? 0.02 : (V(u_cmd, gnd_p) > 0.88 ? 0.88 : V(u_cmd, gnd_p)) }
+B_dbst     d_bst     gnd_p     V={ (V(u_cmd, gnd_p) - 0.88) < -0.05 ? -0.05 : ((V(u_cmd, gnd_p) - 0.88) > 0.62 ? 0.62 : (V(u_cmd, gnd_p) - 0.88)) }
+
+* Non-overlapping buck-leg PWM commands (25 ns dead-time on BOTH rising & falling edges)
+B_q1_cmd   q1_cmd    gnd_p     V={ 0.5 * (1.0 + tanh(80.0 * (V(d_buck, gnd_p) - 0.01 - V(ramp_p, gnd_p)))) }
+B_q2_cmd   q2_cmd    gnd_p     V={ 0.5 * (1.0 + tanh(80.0 * (V(ramp_p, gnd_p) - V(d_buck, gnd_p) - 0.01))) }
+
+* Gate drivers powered from VCC LDO charging real Q1/Q2 gate caps (C_gate = 2.2 nF each)
+.model SW_GDRV SW(Vt=0.5 Vh=-0.05 Ron=2.0 Roff=1Meg)
+S_g1_hi    vcc_drv   gate_q1   q1_cmd gnd_p SW_GDRV
+S_g1_lo    gate_q1   gnd_p     q2_cmd gnd_p SW_GDRV
+R_g1_pd    gate_q1   gnd_p     10k
+C_q1_g     gate_q1   gnd_p     {c_gate} IC=0.0
+
+S_g2_hi    vcc_drv   gate_q2   q2_cmd gnd_p SW_GDRV
+S_g2_lo    gate_q2   gnd_p     q1_cmd gnd_p SW_GDRV
+R_g2_pd    gate_q2   gnd_p     10k
+C_q2_g     gate_q2   gnd_p     {c_gate} IC=0.0
+
+* REAL switched behavioral Q1 (HS) & Q2 (LS) SISA14BDN-T1-GE3 driven DIRECTLY by V(gate_q1)/V(gate_q2)
+* R_DS(on) rises steeply near low V_GS = 3.50 V with high-Vto = 2.20 V lot (~10.7 mOhm @ 3.5 V)
+B_q1_fet   vin_p     sw1_nd    I={ V(vin_p, sw1_nd) * (0.5 * (1.0 + tanh(12.0 * (V(gate_q1, gnd_p) - fet_vto - 0.15))) / (0.0055 + 0.0075 / (0.5 * ((V(gate_q1, gnd_p) - fet_vto) + sqrt((V(gate_q1, gnd_p) - fet_vto)^2 + 0.04)) + 0.15)) + 1e-7) }
+B_q2_fet   sw1_nd    gnd_p     I={ V(sw1_nd, gnd_p) * (0.5 * (1.0 + tanh(12.0 * (V(gate_q2, gnd_p) - fet_vto - 0.15))) / (0.0055 + 0.0075 / (0.5 * ((V(gate_q2, gnd_p) - fet_vto) + sqrt((V(gate_q2, gnd_p) - fet_vto)^2 + 0.04)) + 0.15)) + 1e-7) }
+.model D_BODY D(IS=1e-9 N=1.2 RS=25m CJO=250p)
+D_q2_body  gnd_p     sw1_nd    D_BODY
+D_q1_body  sw1_nd    vin_p     D_BODY
+
+* L2 / L3: Vishay IHLP2525CZER2R2M01 (2.2 uH, 18 mOhm DCR, 12 A derated Isat)
+R_l_dcr    sw1_nd    l_mid     18m
+L_main     l_mid     sw2_nd    {l_main_val} IC={i_ind_ic}
+V_il_sens  sw2_nd    sw2_s     DC 0.0
+
+* Boost-side internal synchronous half-bridge (16 A FETs, 14 mOhm Ron, 25 ns dead-time on BOTH edges)
+B_bls_cmd  bls_cmd   gnd_p     V={ 0.5 * (1.0 + tanh(80.0 * (V(d_bst, gnd_p) - 0.01 - V(ramp_p, gnd_p)))) }
+B_bhs_cmd  bhs_cmd   gnd_p     V={ 0.5 * (1.0 + tanh(80.0 * (V(ramp_p, gnd_p) - V(d_bst, gnd_p) - 0.01))) }
+.model SW_BST SW(Vt=0.5 Vh=-0.05 Ron=14m Roff=10Meg)
+S_bst_ls   sw2_s     gnd_p     bls_cmd gnd_p SW_BST
+S_bst_hs   sw2_s     vout_up   bhs_cmd gnd_p SW_BST
+D_bst_hs   sw2_s     vout_up   D_BODY
+
+* Option A1 Upstream output bank (Pin 1 of JP3/JP4): 48 uF cer + 470 uF elec (C164/C165)
+C_up_cer   vout_up   cup_ce    {c_up_c} IC={v_cap_ic}
+R_up_cer   cup_ce    gnd_p     {r_cer}
+C_up_elec  vout_up   cup_ee    {c_up_e} IC={v_cap_ic}
+R_up_elec  cup_ee    gnd_p     {r_elec}
+
+* Isolation link & shunt impedance (JP4/R103/JP8 on U9; JP3/R105 on U10; 10Meg when open)
+R_link_s   vout_up   vout_ld   {r_link}
+
+* Downstream load bank (U9 at U4: 48 uF cer + 470 uF elec; U10 at J2: 48 uF cer)
+C_ld_cer   vout_ld   cld_ce    {c_ld_c} IC={v_cap_ic}
+R_ld_cer   cld_ce    gnd_p     {r_cer}
+C_ld_elec  vout_ld   cld_ee    {c_ld_e} IC={v_cap_ic}
+R_ld_elec  cld_ee    gnd_p     {r_elec}
+.ends TPS552882_BB
+
+* --- VCC LDO gate-drive sources (60 mA min capability per regulator) ---
+V_vcc_u9   vcc_u9    0         DC {v_gs_drv}
+V_vcc_u10  vcc_u10   0         DC {v_gs_drv}
+
+* --- Instantiate BOTH U9 (3.80 V Modem) AND U10 (4.00 V CM5) on shared VSYS_DIST ---
+X_u9  vsys_dist vout_u9_up  vout_u9_ld  ramp_v vcc_u9  vref_u9  0 TPS552882_BB PARAMS: r_fb_top={r232_val} r_fb_bot={r233_val} r_ilim={r_ilim_val} r_comp={r_comp_val} c_comp={c_comp_val} c_hf={c_hf_val} fet_vto={fet_vto} c_gate={c_gate_eff} c_up_c={c_up_cer} c_up_e={c_up_elec} r_cer={r_cer_esr} r_elec={esr_elec} c_ld_c={c_u9_ld_cer}  c_ld_e={c_u9_ld_elec} r_link={r_link_u9}  v_ic={v_ref_u9 * (1.0 + r232_val / r233_val)}  ic_en={1 - ss_mode}
+X_u10 vsys_dist vout_u10_up vout_u10_ld ramp_v vcc_u10 vref_u10 0 TPS552882_BB PARAMS: r_fb_top={r240_val} r_fb_bot={r241_val} r_ilim={r_ilim_val} r_comp={r_comp_val} c_comp={c_comp_val} c_hf={c_hf_val} fet_vto={fet_vto} c_gate={c_gate_eff} c_up_c={c_up_cer} c_up_e={c_up_elec} r_cer={r_cer_esr} r_elec={esr_elec} c_ld_c={c_u10_ld_cer} c_ld_e=1p             r_link={r_link_u10} v_ic={v_ref_u10 * (1.0 + r240_val / r241_val)} ic_en={1 - ss_mode}
+
+* Downstream mated load steps (voltage-gated > 0.3 V so C0 0 V startup never pulls rails negative)
+V_i9_ref   i9_ref    0         PULSE({i_u9_lo}  {i_u9_hi}  {t_step_d} 10u 10u {t_step_w} 10m)
+V_i10_ref  i10_ref   0         PULSE({i_u10_lo} {i_u10_hi} {t_step_d} 10u 10u {t_step_w} 10m)
+B_ld_u9    vout_u9_ld  0       I={ V(i9_ref)  * 0.5 * (1.0 + tanh(20.0 * (V(vout_u9_ld)  - 0.3))) }
+B_ld_u10   vout_u10_ld 0       I={ V(i10_ref) * 0.5 * (1.0 + tanh(20.0 * (V(vout_u10_ld) - 0.3))) }
+
+* Upstream Pin 1 Step 2b open-link dummy loads (active only in C5 when JP3/JP4 are OPEN)
+I_up_u9    vout_u9_up  0       PULSE({i_u9_up_lo}  {i_u9_up_hi}  {t_step_d} 10u 10u {t_step_w} 10m)
+I_up_u10   vout_u10_up 0       PULSE({i_u10_up_lo} {i_u10_up_hi} {t_step_d} 10u 10u {t_step_w} 10m)
+
+* PART 2: TI SLVSFC5 AVERAGED SMALL-SIGNAL MIDDLEBROOK AC LOOP-GAIN BENCH (C6)
+.subckt TPS552882_AC_LOOP PARAMS: r_fb_top=100k r_fb_bot=46.4k v_in=3.80 v_out=3.7862 i_out=3.50 c_ld_cer=48u c_ld_elec=470u r_link=12m open_link=0
+.param v_in_eff={d_buck_op * v_in}
+.param d_prime={v_in_eff / v_out}
+.param r_ld_dc={v_out / i_out}
+.param w_rhpz={(d_prime * d_prime * r_ld_dc) / l_main_val}
+.param c_rhpz_val={d_prime / w_rhpz}
+.param w_samp={2.0 * 3.14159265358979 * f_samp_ac}
+
+* Middlebrook voltage injection between vout_up and top of FB divider (Z_FB >> Z_out)
+V_inj      vout_up  fb_top   DC 0 AC 1
+
+R_fb_t     fb_top   fb_nd    {r_fb_top}
+R_fb_b     fb_nd    0        {r_fb_bot}
+
+* Inverting transconductance EA (G_EA = 190 uA/V, Ro = 5 Meg) + locked Option A1 Type-II COMP
+G_ea       comp_nd  0        fb_nd    0  {g_ea_val}
+R_ea_ro    comp_nd  0        5Meg
+R_comp_s   comp_nd  comp_mid {r_comp_val}
+C_comp_s   comp_mid 0        {c_comp_val}
+C_comp_hf  comp_nd  0        {c_hf_val}
+
+* Inner average current-mode stage: G_cs = 18.18 A/V + 2nd-order Ridley sampling pole (f_n = 200 kHz, Q=0.707)
+E_ics      ics_raw  0        comp_nd  0  {g_cs_val}
+R_smp      ics_raw  ics_l    1.41421356
+L_smp      ics_l    i_l_flt  {1.0 / w_samp}
+C_smp      i_l_flt  0        {1.0 / w_samp}
+R_smp_dc   i_l_flt  0        1Meg
+* Unity-gain buffer isolates C_rhpz from loading the sampling RLC filter
+E_il_buf   i_l_ac   0        i_l_flt  0  1.0
+
+* Averaged boost/buck-boost power stage: i_out_inj = D'*(1 - s/w_rhpz)*i_l_ac - (1/R_load)*vout_up
+G_dc_inj   0        vout_up  i_l_ac   0  {d_prime}
+C_rhpz     i_l_ac   rhpz_s   {c_rhpz_val}
+V_rhpz_s   rhpz_s   0        DC 0
+F_rhpz     vout_up  0        V_rhpz_s 1.0
+R_damp     vout_up  0        {r_ld_dc}
+
+* Option A1 Upstream output caps (Pin 1 of JP3/JP4): 48 uF cer + 470 uF elec (swept ESR)
+C_up_c     vout_up  up_ce    {c_up_cer}
+R_up_ce    up_ce    0        {r_cer_esr}
+C_up_e     vout_up  up_ee    {c_up_elec}
+R_up_ee    up_ee    0        {esr_elec}
+
+* Isolation link JP3/JP4 (mated: 10-12 mOhm; open-link DFT: 10Meg)
+R_link_ac  vout_up  vout_ld  {r_link}
+
+* Downstream load bank + load resistor (applied to vout_up in open-link, vout_ld in mated mode)
+C_ld_c     vout_ld  ld_ce    {c_ld_cer}
+R_ld_ce    ld_ce    0        {r_cer_esr}
+C_ld_e     vout_ld  ld_ee    {c_ld_elec}
+R_ld_ee    ld_ee    0        {esr_elec}
+R_load_up  vout_up  0        {open_link > 0.5 ? r_ld_dc : 1e9}
+R_load_dn  vout_ld  0        {open_link > 0.5 ? 1e9 : r_ld_dc}
+.ends TPS552882_AC_LOOP
+
+* Instantiate ALL 4 AC modes simultaneously (mated U9 1,036 uF, mated U10 566 uF, open U9/U10 518 uF)
+X_ac_u9_mat  TPS552882_AC_LOOP PARAMS: r_fb_top={r232_val} r_fb_bot={r233_val} v_in=3.80 v_out=3.7862 i_out=3.50 c_ld_cer={c_u9_ld_cer}  c_ld_elec={c_u9_ld_elec} r_link=12m   open_link=0
+X_ac_u10_mat TPS552882_AC_LOOP PARAMS: r_fb_top={r240_val} r_fb_bot={r241_val} v_in=3.50 v_out=4.0436 i_out=3.20 c_ld_cer={c_u10_ld_cer} c_ld_elec=1p             r_link=10m   open_link=0
+X_ac_u9_opn  TPS552882_AC_LOOP PARAMS: r_fb_top={r232_val} r_fb_bot={r233_val} v_in=3.50 v_out=3.7862 i_out=1.50 c_ld_cer={c_u9_ld_cer}  c_ld_elec={c_u9_ld_elec} r_link=10Meg open_link=1
+X_ac_u10_opn TPS552882_AC_LOOP PARAMS: r_fb_top={r240_val} r_fb_bot={r241_val} v_in=3.50 v_out=4.0436 i_out=1.50 c_ld_cer={c_u10_ld_cer} c_ld_elec=1p             r_link=10Meg open_link=1
+
+.options reltol=2e-3 abstol=1e-8 vntol=1e-5 method=gear
+
+.control
+  set noaskquit
+  set all_ok = 1
+  set fail_reason = ""
+
+  * ============================================================================
+  * CORNER C0: 0 V Startup (NO pre-charged cap IC bypass!)
+  * Soft-start from 0 V into +/-3% steady reg, peak < 4.40 V, I_L_pk < 12.0 A
+  * ============================================================================
+  alterparam ss_mode=1
+  alterparam v_u6_bat=3.80
+  alterparam r_batfet=11m
+  alterparam r_r102=2m
+  alterparam v_gs_drv=3.80
+  alterparam esr_elec=45m
+  alterparam r_link_u9=12m
+  alterparam r_link_u10=10m
+  alterparam i_u9_lo=0.25
+  alterparam i_u9_hi=0.25
+  alterparam i_u10_lo=0.65
+  alterparam i_u10_hi=0.65
+  alterparam i_u9_up_lo=0.0
+  alterparam i_u9_up_hi=0.0
+  alterparam i_u10_up_lo=0.0
+  alterparam i_u10_up_hi=0.0
+  reset
+  tran 250n 2.0m uic
+  meas tran t_end_c0    MAX  time
+  meas tran v9_t0_c0    FIND v(vout_u9_up)  AT=2u
+  meas tran v10_t0_c0   FIND v(vout_u10_up) AT=2u
+  meas tran v9_ss_c0    AVG  v(vout_u9_up)  from=1.5m to=1.95m
+  meas tran v10_ss_c0   AVG  v(vout_u10_up) from=1.5m to=1.95m
+  meas tran v9_pk_c0    MAX  v(vout_u9_up)  from=0 to=2.0m
+  meas tran v10_pk_c0   MAX  v(vout_u10_up) from=0 to=2.0m
+  meas tran il9_pk_c0   MAX  i(v.x_u9.v_il_sens)  from=0 to=2.0m
+  meas tran il10_pk_c0  MAX  i(v.x_u10.v_il_sens) from=0 to=2.0m
+
+  set s_te0    = ( $&t_end_c0 )
+  set s_v9t0   = ( $&v9_t0_c0 )
+  set s_v10t0  = ( $&v10_t0_c0 )
+  set s_v9ss0  = ( $&v9_ss_c0 )
+  set s_v10ss0 = ( $&v10_ss_c0 )
+  set s_v9pk0  = ( $&v9_pk_c0 )
+  set s_v10pk0 = ( $&v10_pk_c0 )
+  set s_il9_0  = ( $&il9_pk_c0 )
+  set s_il10_0 = ( $&il10_pk_c0 )
+  echo "C0_STARTUP_0V: t_end=$s_te0 s v9_t0=$s_v9t0 V v10_t0=$s_v10t0 V v9_ss=$s_v9ss0 V v10_ss=$s_v10ss0 V v9_pk=$s_v9pk0 V v10_pk=$s_v10pk0 V il9_pk=$s_il9_0 A il10_pk=$s_il10_0 A"
+
+  if ( $#s_te0 <> 1 ) | ( $#s_v9t0 <> 1 ) | ( $#s_v10t0 <> 1 ) | ( $#s_v9ss0 <> 1 ) | ( $#s_v10ss0 <> 1 ) | ( $#s_v9pk0 <> 1 ) | ( $#s_v10pk0 <> 1 ) | ( $#s_il9_0 <> 1 ) | ( $#s_il10_0 <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason c0:missing_vec"
+  else
+    if ( $s_te0 >= 1.998m ) & ( $s_v9t0 < 0.1 ) & ( $s_v10t0 < 0.1 ) & ( $s_v9ss0 >= 3.686 ) & ( $s_v9ss0 <= 3.914 ) & ( $s_v10ss0 >= 3.880 ) & ( $s_v10ss0 <= 4.120 ) & ( $s_v9pk0 < 4.40 ) & ( $s_v10pk0 < 4.40 ) & ( $s_il9_0 < 12.0 ) & ( $s_il10_0 < 12.0 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason c0(te=$s_te0,v9t0=$s_v9t0,v10t0=$s_v10t0,v9ss=$s_v9ss0,v10ss=$s_v10ss0,v9pk=$s_v9pk0,v10pk=$s_v10pk0,il9=$s_il9_0,il10=$s_il10_0)"
+    end
+  end
+
+  * ============================================================================
+  * CORNER C1: Hot 21 mOhm, U6.BAT = 3.95 V, U9 0.25 -> 3.50 A, U10 = 0.65 A, V_GS = 3.70 V
+  * ============================================================================
+  alterparam ss_mode=0
+  alterparam v_u6_bat=3.95
+  alterparam r_batfet=19m
+  alterparam r_r102=2m
+  alterparam v_gs_drv=3.70
+  alterparam esr_elec=45m
+  alterparam r_link_u9=12m
+  alterparam r_link_u10=10m
+  alterparam i_u9_lo=0.25
+  alterparam i_u9_hi=3.50
+  alterparam i_u10_lo=0.65
+  alterparam i_u10_hi=0.65
+  reset
+  tran 250n 2.4m uic
+  meas tran t_end_c1      MAX time
+  meas tran v9_pre_c1     AVG v(vout_u9_up)  from=200u to=390u
+  meas tran v10_pre_c1    AVG v(vout_u10_up) from=200u to=390u
+  meas tran v9_ld_avg_c1  AVG v(vout_u9_ld)  from=1.3m to=1.59m
+  meas tran v9_ld_min_c1  MIN v(vout_u9_ld)  from=400u to=1.6m
+  meas tran v9_ld_max_c1  MAX v(vout_u9_ld)  from=400u to=1.6m
+  meas tran v10_ld_min_c1 MIN v(vout_u10_ld) from=400u to=1.6m
+  meas tran v10_ld_max_c1 MAX v(vout_u10_ld) from=400u to=1.6m
+  meas tran v9_rec_avg_c1 AVG v(vout_u9_ld)  from=2.15m to=2.39m
+  meas tran v9_rec_max_c1 MAX v(vout_u9_ld)  from=1.6m to=2.4m
+  meas tran il9_pk_c1     MAX i(v.x_u9.v_il_sens) from=400u to=1.6m
+  meas tran ig9_avg_c1    AVG i(v.x_u9.v_igate)   from=200u to=1.6m
+  meas tran vsys_min_c1   MIN v(vsys_dist)   from=400u to=1.6m
+  let ig9_ma_c1 = abs(ig9_avg_c1) * 1e3
+
+  set s_te1     = ( $&t_end_c1 )
+  set s_v9pre1  = ( $&v9_pre_c1 )
+  set s_v10pre1 = ( $&v10_pre_c1 )
+  set s_v9avg1  = ( $&v9_ld_avg_c1 )
+  set s_v9min1  = ( $&v9_ld_min_c1 )
+  set s_v9max1  = ( $&v9_ld_max_c1 )
+  set s_v10mn1  = ( $&v10_ld_min_c1 )
+  set s_v10mx1  = ( $&v10_ld_max_c1 )
+  set s_v9ravg1 = ( $&v9_rec_avg_c1 )
+  set s_v9rmax1 = ( $&v9_rec_max_c1 )
+  set s_il1     = ( $&il9_pk_c1 )
+  set s_ig1     = ( $&ig9_ma_c1 )
+  set s_vs1     = ( $&vsys_min_c1 )
+  echo "C1_HOT21m_3V95_U9_3A50_VGS3V70: t_end=$s_te1 s v9_pre=$s_v9pre1 V v10_pre=$s_v10pre1 V v9_ld_avg=$s_v9avg1 V v9_ld_min=$s_v9min1 V v9_ld_max=$s_v9max1 V v10_ld=[$s_v10mn1,$s_v10mx1] V v9_rec_avg=$s_v9ravg1 V v9_rec_max=$s_v9rmax1 V il9_pk=$s_il1 A ig9=$s_ig1 mA vsys_min=$s_vs1 V"
+
+  if ( $#s_te1 <> 1 ) | ( $#s_v9pre1 <> 1 ) | ( $#s_v10pre1 <> 1 ) | ( $#s_v9avg1 <> 1 ) | ( $#s_v9min1 <> 1 ) | ( $#s_v9max1 <> 1 ) | ( $#s_v10mn1 <> 1 ) | ( $#s_v10mx1 <> 1 ) | ( $#s_v9ravg1 <> 1 ) | ( $#s_v9rmax1 <> 1 ) | ( $#s_il1 <> 1 ) | ( $#s_ig1 <> 1 ) | ( $#s_vs1 <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason c1:missing_vec"
+  else
+    if ( $s_te1 >= 2.3976m ) & ( $s_v9pre1 >= 3.686 ) & ( $s_v9pre1 <= 3.914 ) & ( $s_v10pre1 >= 3.880 ) & ( $s_v10pre1 <= 4.120 ) & ( $s_v9avg1 >= 3.686 ) & ( $s_v9avg1 <= 3.914 ) & ( $s_v9min1 >= 3.55 ) & ( $s_v9max1 <= 4.25 ) & ( $s_v10mn1 >= 3.880 ) & ( $s_v10mx1 <= 4.120 ) & ( $s_v9ravg1 >= 3.686 ) & ( $s_v9ravg1 <= 3.914 ) & ( $s_v9rmax1 <= 4.25 ) & ( $s_il1 < 12.0 ) & ( $s_ig1 > 1.0 ) & ( $s_ig1 < 60.0 ) & ( $s_vs1 > 3.60 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason c1(te=$s_te1,v9avg=$s_v9avg1,v9min=$s_v9min1,v9max=$s_v9max1,v10mn=$s_v10mn1,v10mx=$s_v10mx1,v9rec=$s_v9ravg1,v9rmx=$s_v9rmax1,il=$s_il1,ig=$s_ig1,vs=$s_vs1)"
+    end
+  end
+
+  * ============================================================================
+  * CORNER C2: Hot 21 mOhm, U6.BAT = 3.50 V, U9 DPR* 0.25 -> 2.60 A, U10 = 0.65 A, V_GS = 3.50 V
+  * ============================================================================
+  alterparam ss_mode=0
+  alterparam v_u6_bat=3.50
+  alterparam r_batfet=19m
+  alterparam r_r102=2m
+  alterparam v_gs_drv=3.50
+  alterparam i_u9_lo=0.25
+  alterparam i_u9_hi=2.60
+  alterparam i_u10_lo=0.65
+  alterparam i_u10_hi=0.65
+  reset
+  tran 250n 2.4m uic
+  meas tran t_end_c2      MAX time
+  meas tran v9_pre_c2     AVG v(vout_u9_up)  from=200u to=390u
+  meas tran v10_pre_c2    AVG v(vout_u10_up) from=200u to=390u
+  meas tran v9_ld_avg_c2  AVG v(vout_u9_ld)  from=1.3m to=1.59m
+  meas tran v9_ld_min_c2  MIN v(vout_u9_ld)  from=400u to=1.6m
+  meas tran v9_ld_max_c2  MAX v(vout_u9_ld)  from=400u to=1.6m
+  meas tran v10_ld_min_c2 MIN v(vout_u10_ld) from=400u to=1.6m
+  meas tran v10_ld_max_c2 MAX v(vout_u10_ld) from=400u to=1.6m
+  meas tran v9_rec_avg_c2 AVG v(vout_u9_ld)  from=2.15m to=2.39m
+  meas tran v9_rec_max_c2 MAX v(vout_u9_ld)  from=1.6m to=2.4m
+  meas tran il9_pk_c2     MAX i(v.x_u9.v_il_sens) from=400u to=1.6m
+  meas tran ig9_avg_c2    AVG i(v.x_u9.v_igate)   from=200u to=1.6m
+  meas tran vsys_min_c2   MIN v(vsys_dist)   from=400u to=1.6m
+  let ig9_ma_c2 = abs(ig9_avg_c2) * 1e3
+
+  set s_te2     = ( $&t_end_c2 )
+  set s_v9pre2  = ( $&v9_pre_c2 )
+  set s_v10pre2 = ( $&v10_pre_c2 )
+  set s_v9avg2  = ( $&v9_ld_avg_c2 )
+  set s_v9min2  = ( $&v9_ld_min_c2 )
+  set s_v9max2  = ( $&v9_ld_max_c2 )
+  set s_v10mn2  = ( $&v10_ld_min_c2 )
+  set s_v10mx2  = ( $&v10_ld_max_c2 )
+  set s_v9ravg2 = ( $&v9_rec_avg_c2 )
+  set s_v9rmax2 = ( $&v9_rec_max_c2 )
+  set s_il2     = ( $&il9_pk_c2 )
+  set s_ig2     = ( $&ig9_ma_c2 )
+  set s_vs2     = ( $&vsys_min_c2 )
+  echo "C2_HOT21m_3V50_U9_DPR_2A60_VGS3V50: t_end=$s_te2 s v9_pre=$s_v9pre2 V v10_pre=$s_v10pre2 V v9_ld_avg=$s_v9avg2 V v9_ld_min=$s_v9min2 V v9_ld_max=$s_v9max2 V v10_ld=[$s_v10mn2,$s_v10mx2] V v9_rec_avg=$s_v9ravg2 V v9_rec_max=$s_v9rmax2 V il9_pk=$s_il2 A ig9=$s_ig2 mA vsys_min=$s_vs2 V"
+
+  if ( $#s_te2 <> 1 ) | ( $#s_v9pre2 <> 1 ) | ( $#s_v10pre2 <> 1 ) | ( $#s_v9avg2 <> 1 ) | ( $#s_v9min2 <> 1 ) | ( $#s_v9max2 <> 1 ) | ( $#s_v10mn2 <> 1 ) | ( $#s_v10mx2 <> 1 ) | ( $#s_v9ravg2 <> 1 ) | ( $#s_v9rmax2 <> 1 ) | ( $#s_il2 <> 1 ) | ( $#s_ig2 <> 1 ) | ( $#s_vs2 <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason c2:missing_vec"
+  else
+    if ( $s_te2 >= 2.3976m ) & ( $s_v9pre2 >= 3.686 ) & ( $s_v9pre2 <= 3.914 ) & ( $s_v10pre2 >= 3.880 ) & ( $s_v10pre2 <= 4.120 ) & ( $s_v9avg2 >= 3.686 ) & ( $s_v9avg2 <= 3.914 ) & ( $s_v9min2 >= 3.55 ) & ( $s_v9max2 <= 4.25 ) & ( $s_v10mn2 >= 3.880 ) & ( $s_v10mx2 <= 4.120 ) & ( $s_v9ravg2 >= 3.686 ) & ( $s_v9ravg2 <= 3.914 ) & ( $s_v9rmax2 <= 4.25 ) & ( $s_il2 < 12.0 ) & ( $s_ig2 > 1.0 ) & ( $s_ig2 < 60.0 ) & ( $s_vs2 > 3.25 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason c2(te=$s_te2,v9avg=$s_v9avg2,v9min=$s_v9min2,v9max=$s_v9max2,v10mn=$s_v10mn2,v10mx=$s_v10mx2,v9rec=$s_v9ravg2,v9rmx=$s_v9rmax2,il=$s_il2,ig=$s_ig2,vs=$s_vs2)"
+    end
+  end
+
+  * ============================================================================
+  * CORNER C3: Nominal 13 mOhm, U6.BAT = 3.80 V, U9 0.25 -> 3.50 A, U10 = 0.65 A, V_GS = 3.95 V
+  * ============================================================================
+  alterparam ss_mode=0
+  alterparam v_u6_bat=3.80
+  alterparam r_batfet=11m
+  alterparam r_r102=2m
+  alterparam v_gs_drv=3.95
+  alterparam i_u9_lo=0.25
+  alterparam i_u9_hi=3.50
+  alterparam i_u10_lo=0.65
+  alterparam i_u10_hi=0.65
+  reset
+  tran 250n 2.4m uic
+  meas tran t_end_c3      MAX time
+  meas tran v9_pre_c3     AVG v(vout_u9_up)  from=200u to=390u
+  meas tran v10_pre_c3    AVG v(vout_u10_up) from=200u to=390u
+  meas tran v9_ld_avg_c3  AVG v(vout_u9_ld)  from=1.3m to=1.59m
+  meas tran v9_ld_min_c3  MIN v(vout_u9_ld)  from=400u to=1.6m
+  meas tran v9_ld_max_c3  MAX v(vout_u9_ld)  from=400u to=1.6m
+  meas tran v10_ld_min_c3 MIN v(vout_u10_ld) from=400u to=1.6m
+  meas tran v10_ld_max_c3 MAX v(vout_u10_ld) from=400u to=1.6m
+  meas tran v9_rec_avg_c3 AVG v(vout_u9_ld)  from=2.15m to=2.39m
+  meas tran v9_rec_max_c3 MAX v(vout_u9_ld)  from=1.6m to=2.4m
+  meas tran il9_pk_c3     MAX i(v.x_u9.v_il_sens) from=400u to=1.6m
+  meas tran ig9_avg_c3    AVG i(v.x_u9.v_igate)   from=200u to=1.6m
+  meas tran vsys_min_c3   MIN v(vsys_dist)   from=400u to=1.6m
+  let ig9_ma_c3 = abs(ig9_avg_c3) * 1e3
+
+  set s_te3     = ( $&t_end_c3 )
+  set s_v9pre3  = ( $&v9_pre_c3 )
+  set s_v10pre3 = ( $&v10_pre_c3 )
+  set s_v9avg3  = ( $&v9_ld_avg_c3 )
+  set s_v9min3  = ( $&v9_ld_min_c3 )
+  set s_v9max3  = ( $&v9_ld_max_c3 )
+  set s_v10mn3  = ( $&v10_ld_min_c3 )
+  set s_v10mx3  = ( $&v10_ld_max_c3 )
+  set s_v9ravg3 = ( $&v9_rec_avg_c3 )
+  set s_v9rmax3 = ( $&v9_rec_max_c3 )
+  set s_il3     = ( $&il9_pk_c3 )
+  set s_ig3     = ( $&ig9_ma_c3 )
+  set s_vs3     = ( $&vsys_min_c3 )
+  echo "C3_NOM13m_3V80_U9_3A50_VGS3V95: t_end=$s_te3 s v9_pre=$s_v9pre3 V v10_pre=$s_v10pre3 V v9_ld_avg=$s_v9avg3 V v9_ld_min=$s_v9min3 V v9_ld_max=$s_v9max3 V v10_ld=[$s_v10mn3,$s_v10mx3] V v9_rec_avg=$s_v9ravg3 V v9_rec_max=$s_v9rmax3 V il9_pk=$s_il3 A ig9=$s_ig3 mA vsys_min=$s_vs3 V"
+
+  if ( $#s_te3 <> 1 ) | ( $#s_v9pre3 <> 1 ) | ( $#s_v10pre3 <> 1 ) | ( $#s_v9avg3 <> 1 ) | ( $#s_v9min3 <> 1 ) | ( $#s_v9max3 <> 1 ) | ( $#s_v10mn3 <> 1 ) | ( $#s_v10mx3 <> 1 ) | ( $#s_v9ravg3 <> 1 ) | ( $#s_v9rmax3 <> 1 ) | ( $#s_il3 <> 1 ) | ( $#s_ig3 <> 1 ) | ( $#s_vs3 <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason c3:missing_vec"
+  else
+    if ( $s_te3 >= 2.3976m ) & ( $s_v9pre3 >= 3.686 ) & ( $s_v9pre3 <= 3.914 ) & ( $s_v10pre3 >= 3.880 ) & ( $s_v10pre3 <= 4.120 ) & ( $s_v9avg3 >= 3.686 ) & ( $s_v9avg3 <= 3.914 ) & ( $s_v9min3 >= 3.55 ) & ( $s_v9max3 <= 4.25 ) & ( $s_v10mn3 >= 3.880 ) & ( $s_v10mx3 <= 4.120 ) & ( $s_v9ravg3 >= 3.686 ) & ( $s_v9ravg3 <= 3.914 ) & ( $s_v9rmax3 <= 4.25 ) & ( $s_il3 < 12.0 ) & ( $s_ig3 > 1.0 ) & ( $s_ig3 < 60.0 ) & ( $s_vs3 > 3.50 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason c3(te=$s_te3,v9avg=$s_v9avg3,v9min=$s_v9min3,v9max=$s_v9max3,v10mn=$s_v10mn3,v10mx=$s_v10mx3,v9rec=$s_v9ravg3,v9rmx=$s_v9rmax3,il=$s_il3,ig=$s_ig3,vs=$s_vs3)"
+    end
+  end
+
+  * ============================================================================
+  * CORNER C4: Hot 21 mOhm, U6.BAT = 3.50 V, U10 0.65 -> 3.20 A, U9 = 0.25 A, V_GS = 3.50 V
+  * Must stay >= 3.82 V (> 3.80 V Radxa CM5 hardware floor!) & <= 4.35 V (< 4.40 V)
+  * ============================================================================
+  alterparam ss_mode=0
+  alterparam v_u6_bat=3.50
+  alterparam r_batfet=19m
+  alterparam r_r102=2m
+  alterparam v_gs_drv=3.50
+  alterparam i_u9_lo=0.25
+  alterparam i_u9_hi=0.25
+  alterparam i_u10_lo=0.65
+  alterparam i_u10_hi=3.20
+  reset
+  tran 250n 2.4m uic
+  meas tran t_end_c4       MAX time
+  meas tran v10_pre_c4     AVG v(vout_u10_up) from=200u to=390u
+  meas tran v9_st_c4       AVG v(vout_u9_up)  from=200u to=1.6m
+  meas tran v10_ld_avg_c4  AVG v(vout_u10_ld) from=1.3m to=1.59m
+  meas tran v10_ld_min_c4  MIN v(vout_u10_ld) from=400u to=1.6m
+  meas tran v10_ld_max_c4  MAX v(vout_u10_ld) from=400u to=1.6m
+  meas tran v10_rec_avg_c4 AVG v(vout_u10_ld) from=2.15m to=2.39m
+  meas tran v10_rec_max_c4 MAX v(vout_u10_ld) from=1.6m to=2.4m
+  meas tran il10_pk_c4     MAX i(v.x_u10.v_il_sens) from=400u to=1.6m
+  meas tran ig10_avg_c4    AVG i(v.x_u10.v_igate)   from=200u to=1.6m
+  meas tran vsys_min_c4    MIN v(vsys_dist)   from=400u to=1.6m
+  let ig10_ma_c4 = abs(ig10_avg_c4) * 1e3
+
+  set s_te4      = ( $&t_end_c4 )
+  set s_v10pre4  = ( $&v10_pre_c4 )
+  set s_v9st4    = ( $&v9_st_c4 )
+  set s_v10avg4  = ( $&v10_ld_avg_c4 )
+  set s_v10min4  = ( $&v10_ld_min_c4 )
+  set s_v10max4  = ( $&v10_ld_max_c4 )
+  set s_v10ravg4 = ( $&v10_rec_avg_c4 )
+  set s_v10rmax4 = ( $&v10_rec_max_c4 )
+  set s_il4      = ( $&il10_pk_c4 )
+  set s_ig4      = ( $&ig10_ma_c4 )
+  set s_vs4      = ( $&vsys_min_c4 )
+  echo "C4_HOT21m_3V50_U10_3A20_VGS3V50: t_end=$s_te4 s v10_pre=$s_v10pre4 V v10_ld_avg=$s_v10avg4 V v10_ld_min=$s_v10min4 V v10_ld_max=$s_v10max4 V v10_rec_avg=$s_v10ravg4 V v10_rec_max=$s_v10rmax4 V v9_st=$s_v9st4 V il10_pk=$s_il4 A ig10=$s_ig4 mA vsys_min=$s_vs4 V"
+
+  if ( $#s_te4 <> 1 ) | ( $#s_v10pre4 <> 1 ) | ( $#s_v9st4 <> 1 ) | ( $#s_v10avg4 <> 1 ) | ( $#s_v10min4 <> 1 ) | ( $#s_v10max4 <> 1 ) | ( $#s_v10ravg4 <> 1 ) | ( $#s_v10rmax4 <> 1 ) | ( $#s_il4 <> 1 ) | ( $#s_ig4 <> 1 ) | ( $#s_vs4 <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason c4:missing_vec"
+  else
+    if ( $s_te4 >= 2.3976m ) & ( $s_v10pre4 >= 3.880 ) & ( $s_v10pre4 <= 4.120 ) & ( $s_v9st4 >= 3.686 ) & ( $s_v9st4 <= 3.914 ) & ( $s_v10avg4 >= 3.880 ) & ( $s_v10avg4 <= 4.120 ) & ( $s_v10min4 >= 3.82 ) & ( $s_v10max4 <= 4.35 ) & ( $s_v10ravg4 >= 3.880 ) & ( $s_v10ravg4 <= 4.120 ) & ( $s_v10rmax4 <= 4.35 ) & ( $s_il4 < 12.0 ) & ( $s_ig4 > 1.0 ) & ( $s_ig4 < 60.0 ) & ( $s_vs4 > 3.20 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason c4(te=$s_te4,v10avg=$s_v10avg4,v10min=$s_v10min4,v10max=$s_v10max4,v10rec=$s_v10ravg4,v10rmx=$s_v10rmax4,v9st=$s_v9st4,il=$s_il4,ig=$s_ig4,vs=$s_vs4)"
+    end
+  end
+
+  * ============================================================================
+  * CORNER C4B: Worst-Case Low Setpoint U10 (v_ref_u10=1.188 V, R240=99.9k,
+  * R241=42.2422k -> 3.9975 V setpoint) across ALL 3 ESRs (15 / 45 / 60 mOhm)
+  * Must keep v10_ld_avg >= 3.880 V (-3% limit), v10_ld_min >= 3.82 V (> 3.80 V
+  * CM5 floor), v10_rec_avg in [3.880, 4.120] V, and v10_rec_max <= 4.35 V!
+  * ============================================================================
+  alterparam ss_mode=0
+  alterparam v_u6_bat=3.50
+  alterparam r_batfet=19m
+  alterparam r_r102=2m
+  alterparam v_gs_drv=3.50
+  alterparam i_u9_lo=0.25
+  alterparam i_u9_hi=0.25
+  alterparam i_u10_lo=0.65
+  alterparam i_u10_hi=3.20
+  alterparam v_ref_u10=1.188
+  alterparam r240_val=99.9k
+  alterparam r241_val=42.2422k
+  foreach esr_c4b 15m 45m 60m
+    alterparam esr_elec = $esr_c4b
+    reset
+    tran 250n 2.4m uic
+    meas tran t_end_c4b       MAX time
+    meas tran v10_pre_c4b     AVG v(vout_u10_up) from=200u to=390u
+    meas tran v9_st_c4b       AVG v(vout_u9_up)  from=200u to=1.6m
+    meas tran v10_ld_avg_c4b  AVG v(vout_u10_ld) from=1.3m to=1.59m
+    meas tran v10_ld_min_c4b  MIN v(vout_u10_ld) from=400u to=1.6m
+    meas tran v10_ld_max_c4b  MAX v(vout_u10_ld) from=400u to=1.6m
+    meas tran v10_rec_avg_c4b AVG v(vout_u10_ld) from=2.15m to=2.39m
+    meas tran v10_rec_max_c4b MAX v(vout_u10_ld) from=1.6m to=2.4m
+    meas tran il10_pk_c4b     MAX i(v.x_u10.v_il_sens) from=400u to=1.6m
+    meas tran ig10_avg_c4b    AVG i(v.x_u10.v_igate)   from=200u to=1.6m
+    meas tran vsys_min_c4b    MIN v(vsys_dist)   from=400u to=1.6m
+    let ig10_ma_c4b = abs(ig10_avg_c4b) * 1e3
+
+    set s_te4b      = ( $&t_end_c4b )
+    set s_v10pre4b  = ( $&v10_pre_c4b )
+    set s_v9st4b    = ( $&v9_st_c4b )
+    set s_v10avg4b  = ( $&v10_ld_avg_c4b )
+    set s_v10min4b  = ( $&v10_ld_min_c4b )
+    set s_v10max4b  = ( $&v10_ld_max_c4b )
+    set s_v10ravg4b = ( $&v10_rec_avg_c4b )
+    set s_v10rmax4b = ( $&v10_rec_max_c4b )
+    set s_il4b      = ( $&il10_pk_c4b )
+    set s_ig4b      = ( $&ig10_ma_c4b )
+    set s_vs4b      = ( $&vsys_min_c4b )
+    echo "C4B_WCLOW_3V9975_ESR_$esr_c4b: t_end=$s_te4b s v10_pre=$s_v10pre4b V v10_ld_avg=$s_v10avg4b V v10_ld_min=$s_v10min4b V v10_ld_max=$s_v10max4b V v10_rec_avg=$s_v10ravg4b V v10_rec_max=$s_v10rmax4b V v9_st=$s_v9st4b V il10_pk=$s_il4b A ig10=$s_ig4b mA vsys_min=$s_vs4b V"
+
+    if ( $#s_te4b <> 1 ) | ( $#s_v10pre4b <> 1 ) | ( $#s_v9st4b <> 1 ) | ( $#s_v10avg4b <> 1 ) | ( $#s_v10min4b <> 1 ) | ( $#s_v10max4b <> 1 ) | ( $#s_v10ravg4b <> 1 ) | ( $#s_v10rmax4b <> 1 ) | ( $#s_il4b <> 1 ) | ( $#s_ig4b <> 1 ) | ( $#s_vs4b <> 1 )
+      set all_ok = 0
+      set fail_reason = "$fail_reason c4b($esr_c4b:missing_vec)"
+    else
+      if ( $s_te4b >= 2.3976m ) & ( $s_v10pre4b >= 3.880 ) & ( $s_v10pre4b <= 4.120 ) & ( $s_v9st4b >= 3.686 ) & ( $s_v9st4b <= 3.914 ) & ( $s_v10avg4b >= 3.880 ) & ( $s_v10avg4b <= 4.120 ) & ( $s_v10min4b >= 3.82 ) & ( $s_v10max4b <= 4.35 ) & ( $s_v10ravg4b >= 3.880 ) & ( $s_v10ravg4b <= 4.120 ) & ( $s_v10rmax4b <= 4.35 ) & ( $s_il4b < 12.0 ) & ( $s_ig4b > 1.0 ) & ( $s_ig4b < 60.0 ) & ( $s_vs4b > 3.20 )
+        * pass
+      else
+        set all_ok = 0
+        set fail_reason = "$fail_reason c4b($esr_c4b:te=$s_te4b,v10avg=$s_v10avg4b,v10min=$s_v10min4b,v10max=$s_v10max4b,v10rec=$s_v10ravg4b,v10rmx=$s_v10rmax4b,v9st=$s_v9st4b,il=$s_il4b,ig=$s_ig4b,vs=$s_vs4b)"
+      end
+    end
+  end
+
+  * Restore nominal U10 setpoint & nominal ESR before C5/C6
+  alterparam v_ref_u10=1.200
+  alterparam r240_val=100k
+  alterparam r241_val=42.2k
+  alterparam esr_elec=45m
+
+  * ============================================================================
+  * CORNER C5: Open-link DFT (JP3/JP4 OPEN, r_link=10Meg, upstream 518 uF only,
+  *            1.5 A Step 2b dummy load on Pin 1 upstream -> +/-3%, zero oscillation)
+  * ============================================================================
+  alterparam ss_mode=0
+  alterparam v_u6_bat=3.80
+  alterparam r_batfet=11m
+  alterparam r_r102=2m
+  alterparam v_gs_drv=3.80
+  alterparam r_link_u9=10Meg
+  alterparam r_link_u10=10Meg
+  alterparam i_u9_lo=0.0
+  alterparam i_u9_hi=0.0
+  alterparam i_u10_lo=0.0
+  alterparam i_u10_hi=0.0
+  alterparam i_u9_up_lo=1.50
+  alterparam i_u9_up_hi=1.50
+  alterparam i_u10_up_lo=1.50
+  alterparam i_u10_up_hi=1.50
+  reset
+  tran 250n 1.2m uic
+  meas tran t_end_c5     MAX time
+  meas tran v9_c5_avg    AVG v(vout_u9_up)  from=600u to=1.18m
+  meas tran v9_c5_min    MIN v(vout_u9_up)  from=600u to=1.18m
+  meas tran v9_c5_max    MAX v(vout_u9_up)  from=600u to=1.18m
+  meas tran v10_c5_avg   AVG v(vout_u10_up) from=600u to=1.18m
+  meas tran v10_c5_min   MIN v(vout_u10_up) from=600u to=1.18m
+  meas tran v10_c5_max   MAX v(vout_u10_up) from=600u to=1.18m
+  let v9_c5_pp  = v9_c5_max  - v9_c5_min
+  let v10_c5_pp = v10_c5_max - v10_c5_min
+
+  set s_te5    = ( $&t_end_c5 )
+  set s_v9a5   = ( $&v9_c5_avg )
+  set s_v9mn5  = ( $&v9_c5_min )
+  set s_v9mx5  = ( $&v9_c5_max )
+  set s_v9pp5  = ( $&v9_c5_pp )
+  set s_v10a5  = ( $&v10_c5_avg )
+  set s_v10mn5 = ( $&v10_c5_min )
+  set s_v10mx5 = ( $&v10_c5_max )
+  set s_v10pp5 = ( $&v10_c5_pp )
+  echo "C5_OPENLINK_DFT_1A50: t_end=$s_te5 s v9=[$s_v9mn5,$s_v9a5,$s_v9mx5] V (pp=$s_v9pp5 V) v10=[$s_v10mn5,$s_v10a5,$s_v10mx5] V (pp=$s_v10pp5 V)"
+
+  if ( $#s_te5 <> 1 ) | ( $#s_v9a5 <> 1 ) | ( $#s_v9mn5 <> 1 ) | ( $#s_v9mx5 <> 1 ) | ( $#s_v9pp5 <> 1 ) | ( $#s_v10a5 <> 1 ) | ( $#s_v10mn5 <> 1 ) | ( $#s_v10mx5 <> 1 ) | ( $#s_v10pp5 <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason c5:missing_vec"
+  else
+    if ( $s_te5 >= 1.1988m ) & ( $s_v9mn5 >= 3.686 ) & ( $s_v9mx5 <= 3.914 ) & ( $s_v9pp5 < 0.08 ) & ( $s_v10mn5 >= 3.880 ) & ( $s_v10mx5 <= 4.120 ) & ( $s_v10pp5 < 0.08 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason c5(te=$s_te5,v9=[$s_v9mn5,$s_v9mx5],pp9=$s_v9pp5,v10=[$s_v10mn5,$s_v10mx5],pp10=$s_v10pp5)"
+    end
+  end
+
+  * ============================================================================
+  * CORNER C6: .ac dec 50 10 1Meg Middlebrook Loop-Gain Verification
+  * ALL 4 modes (U9 mated 1036 uF, U10 mated 566 uF, U9 open 518 uF, U10 open 518 uF)
+  * across ESR = 15 mOhm, 45 mOhm (nom), and 60 mOhm -> PM >= 55 deg & GM >= 10 dB
+  * ============================================================================
+  alterparam ss_mode=1
+  alterparam v_u6_bat=0.0
+  alterparam v_gs_drv=0.0
+  alterparam i_u9_lo=0.0
+  alterparam i_u9_hi=0.0
+  alterparam i_u10_lo=0.0
+  alterparam i_u10_hi=0.0
+  alterparam i_u9_up_lo=0.0
+  alterparam i_u9_up_hi=0.0
+  alterparam i_u10_up_lo=0.0
+  alterparam i_u10_up_hi=0.0
+  foreach esr_val 15m 45m 60m
+    alterparam esr_elec = $esr_val
+    reset
+    ac dec 50 10 1Meg
+    foreach inst x_ac_u9_mat x_ac_u10_mat x_ac_u9_opn x_ac_u10_opn
+      let t_loop = -v({$inst}.vout_up) / v({$inst}.fb_top)
+      let t_db   = db(t_loop)
+      let t_ph   = 180.0 / pi * cph(t_loop)
+      meas ac fc_ac    WHEN t_db=0 FALL=1
+      meas ac ph_ac    FIND t_ph AT=fc_ac
+      meas ac f180_ac  WHEN t_ph=-180 FALL=1
+      meas ac db180_ac FIND t_db AT=f180_ac
+      let pm_ac = 180.0 + ph_ac
+      let gm_ac = -db180_ac
+
+      set s_fc   = ( $&fc_ac )
+      set s_pm   = ( $&pm_ac )
+      set s_gm   = ( $&gm_ac )
+      set s_f180 = ( $&f180_ac )
+      echo "C6_AC esr=$esr_val mode=$inst : fc=$s_fc Hz PM=$s_pm deg GM=$s_gm dB f180=$s_f180 Hz"
+
+      if ( $#s_fc <> 1 ) | ( $#s_pm <> 1 ) | ( $#s_gm <> 1 ) | ( $#s_f180 <> 1 )
+        set all_ok = 0
+        set fail_reason = "$fail_reason c6($esr_val,$inst:missing_vec)"
+      else
+        if ( $s_pm >= 55.0 ) & ( $s_gm >= 10.0 )
+          * pass
+        else
+          set all_ok = 0
+          set fail_reason = "$fail_reason c6($esr_val,$inst:PM=$s_pm,GM=$s_gm)"
+        end
+      end
+    end
+  end
+
+  if ( $all_ok = 1 )
+    echo "PASS: buckboost_low_vgs_400khz"
+    quit 0
+  else
+    echo "FAIL: buckboost_low_vgs_400khz ($fail_reason)"
+    quit 1
+  end
+.endc
+.end

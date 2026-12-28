@@ -1,0 +1,11 @@
+schema_version = "0.1.0"
+device_id = "reference-usb-pd-sensor-hub"
+z_max_mm = 16.0
+bom_qty100_target_usd = 40.0
+bom_qty100_max_usd = 60.0
+cycle_spend_cap_usd = 2500.0
+cycle_spend_projected_usd = 1500.0
+required_rf_bands = []
+max_steady_power_w = 1.5
+max_skin_temp_degc = 60.0
+max_junction_temp_degc = 105.0

@@ -1,0 +1,201 @@
+# Pocket EVT1 (Cycle 2 / Phase 6) — Reconciled Full-Performance Sub-6 5G Enclosure
+# Coordinate frame: right_handed_z_up_pcb_top_center (z = 0.00 mm = mainboard top copper)
+# +X = right, +Y = top (camera/5G antenna bar), +Z = toward OLED display, -Z = rear cover
+# Locked ADR 0012 baseline: 74.0 x 154.0 x 11.00 mm nominal (11.45 mm worst-case <= 11.50 mm)
+# Full Sub-6 5G LGA envelope (41.0 x 44.0 x 2.75 mm, RG520N-NA / FE990A alt), >= 4,500 mAh Li-Po, >= 10% EOL swell
+
+units("mm")
+
+# Shared envelope parameters
+phone_w = 74.0
+phone_h = 154.0
+corner_r = 8.0
+inner_w = 69.0
+inner_h = 149.0
+inner_r = 5.5
+
+glass_t = 0.65
+oled_t = 1.15
+adh_graphite_t = 0.25
+web_t = 0.80
+pcb_t = 0.90
+back_t = 0.80
+
+# Z planes (mm relative to main PCB top copper z = 0.00)
+# Total height = 4.75 - (-6.25) = 11.00 mm nominal (+0.45 mm RSS/wc <= 11.50 mm max)
+z_back_out = -6.25
+z_back_in = z_back_out + back_t       # -5.45
+z_pcb_bot = -pcb_t                    # -0.90
+z_pcb_top = 0.00
+z_web_bot = 1.90
+z_web_top = z_web_bot + web_t         # +2.70
+z_oled_bot = z_web_top + adh_graphite_t # +2.95
+z_oled_top = z_oled_bot + oled_t      # +4.10
+z_glass_bot = z_oled_top              # +4.10
+z_glass_top = z_glass_bot + glass_t   # +4.75
+z_rail_top = 4.40                     # 0.35 mm bezel reveal below cover glass top
+
+# Helper: CCW rounded rectangle polygon in XY plane
+def rrect(w, h, r, segs=8) = [
+  ((w / 2 - r) * round(sqrt(2) * cos((floor(i / segs) + 0.5) * pi / 2))
+    + r * cos((floor(i / segs) + (i % segs) / (segs - 1)) * pi / 2),
+   (h / 2 - r) * round(sqrt(2) * sin((floor(i / segs) + 0.5) * pi / 2))
+    + r * sin((floor(i / segs) + (i % segs) / (segs - 1)) * pi / 2))
+  for i in range(4 * segs)
+]
+
+# --- 1. CNC 6061-T6 Aluminum Midframe ---
+_outer_shell = extrude2d(rrect(phone_w, phone_h, corner_r, 8), z_back_in, z_rail_top)
+_inner_cavity = extrude2d(rrect(inner_w, inner_h, inner_r, 8), z_back_in - 0.2, z_rail_top + 0.2)
+_bezel_step = extrude2d(rrect(72.8, 152.8, 7.4, 8), z_glass_bot, z_rail_top + 0.2)
+_web_plate = extrude2d(rrect(inner_w + 0.6, inner_h + 0.6, inner_r, 8), z_web_bot, z_web_top)
+
+_cut_front_cam = cyl(3.0, web_t + 0.6, segs=32, at=(0.0, 68.0, (z_web_bot + z_web_top) / 2))
+_cut_disp_fpc = box(12.0, 3.0, web_t + 0.6, at=(22.0, 22.0, (z_web_bot + z_web_top) / 2))
+
+# 4x Sub-6 5G antenna dielectric slits
+_rf_slit_h = z_rail_top - z_back_in + 0.4
+_rf_slit_zc = (z_back_in + z_rail_top) / 2
+_cut_rf_slits = [
+  box(3.2, 1.50, _rf_slit_h, at=(-35.9, 60.0, _rf_slit_zc)),
+  box(3.2, 1.50, _rf_slit_h, at=(35.9, 60.0, _rf_slit_zc)),
+  box(3.2, 1.50, _rf_slit_h, at=(-35.9, -60.0, _rf_slit_zc)),
+  box(3.2, 1.50, _rf_slit_h, at=(35.9, -60.0, _rf_slit_zc))
+]
+
+# Bottom (-Y) USB-C & acoustic apertures
+_cut_usbc = box(9.4, 4.0, 3.6, at=(0.0, -76.0, -2.55))
+_cut_mic_bot = cyl(0.9, 4.0, segs=20, axis=y, at=(-16.0, -76.0, -2.00))
+_cut_spk_bot = box(12.0, 4.0, 2.2, at=(17.0, -76.0, -2.00))
+
+# Top (+Y) secondary microphone pinhole
+_cut_mic_top = cyl(0.75, 4.0, segs=20, axis=y, at=(14.0, 76.0, -1.60))
+
+# Left (-X) 5 hardware kill-switch slots (Cell, Wi-Fi, Mic, Cam, GNSS)
+_cut_kill_slots = [
+  box(4.0, 3.6, 2.0, at=(-35.8, 22.0 + i * 6.0, -0.45))
+  for i in range(5)
+]
+
+# Right (+X) power button and volume rocker slots
+_cut_pwr_slot = box(4.0, 9.5, 2.2, at=(35.8, 28.0, -0.45))
+_cut_vol_slot = box(4.0, 18.0, 2.2, at=(35.8, 46.0, -0.45))
+
+midframe = _outer_shell
+  | cut(_inner_cavity)
+  | cut(_bezel_step)
+  | add(_web_plate)
+  | cut(_cut_front_cam)
+  | cut(_cut_disp_fpc)
+  | cut(_cut_rf_slits)
+  | cut(_cut_usbc)
+  | cut(_cut_mic_bot)
+  | cut(_cut_spk_bot)
+  | cut(_cut_mic_top)
+  | cut(_cut_kill_slots)
+  | cut(_cut_pwr_slot)
+  | cut(_cut_vol_slot)
+  | mat("al_6061_t6", color=(0.72, 0.75, 0.79), metallic=0.88, roughness=0.28)
+
+# --- 2. RF Antenna Slit Dielectric Inserts ---
+_ins_h = z_glass_bot - z_back_in
+_ins_zc = (z_back_in + z_glass_bot) / 2
+_ins_rim_h = z_rail_top - z_glass_bot
+_ins_rim_zc = (z_glass_bot + z_rail_top) / 2
+rf_slit_inserts = union([
+  box(2.7, 1.50, _ins_h, at=(-35.65, 60.0, _ins_zc)),
+  box(2.7, 1.50, _ins_h, at=(35.65, 60.0, _ins_zc)),
+  box(2.7, 1.50, _ins_h, at=(-35.65, -60.0, _ins_zc)),
+  box(2.7, 1.50, _ins_h, at=(35.65, -60.0, _ins_zc)),
+  box(0.6, 1.50, _ins_rim_h, at=(-36.70, 60.0, _ins_rim_zc)),
+  box(0.6, 1.50, _ins_rim_h, at=(36.70, 60.0, _ins_rim_zc)),
+  box(0.6, 1.50, _ins_rim_h, at=(-36.70, -60.0, _ins_rim_zc)),
+  box(0.6, 1.50, _ins_rim_h, at=(36.70, -60.0, _ins_rim_zc))
+]) | mat("pbt_rf_slit", color=(0.18, 0.20, 0.23), metallic=0.0, roughness=0.55)
+
+# --- 3. Front Cover Glass (0.65 mm) ---
+cover_glass = extrude2d(rrect(72.4, 152.4, 7.2, 8), z_glass_bot, z_glass_top)
+  | mat("cover_glass", color=(0.08, 0.11, 0.16), metallic=0.10, roughness=0.08, alpha=0.55)
+
+# --- 4. OLED Display + Touch Module (1.15 mm) ---
+oled_display = extrude2d(rrect(68.4, 147.6, 5.2, 8), z_oled_bot, z_oled_top)
+  | mat("oled_panel", color=(0.05, 0.08, 0.13), metallic=0.05, roughness=0.22)
+
+# --- 5. Upper 10L 2+6+2 HDI Mainboard (66.0 x 54.0 x 0.90 mm, y = +16..+70) ---
+_mh_cut = [
+  cyl(0.8, pcb_t + 0.6, segs=20, at=(-30.0, 19.0, -pcb_t / 2)),
+  cyl(0.8, pcb_t + 0.6, segs=20, at=(30.0, 19.0, -pcb_t / 2)),
+  cyl(0.8, pcb_t + 0.6, segs=20, at=(-30.0, 67.0, -pcb_t / 2)),
+  cyl(0.8, pcb_t + 0.6, segs=20, at=(30.0, 67.0, -pcb_t / 2))
+]
+mainboard_pcb = box(66.0, 54.0, pcb_t, at=(0.0, 43.0, -pcb_t / 2))
+  | cut(_mh_cut)
+  | mat("pcb_soldermask", color=(0.08, 0.34, 0.19), metallic=0.0, roughness=0.52)
+
+# --- 6. Lower USB-C / Audio / Antenna Sub-PCB (56.0 x 11.0 x 0.90 mm, y = -71.5..-60.5) ---
+usb_sub_pcb = box(56.0, 11.0, pcb_t, at=(0.0, -66.0, -pcb_t / 2))
+  | mat("sub_pcb_mask", color=(0.08, 0.34, 0.19), metallic=0.0, roughness=0.52)
+
+# --- 7. Top-Side Populated Keepouts (+Z above z = 0.00, 1.90 mm cavity) ---
+ap_pmic_shield_can = box(30.0, 30.0, 1.50, at=(4.0, 42.0, 0.75))
+  | mat("emi_shield_nickel", color=(0.76, 0.78, 0.80), metallic=0.90, roughness=0.30)
+
+rot_ec_block = box(16.0, 18.0, 1.25, at=(-22.0, 35.0, 0.625))
+  | mat("ic_epoxy_dark", color=(0.14, 0.15, 0.17), metallic=0.0, roughness=0.48)
+
+# --- 8. Bottom-Side Full Sub-6 5G LGA Module (RG520N-NA 41.0 x 44.0 x 2.75 mm; FE990A alt 41x41) ---
+baseband_lga_5g = box(41.0, 44.0, 2.75, at=(-11.5, 39.0, -2.275))
+  | mat("bb_shield_can", color=(0.66, 0.69, 0.73), metallic=0.86, roughness=0.34)
+
+_cam_base = box(16.0, 16.0, 4.20, at=(21.0, 56.0, -3.00))
+_cam_lens = cyl(4.8, 0.70, segs=32, at=(21.0, 56.0, -4.85))
+rear_camera_module = _cam_base
+  | cut(_cam_lens)
+  | add(cyl(4.2, 0.60, segs=32, at=(21.0, 56.0, -4.70)))
+  | mat("camera_housing", color=(0.10, 0.11, 0.13), metallic=0.25, roughness=0.22)
+
+# --- 9. 5 Physical Kill Switch Actuators (-X) & Side Buttons (+X) ---
+kill_switch_bank = union([
+  box(4.25, 3.0, 1.4, at=(-35.375, 22.0 + i * 6.0, -0.45))
+  for i in range(5)
+]) | mat("kill_switch_red", color=(0.76, 0.16, 0.14), metallic=0.05, roughness=0.40)
+
+side_buttons = union([
+  box(4.0, 9.0, 1.6, at=(35.5, 28.0, -0.45)),
+  box(4.0, 17.5, 1.6, at=(35.5, 46.0, -0.45))
+]) | mat("button_anodized", color=(0.48, 0.51, 0.56), metallic=0.85, roughness=0.32)
+
+# --- 10. User-Replaceable 4,636 mAh Li-Po Battery (65.0 x 72.0 x 5.65 mm, 19.5% EOL swell) ---
+# Cavity z = -5.45..+1.90 = 7.35 mm; cell = 5.65 mm; break = 0.60 mm; free swell = 1.10 mm (19.5%)
+# Volume = 26,442 mm^3 @ 675 Wh/L / 3.85 V = ~4,636 mAh (>= 4,500 mAh target)
+battery_pack = box(65.0, 72.0, 5.65, at=(0.0, -22.0, -1.875))
+  | mat("lipo_pouch", color=(0.24, 0.27, 0.32), metallic=0.35, roughness=0.42)
+
+# --- 11. USB-C Receptacle ---
+usb_c_receptacle = box(8.8, 8.0, 2.50, at=(0.0, -70.0, -2.55))
+  | mat("usbc_shell", color=(0.70, 0.72, 0.76), metallic=0.92, roughness=0.25)
+
+# --- 12. Removable RF-Transparent Rear Cover (0.80 mm) ---
+_cut_cam_rear = box(17.0, 17.0, back_t + 0.6, at=(21.0, 56.0, (z_back_out + z_back_in) / 2))
+_cut_torx_dimples = [
+  cyl(1.2, 0.55, segs=18, at=(-28.5, -67.0, z_back_out + 0.075)),
+  cyl(1.2, 0.55, segs=18, at=(28.5, -67.0, z_back_out + 0.075)),
+  cyl(1.2, 0.55, segs=18, at=(-28.5, 67.0, z_back_out + 0.075)),
+  cyl(1.2, 0.55, segs=18, at=(28.5, 67.0, z_back_out + 0.075))
+]
+rear_cover = extrude2d(rrect(phone_w, phone_h, corner_r, 8), z_back_out, z_back_in)
+  | cut(_cut_cam_rear)
+  | cut(_cut_torx_dimples)
+  | mat("rear_composite", color=(0.17, 0.21, 0.26), metallic=0.05, roughness=0.62)
+
+# --- Deterministic Clearance Queries (all >= 0.15 mm) ---
+q_bat_mid = clearance(battery_pack, midframe)
+q_bat_back = clearance(battery_pack, rear_cover)
+q_bat_pcb = clearance(battery_pack, mainboard_pcb)
+q_bat_sub = clearance(battery_pack, usb_sub_pcb)
+q_can_mid = clearance(ap_pmic_shield_can, midframe)
+q_bb_back = clearance(baseband_lga_5g, rear_cover)
+q_bb_cam = clearance(baseband_lga_5g, rear_camera_module)
+q_kill_mid = clearance(kill_switch_bank, midframe)
+q_btn_mid = clearance(side_buttons, midframe)
+q_web_sec = section(midframe, 2.30)

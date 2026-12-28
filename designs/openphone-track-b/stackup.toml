@@ -1,0 +1,82 @@
+schema_version = "0.1.0"
+layer_count = 6
+stackup_code = "S/G/S/P/G/S"
+laminate = "FR-4 High-Tg (Tg >= 150 degC, Td >= 330 degC; e.g. Shengyi S1000-2M / IT-180A)"
+ul94_rating = "UL 94 V-0"
+nominal_thickness_mm = 1.6
+tolerance_pct = 10.0
+bare_thickness_mm = 1.5575
+bare_tol_mm = 0.11
+mask_allowance_mm = [0.03, 0.05]
+min_trace_um = 100.0
+min_space_um = 100.0
+min_drill_mm = 0.25
+min_via_pad_mm = 0.5
+min_annular_ring_mm = 0.125
+microvias_allowed = false
+vippo_allowed = false
+stacked_vias_allowed = false
+
+[[layers]]
+index = 1
+name = "L1_TOP_SIG"
+kind = "signal"
+copper_oz = 1.0
+dielectric_above_mm = 0.0
+
+[[layers]]
+index = 2
+name = "L2_GND_REF"
+kind = "plane_gnd"
+copper_oz = 0.5
+dielectric_above_mm = 0.1
+
+[[layers]]
+index = 3
+name = "L3_INT_SIG"
+kind = "signal"
+copper_oz = 0.5
+dielectric_above_mm = 0.35
+
+[[layers]]
+index = 4
+name = "L4_PWR_SPLIT"
+kind = "plane_power"
+copper_oz = 1.0
+dielectric_above_mm = 0.5
+
+[[layers]]
+index = 5
+name = "L5_GND_REF"
+kind = "plane_gnd"
+copper_oz = 0.5
+dielectric_above_mm = 0.35
+
+[[layers]]
+index = 6
+name = "L6_BOT_SIG"
+kind = "signal"
+copper_oz = 1.0
+dielectric_above_mm = 0.1
+
+[[impedances]]
+id = "Z_SE_50_OUTER"
+mode = "single_ended"
+target_ohm = 50.0
+tolerance_pct = 10.0
+trace_width_mm = 0.165
+
+[[impedances]]
+id = "Z_SE_50_INNER"
+mode = "single_ended"
+target_ohm = 50.0
+tolerance_pct = 10.0
+trace_width_mm = 0.21
+
+[[impedances]]
+id = "Z_DIFF_90_USB_OUTER"
+mode = "differential"
+target_ohm = 90.0
+tolerance_pct = 10.0
+trace_width_mm = 0.135
+gap_mm = 0.135

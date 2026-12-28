@@ -1,0 +1,1276 @@
+# SoM connectors, 5G modem, kill switches, USB2/USB3 isolation and audio.
+
+[[instances]]
+refdes = "C206"
+mpn = "GRM155R71H104KE14D"
+role = "ac_coupling_cap"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AP_USB3_TXP", "2" = "AP_USB3_TXP_C" }
+
+[[instances]]
+refdes = "C207"
+mpn = "GRM155R71H104KE14D"
+role = "ac_coupling_cap"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AP_USB3_TXN", "2" = "AP_USB3_TXN_C" }
+
+[[instances]]
+refdes = "C208"
+mpn = "GRM155R71H104KE14D"
+role = "ac_coupling_cap"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AP_USB3_RXP_C", "2" = "AP_USB3_RXP" }
+
+[[instances]]
+refdes = "C209"
+mpn = "GRM155R71H104KE14D"
+role = "ac_coupling_cap"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AP_USB3_RXN_C", "2" = "AP_USB3_RXN" }
+
+[[instances]]
+refdes = "C223"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "U72_CT", "2" = "GND" }
+
+[[instances]]
+refdes = "C224"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "U73_CT", "2" = "GND" }
+
+[[instances]]
+refdes = "C225"
+mpn = "GRM155R71H104KE14D"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "U74_CT", "2" = "GND" }
+
+[[instances]]
+refdes = "C226"
+mpn = "GRM188R61A106KAALD"
+role = "passive"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AUD_CP_NEG", "2" = "GND" }
+
+[[instances]]
+refdes = "C227"
+mpn = "GRM188R61A106KAALD"
+role = "passive"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AUD_CPTOP", "2" = "AUD_CPBOT" }
+
+[[instances]]
+refdes = "C228"
+mpn = "GRM188R61A106KAALD"
+role = "passive"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AUD_DACVREF", "2" = "GND" }
+
+[[instances]]
+refdes = "C229"
+mpn = "GRM188R61A106KAALD"
+role = "passive"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AUD_ADCVREF", "2" = "GND" }
+
+[[instances]]
+refdes = "C230"
+mpn = "GRM188R61A106KAALD"
+role = "passive"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AUD_VMID", "2" = "GND" }
+
+[[instances]]
+refdes = "C274"
+mpn = "GRM155R71H104KE14D"
+role = "decoupling_cap"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+description = "U47/U95 VCC bypass"
+unit_cost_usd = 0.02
+pins = { "1" = "VDD_3V3_AON", "2" = "GND" }
+
+[[instances]]
+refdes = "C_MIC_IN"
+mpn = "GRM155R71H104KE14D"
+role = "ac_coupling_cap"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "MIC_BIAS_SW", "2" = "AUD_MIC_IN" }
+
+[[instances]]
+refdes = "C_SPK_AC"
+mpn = "GRM155R71H104KE14D"
+role = "ac_coupling_cap"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "HP_OUT_L", "2" = "SPK_BIAS_IN" }
+
+[[instances]]
+refdes = "C_SPK_OUT"
+mpn = "GRM188R61A106KAALD"
+role = "ac_coupling_cap"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "SPK_OUT_AC", "2" = "SPK_OUT_P" }
+
+[[instances]]
+refdes = "D12"
+mpn = "TPD1E10B06DPYR"
+role = "esd_diode"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.042
+props = { bidirectional = true, protected_nets = ["HP_OUT_L"] }
+pins = { "1" = "HP_OUT_L", "2" = "GND" }
+
+[[instances]]
+refdes = "D18"
+mpn = "TPD1E10B06DPYR"
+role = "esd_diode"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.042
+props = { bidirectional = true, protected_nets = ["HP_OUT_R"] }
+pins = { "1" = "HP_OUT_R", "2" = "GND" }
+
+[[instances]]
+refdes = "J2"
+mpn = "DF40HC(3.0)-100DS-0.4V(51)"
+role = "som_connector"
+domain = "dom_ap"
+sheet = "som_modem_audio"
+truth_file = "df40hc-3.0-100ds-u13a.component-truth.json"
+unit_cost_usd = 1.5457
+nc_pins = [
+  "3", "4", "5", "6", "9", "10", "11", "12", "15", "16", "17", "18", "19", "20", "21", "24", "26",
+  "37", "39", "41", "50", "56", "57", "58", "61", "62", "63", "64", "67", "68", "69", "70", "72",
+  "73", "76", "78", "89", "94", "95", "96", "97",
+]
+[instances.pins]
+"1" = "GND"
+"2" = "GND"
+"7" = "GND"
+"8" = "GND"
+"13" = "GND"
+"14" = "GND"
+"22" = "GND"
+"23" = "GND"
+"25" = "AUD_I2C_SDA"
+"27" = "AP_WIFI_REG_ON"
+"28" = "AP_SPI_ROT_MOSI"
+"29" = "AP_INT_N_OD"
+"30" = "AP_SPI_ROT_SCK"
+"31" = "AP_SPI_ROT_CS_N"
+"32" = "GND"
+"33" = "GND"
+"34" = "AUD_I2S_SDO"
+"35" = "AP_CAM_SCL"
+"36" = "AP_CAM_SDA"
+"38" = "AP_CAM_RST_N"
+"40" = "AP_WIFI_HOST_IRQ"
+"42" = "GND"
+"43" = "GND"
+"44" = "AP_CAM_MCLK_EN"
+"45" = "AP_CAM_STROBE"
+"46" = "AUD_I2S_SCLK"
+"47" = "AP_CAM_PWDN_N"
+"48" = "AUD_I2S_LRCK"
+"49" = "AUD_I2C_SCL"
+"51" = "AP_UART2_RX"
+"52" = "GND"
+"53" = "GND"
+"54" = "AUD_I2S_SDI"
+"55" = "AP_UART2_TX"
+"59" = "GND"
+"60" = "GND"
+"65" = "GND"
+"66" = "GND"
+"71" = "GND"
+"74" = "GND"
+"75" = "AP_WIFI_PWR_EN"
+"77" = "VCC_SYSIN"
+"79" = "VCC_SYSIN"
+"80" = "AP_I2C_EC_SCL"
+"81" = "VCC_SYSIN"
+"82" = "AP_I2C_EC_SDA"
+"83" = "VCC_SYSIN"
+"84" = "VCC_3V3_CM5"
+"85" = "VCC_SYSIN"
+"86" = "VCC_3V3_CM5"
+"87" = "VCC_SYSIN"
+"88" = "VCC_1V8_S0"
+"90" = "VCC_1V8_S0"
+"91" = "AP_WIFI_BT_WAKE"
+"92" = "AP_RESET_L_DRV"
+"93" = "AP_SARADC_BOOT"
+"98" = "GND"
+"99" = "AP_PWRON_L_OD"
+"100" = "AP_SPI_ROT_MISO"
+
+[[instances]]
+refdes = "J3"
+mpn = "DF40HC(3.0)-100DS-0.4V(51)"
+role = "som_connector"
+domain = "dom_ap"
+sheet = "som_modem_audio"
+truth_file = "df40hc-3.0-100ds-u13b.component-truth.json"
+unit_cost_usd = 1.5457
+nc_pins = [
+  "101", "102", "104", "109", "110", "111", "112", "115", "116", "117", "118", "121", "122", "123",
+  "124", "127", "128", "129", "130", "133", "134", "135", "136", "139", "140", "141", "142", "143",
+  "145", "146", "147", "148", "149", "151", "152", "153", "154", "157", "158", "159", "160", "163",
+  "164", "165", "166", "169", "170", "171", "172", "175", "176", "177", "178", "181", "182", "183",
+  "184", "187", "188", "189", "190", "193", "194", "195", "196", "199", "200",
+]
+[instances.pins]
+"103" = "AP_OTG_USB2_DM"
+"105" = "AP_OTG_USB2_DP"
+"106" = "HDMI_5V_UNUSED"
+"107" = "GND"
+"108" = "GND"
+"113" = "GND"
+"114" = "GND"
+"119" = "GND"
+"120" = "GND"
+"125" = "GND"
+"126" = "GND"
+"131" = "GND"
+"132" = "GND"
+"137" = "GND"
+"138" = "GND"
+"144" = "GND"
+"150" = "GND"
+"155" = "GND"
+"156" = "GND"
+"161" = "GND"
+"162" = "GND"
+"167" = "GND"
+"168" = "GND"
+"173" = "GND"
+"174" = "GND"
+"179" = "GND"
+"180" = "GND"
+"185" = "GND"
+"186" = "GND"
+"191" = "GND"
+"192" = "GND"
+"197" = "GND"
+"198" = "GND"
+
+[[instances]]
+refdes = "J4"
+mpn = "DF40HC(3.0)-100DS-0.4V(51)"
+role = "som_connector"
+domain = "dom_ap"
+sheet = "som_modem_audio"
+truth_file = "df40hc-3.0-100ds-j1.component-truth.json"
+unit_cost_usd = 1.5457
+nc_pins = [
+  "3", "4", "5", "6", "8", "9", "10", "11", "12", "14", "15", "16", "17", "18", "20", "21", "23",
+  "24", "26", "27", "28", "29", "30", "33", "34", "35", "36", "38", "39", "40", "41", "44", "46",
+  "50", "52", "54", "58", "60", "63", "64", "65", "66", "69", "70", "71", "74", "78", "80", "81",
+  "82", "84", "85", "86", "87", "88", "89", "90", "91", "93", "94", "95", "96", "97", "98",
+]
+[instances.pins]
+"1" = "GND"
+"2" = "GND"
+"7" = "GND"
+"13" = "GND"
+"19" = "GND"
+"22" = "GND"
+"25" = "GND"
+"31" = "GND"
+"32" = "GND"
+"37" = "GND"
+"42" = "GND"
+"43" = "GND"
+"45" = "AP_USB2_HOST1_DP"
+"47" = "AP_USB2_HOST1_DM"
+"48" = "GND"
+"49" = "GND"
+"51" = "AP_USB3_TXP"
+"53" = "AP_USB3_TXN"
+"55" = "GND"
+"56" = "GND"
+"57" = "AP_USB3_RXP"
+"59" = "AP_USB3_RXN"
+"61" = "GND"
+"62" = "GND"
+"67" = "GND"
+"68" = "GND"
+"72" = "GND"
+"73" = "GND"
+"75" = "AP_NOR_CS_N"
+"76" = "GND"
+"77" = "AP_NOR_CLK"
+"79" = "AP_NOR_DI"
+"83" = "AP_NOR_DO"
+"92" = "VCC_3V3_CM5"
+"99" = "GND"
+"100" = "GND"
+
+[[instances]]
+refdes = "J9"
+mpn = "SMN-303"
+role = "connector"
+domain = "dom_baseband"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.4328
+nc_pins = ["C6"]
+[instances.pins]
+C1 = "UIM1_PWR"
+C2 = "UIM1_RST"
+C3 = "UIM1_CLK"
+C5 = "GND"
+C7 = "UIM1_DATA"
+CD = "UIM1_DET"
+SH1 = "GND"
+SH2 = "GND"
+
+[[instances]]
+refdes = "J10"
+mpn = "PJ-327C-4A"
+role = "connector"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.184
+[instances.pins]
+"3" = "HP_OUT_L"
+"4" = "HP_DET_SW"
+"5" = "GND"
+"6" = "HP_OUT_R"
+
+[[instances]]
+refdes = "J11"
+mpn = "B2B-PH-K-S(LF)(SN)"
+role = "connector"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0356
+pins = { "1" = "SPK_OUT_P", "2" = "GND" }
+
+[[instances]]
+refdes = "J12"
+mpn = "B2B-PH-K-S(LF)(SN)"
+role = "connector"
+domain = "dom_mic"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0356
+pins = { "1" = "MIC_BIAS_SW", "2" = "GND" }
+
+[[instances]]
+refdes = "J16"
+mpn = "PM254-1-08-Z-8.5"
+role = "connector"
+domain = "dom_wifi"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.1715
+nc_pins = ["7", "8"]
+[instances.pins]
+"1" = "VDD_WIFI_3V3"
+"2" = "GND"
+"3" = "WIFI_REG_ON_ISO"
+"4" = "WIFI_BT_WAKE_ISO"
+"5" = "WIFI_HOST_IRQ_ISO"
+"6" = "WIFI_PWR_EN_ISO"
+
+[[instances]]
+refdes = "J17"
+mpn = "PM254-1-08-Z-8.5"
+role = "connector"
+domain = "dom_cam"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.1715
+[instances.pins]
+"1" = "VDD_CAM_3V3"
+"2" = "GND"
+"3" = "CAM_I2C_SCL_ISO"
+"4" = "CAM_I2C_SDA_ISO"
+"5" = "CAM_RST_ISO"
+"6" = "CAM_PWDN_ISO"
+"7" = "CAM_MCLK_EN_ISO"
+"8" = "CAM_STROBE_ISO"
+
+[[instances]]
+refdes = "J18"
+mpn = "PM254-1-08-Z-8.5"
+role = "connector"
+domain = "dom_gnss"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.1715
+nc_pins = ["4", "5", "6", "7", "8"]
+pins = { "1" = "VDD_GNSS_3V3", "2" = "GND", "3" = "GNSS_LNA_EN_ISO" }
+
+[[instances]]
+refdes = "Q7"
+mpn = "DMG1012T-7"
+role = "power_switch"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.1015
+pins = { "1" = "EC_AP_PWRON_L", "2" = "GND", "3" = "AP_PWRON_L_OD" }
+
+[[instances]]
+refdes = "Q8"
+mpn = "DMG1012T-7"
+role = "power_switch"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.1015
+pins = { "1" = "EC_KILL_SW_WIFI", "2" = "GND", "3" = "LED_WIFI_N" }
+
+[[instances]]
+refdes = "Q9"
+mpn = "DMG1012T-7"
+role = "power_switch"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.1015
+pins = { "1" = "EC_KILL_SW_CAM", "2" = "GND", "3" = "LED_CAM_N" }
+
+[[instances]]
+refdes = "Q10"
+mpn = "DMG1012T-7"
+role = "power_switch"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.1015
+pins = { "1" = "EC_AP_INT_N", "2" = "GND", "3" = "AP_INT_N_OD" }
+
+[[instances]]
+refdes = "Q14"
+mpn = "DMG1012T-7"
+role = "power_switch"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+description = "Drives U95 OE_N low only while BB_PWR_GOOD_SW is high"
+unit_cost_usd = 0.1015
+pins = { "1" = "BB_PWR_GOOD_SW", "2" = "GND", "3" = "BB_USB2_OE_N" }
+
+[[instances]]
+refdes = "Q15"
+mpn = "DMG1012T-7"
+role = "power_switch"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+description = "Drives U47 OEn low only while BB_PWR_GOOD_SW is high"
+unit_cost_usd = 0.1015
+pins = { "1" = "BB_PWR_GOOD_SW", "2" = "GND", "3" = "BB_USB3_OE_N" }
+
+[[instances]]
+refdes = "R90"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+description = "Holds the SW1 pole low during break-before-make travel"
+unit_cost_usd = 0.02
+pins = { "1" = "SW1_MODEM_EN", "2" = "GND" }
+
+[[instances]]
+refdes = "R91"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+description = "U47 OEn pull-up: USB3 open by default"
+unit_cost_usd = 0.02
+pins = { "1" = "BB_USB3_OE_N", "2" = "VDD_3V3_AON" }
+
+[[instances]]
+refdes = "R265"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ap"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "HDMI_5V_UNUSED", "2" = "GND" }
+
+[[instances]]
+refdes = "R266"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ap"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_1V8_S0", "2" = "AP_NOR_CS_N" }
+
+[[instances]]
+refdes = "R267"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ap"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AP_NOR_CLK", "2" = "GND" }
+
+[[instances]]
+refdes = "R268"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ap"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AP_NOR_DI", "2" = "GND" }
+
+[[instances]]
+refdes = "R270"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "SW1_MODEM_EN", "2" = "EC_KILL_SW_CELL" }
+
+[[instances]]
+refdes = "R280"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "ROT_INT_GPO_1V8" }
+
+[[instances]]
+refdes = "R281"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AUD_MICBIAS", "2" = "GND" }
+
+[[instances]]
+refdes = "R282"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "HP_DET_SW" }
+
+[[instances]]
+refdes = "R285"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "BB_USB2_OE_N", "2" = "VDD_3V3_AON" }
+
+[[instances]]
+refdes = "R286"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_mic"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "MIC_BIAS_EN_ISO", "2" = "GND" }
+
+[[instances]]
+refdes = "R287"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_1V8_AUD", "2" = "AUD_I2C_SCL" }
+
+[[instances]]
+refdes = "R288"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_1V8_AUD", "2" = "AUD_I2C_SDA" }
+
+[[instances]]
+refdes = "R292"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "SW3_MIC_3V3", "2" = "GND" }
+
+[[instances]]
+refdes = "R293"
+mpn = "CRCW04024K70FKED"
+role = "passive"
+domain = "dom_ap"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_1V8_S0", "2" = "AP_CAM_SCL" }
+
+[[instances]]
+refdes = "R294"
+mpn = "CRCW04024K70FKED"
+role = "passive"
+domain = "dom_ap"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "VCC_1V8_S0", "2" = "AP_CAM_SDA" }
+
+[[instances]]
+refdes = "R_MIC_BIAS"
+mpn = "CRCW04022K20FKED"
+role = "passive"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AUD_MICBIAS", "2" = "MIC_BIAS_R" }
+
+[[instances]]
+refdes = "R_Q8"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "LED_WIFI_N" }
+
+[[instances]]
+refdes = "R_Q9"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "1V8_AON", "2" = "LED_CAM_N" }
+
+[[instances]]
+refdes = "R_SPK_BIAS"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "AUD_VMID", "2" = "SPK_BIAS_IN" }
+
+[[instances]]
+refdes = "R_SPK_BLEED"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.02
+pins = { "1" = "SPK_OUT_P", "2" = "GND" }
+
+[[instances]]
+refdes = "SW1"
+mpn = "PCM12SMTR"
+role = "kill_switch_act"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 1.0589
+[instances.pins]
+"1" = "GND"
+"2" = "SW1_MODEM_EN"
+"3" = "1V8_AON"
+S1 = "GND"
+S2 = "GND"
+S3 = "GND"
+S4 = "GND"
+
+[[instances]]
+refdes = "SW2"
+mpn = "PCM12SMTR"
+role = "kill_switch_act"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 1.0589
+[instances.pins]
+"1" = "GND"
+"2" = "EC_KILL_SW_WIFI"
+"3" = "1V8_AON"
+S1 = "GND"
+S2 = "GND"
+S3 = "GND"
+S4 = "GND"
+
+[[instances]]
+refdes = "SW3"
+mpn = "PCM12SMTR"
+role = "kill_switch_act"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 1.0589
+[instances.pins]
+"1" = "GND"
+"2" = "SW3_MIC_3V3"
+"3" = "AVDD_3V3_AUD"
+S1 = "GND"
+S2 = "GND"
+S3 = "GND"
+S4 = "GND"
+
+[[instances]]
+refdes = "SW4"
+mpn = "PCM12SMTR"
+role = "kill_switch_act"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 1.0589
+[instances.pins]
+"1" = "GND"
+"2" = "EC_KILL_SW_CAM"
+"3" = "1V8_AON"
+S1 = "GND"
+S2 = "GND"
+S3 = "GND"
+S4 = "GND"
+
+[[instances]]
+refdes = "SW5"
+mpn = "PCM12SMTR"
+role = "kill_switch_act"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 1.0589
+[instances.pins]
+"1" = "GND"
+"2" = "EC_KILL_SW_GNSS"
+"3" = "1V8_AON"
+S1 = "GND"
+S2 = "GND"
+S3 = "GND"
+S4 = "GND"
+
+[[instances]]
+refdes = "U4"
+mpn = "AS0BC21-S30BB-7H"
+role = "modem"
+domain = "dom_baseband"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.4039
+props = { dpr_default_reduced = true, non_quectel_alternate = "FE990A" }
+nc_pins = [
+  "1", "10", "20", "21", "22", "24", "28", "38", "40", "41", "42", "43", "44", "46", "47", "48",
+  "49", "50", "52", "53", "54", "55", "56", "58", "59", "60", "61", "62", "63", "64", "65", "68",
+  "69", "75",
+]
+[instances.pins]
+"2" = "VCC_3V8_MODEM"
+"3" = "GND"
+"4" = "VCC_3V8_MODEM"
+"5" = "GND"
+"6" = "BB_PWR_OFF_ISO"
+"7" = "BB_USB2_DP"
+"8" = "BB_WDIS1_ISO"
+"9" = "BB_USB2_DM"
+"11" = "GND"
+"23" = "BB_RI_ISO"
+"25" = "BB_DPR_N"
+"26" = "BB_WDIS2_ISO"
+"27" = "GND"
+"29" = "BB_USB3_RXN"
+"30" = "UIM1_RST"
+"31" = "BB_USB3_RXP"
+"32" = "UIM1_CLK"
+"33" = "GND"
+"34" = "UIM1_DATA"
+"35" = "BB_USB3_TXN"
+"36" = "UIM1_PWR"
+"37" = "BB_USB3_TXP"
+"39" = "GND"
+"45" = "GND"
+"51" = "GND"
+"57" = "GND"
+"66" = "UIM1_DET"
+"67" = "BB_RST_ISO"
+"70" = "VCC_3V8_MODEM"
+"71" = "GND"
+"72" = "VCC_3V8_MODEM"
+"73" = "GND"
+"74" = "VCC_3V8_MODEM"
+MH1 = "GND"
+MH2 = "GND"
+
+[[instances]]
+refdes = "U8"
+mpn = "ES8316"
+role = "audio_codec"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.9147
+nc_pins = ["10", "11", "12", "27", "28", "29"]
+[instances.pins]
+"1" = "AUD_I2C_SCL"
+"2" = "AUD_MCLK_12M288"
+"3" = "VCC_1V8_AUD"
+"4" = "VCC_1V8_AUD"
+"5" = "GND"
+"6" = "AUD_I2S_SCLK"
+"7" = "AUD_I2S_SDO"
+"8" = "AUD_I2S_LRCK"
+"9" = "AUD_I2S_SDI"
+"13" = "AUD_CP_NEG"
+"14" = "VCC_1V8_AUD"
+"15" = "AUD_CPTOP"
+"16" = "AUD_CPBOT"
+"17" = "GND"
+"18" = "GND"
+"19" = "HP_OUT_R"
+"20" = "HP_OUT_L"
+"21" = "AUD_DACVREF"
+"22" = "AVDD_3V3_AUD"
+"23" = "GND"
+"24" = "AUD_ADCVREF"
+"25" = "AUD_VMID"
+"26" = "AUD_MICBIAS"
+"30" = "AUD_MIC_IN"
+"31" = "GND"
+"32" = "AUD_I2C_SDA"
+"33" = "GND"
+
+[[instances]]
+refdes = "U19"
+mpn = "TS5A3159ADBVR"
+role = "analog_switch"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.6967
+props = { leakage_ua = 1.0 }
+[instances.pins]
+"1" = "MIC_BIAS_R"
+"2" = "GND"
+"3" = "GND"
+"4" = "MIC_BIAS_SW"
+"5" = "AVDD_3V3_AUD"
+"6" = "SW3_MIC_3V3"
+
+[[instances]]
+refdes = "U21"
+mpn = "TCA9803DGKR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 1.0163
+props = { leakage_ua = 5.0 }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "EC_I2C3_SCL"
+"3" = "EC_I2C3_SDA"
+"4" = "GND"
+"5" = "I2C_ISO_EN_GATED"
+"6" = "AP_I2C_EC_SDA"
+"7" = "AP_I2C_EC_SCL"
+"8" = "VCC_1V8_S0"
+
+[[instances]]
+refdes = "U22"
+mpn = "SN74AXC4T774PWR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 1.0212
+props = { leakage_ua = 4.0, channel_dirs = ["A->B", "A->B", "B->A", "A->B"] }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "1V8_AON"
+"3" = "AP_WIFI_REG_ON"
+"4" = "AP_WIFI_BT_WAKE"
+"5" = "AP_WIFI_HOST_IRQ"
+"6" = "AP_WIFI_PWR_EN"
+"7" = "GND"
+"8" = "1V8_AON"
+"9" = "GND"
+"10" = "GND"
+"11" = "WIFI_PWR_EN_ISO"
+"12" = "WIFI_HOST_IRQ_ISO"
+"13" = "WIFI_BT_WAKE_ISO"
+"14" = "WIFI_REG_ON_ISO"
+"15" = "VDD_WIFI_3V3"
+"16" = "1V8_AON"
+
+[[instances]]
+refdes = "U23"
+mpn = "SN74AXC4T774PWR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 1.0212
+props = { leakage_ua = 4.0, channel_dirs = ["A->B", "A->B", "A->B", "A->B"] }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "1V8_AON"
+"3" = "AP_CAM_RST_N"
+"4" = "AP_CAM_PWDN_N"
+"5" = "AP_CAM_MCLK_EN"
+"6" = "AP_CAM_STROBE"
+"7" = "1V8_AON"
+"8" = "1V8_AON"
+"9" = "GND"
+"10" = "GND"
+"11" = "CAM_STROBE_ISO"
+"12" = "CAM_MCLK_EN_ISO"
+"13" = "CAM_PWDN_ISO"
+"14" = "CAM_RST_ISO"
+"15" = "VDD_CAM_3V3"
+"16" = "1V8_AON"
+
+[[instances]]
+refdes = "U45"
+mpn = "TS5A3159ADBVR"
+role = "analog_switch"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.6967
+props = { leakage_ua = 1.0 }
+[instances.pins]
+"1" = "SPK_OUT_AC"
+"2" = "GND"
+"3" = "AUD_VMID"
+"4" = "SPK_BIAS_IN"
+"5" = "AVDD_3V3_AUD"
+"6" = "AUD_MUX_SEL_3V3"
+
+[[instances]]
+refdes = "U47"
+mpn = "TMUXHS4212IRKSR"
+role = "isolation_switch"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+description = "USB3 SuperSpeed kill-switch isolator; port A (SoM) to port B (modem), port C unused"
+unit_cost_usd = 1.1835
+props = { leakage_ua = 5.0 }
+nc_pins = ["12", "13", "14", "15"]
+[instances.pins]
+"1" = "VDD_3V3_AON"
+"2" = "BB_USB3_OE_N"
+"3" = "AP_USB3_TXP_C"
+"4" = "AP_USB3_TXN_C"
+"5" = "GND"
+"6" = "VDD_3V3_AON"
+"7" = "AP_USB3_RXP_C"
+"8" = "AP_USB3_RXN_C"
+"9" = "GND"
+"10" = "VDD_3V3_AON"
+"11" = "GND"
+"16" = "BB_USB3_TXN"
+"17" = "BB_USB3_TXP"
+"18" = "BB_USB3_RXN"
+"19" = "BB_USB3_RXP"
+"20" = "GND"
+"21" = "GND"
+
+[[instances]]
+refdes = "U49"
+mpn = "SN74LVC1G08DBVR"
+role = "logic_and"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0451
+[instances.pins]
+"1" = "EC_AP_S0_PWR_GOOD"
+"2" = "EC_I2C_ISO_EN"
+"3" = "GND"
+"4" = "I2C_ISO_EN_GATED"
+"5" = "1V8_AON"
+
+[[instances]]
+refdes = "U72"
+mpn = "TPS22918DBVR"
+role = "load_switch"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.3511
+props = { leakage_ua = 2.0 }
+[instances.pins]
+"1" = "VDD_3V3_PERIPH"
+"2" = "GND"
+"3" = "EC_KILL_SW_WIFI"
+"4" = "U72_CT"
+"5" = "VDD_WIFI_3V3_RAW"
+"6" = "VDD_WIFI_3V3_RAW"
+
+[[instances]]
+refdes = "U73"
+mpn = "TPS22918DBVR"
+role = "load_switch"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.3511
+props = { leakage_ua = 2.0 }
+[instances.pins]
+"1" = "VDD_3V3_PERIPH"
+"2" = "GND"
+"3" = "EC_KILL_SW_CAM"
+"4" = "U73_CT"
+"5" = "VDD_CAM_3V3_RAW"
+"6" = "VDD_CAM_3V3_RAW"
+
+[[instances]]
+refdes = "U74"
+mpn = "TPS22918DBVR"
+role = "load_switch"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.3511
+props = { leakage_ua = 2.0 }
+[instances.pins]
+"1" = "VDD_3V3_PERIPH"
+"2" = "GND"
+"3" = "EC_KILL_SW_GNSS"
+"4" = "U74_CT"
+"5" = "VDD_GNSS_3V3_RAW"
+"6" = "VDD_GNSS_3V3_RAW"
+
+[[instances]]
+refdes = "U75"
+mpn = "SN74LVC1T45DBVR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0838
+props = { leakage_ua = 4.0 }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "GND"
+"3" = "EC_BB_DPR_N"
+"4" = "BB_DPR_N"
+"5" = "1V8_AON"
+"6" = "VCC_1V8_MODEM_IO"
+
+[[instances]]
+refdes = "U76"
+mpn = "SN74LVC1T45DBVR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0838
+props = { leakage_ua = 4.0 }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "GND"
+"3" = "EC_MODEM_RI_WAKE"
+"4" = "BB_RI_ISO"
+"5" = "GND"
+"6" = "VCC_1V8_MODEM_IO"
+
+[[instances]]
+refdes = "U77"
+mpn = "SN74LVC1T45DBVR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0838
+props = { leakage_ua = 4.0 }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "GND"
+"3" = "EC_BB_WDIS1_DRV"
+"4" = "BB_WDIS1_ISO"
+"5" = "1V8_AON"
+"6" = "VCC_1V8_MODEM_IO"
+
+[[instances]]
+refdes = "U78"
+mpn = "SN74LVC1T45DBVR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0838
+props = { leakage_ua = 4.0 }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "GND"
+"3" = "EC_KILL_SW_CELL"
+"4" = "BB_WDIS2_ISO"
+"5" = "1V8_AON"
+"6" = "VCC_1V8_MODEM_IO"
+
+[[instances]]
+refdes = "U79"
+mpn = "SN74LVC1T45DBVR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0838
+props = { leakage_ua = 4.0 }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "GND"
+"3" = "EC_BB_RESET_DRV"
+"4" = "BB_RST_ISO"
+"5" = "1V8_AON"
+"6" = "VCC_1V8_MODEM_IO"
+
+[[instances]]
+refdes = "U80"
+mpn = "SN74LVC1T45DBVR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0838
+props = { leakage_ua = 4.0 }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "GND"
+"3" = "EC_BB_PWR_OFF_DRV"
+"4" = "BB_PWR_OFF_ISO"
+"5" = "1V8_AON"
+"6" = "VCC_1V8_MODEM_IO"
+
+[[instances]]
+refdes = "U81"
+mpn = "SN74LVC1T45DBVR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0838
+props = { leakage_ua = 4.0 }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "GND"
+"3" = "EC_KILL_SW_GNSS"
+"4" = "GNSS_LNA_EN_ISO"
+"5" = "1V8_AON"
+"6" = "VDD_GNSS_3V3"
+
+[[instances]]
+refdes = "U82"
+mpn = "SN74LVC1T45DBVR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0838
+props = { leakage_ua = 4.0 }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "GND"
+"3" = "EC_KILL_SW_MIC_N"
+"4" = "MIC_BIAS_EN_ISO"
+"5" = "1V8_AON"
+"6" = "VDD_MIC_1V8"
+
+[[instances]]
+refdes = "U83"
+mpn = "SN74LVC1T45DBVR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0838
+props = { leakage_ua = 4.0 }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "GND"
+"3" = "EC_AUD_MUX_SEL"
+"4" = "AUD_MUX_SEL_3V3"
+"5" = "1V8_AON"
+"6" = "AVDD_3V3_AUD"
+
+[[instances]]
+refdes = "U85"
+mpn = "SN74LVC1T45DBVR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0838
+props = { leakage_ua = 4.0 }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "GND"
+"3" = "ROT_INT_GPO_1V8"
+"4" = "ROT_INT_GPO_3V3"
+"5" = "GND"
+"6" = "VDD_3V3_ROT"
+
+[[instances]]
+refdes = "U95"
+mpn = "TS3USB221ARSER"
+role = "isolation_switch"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.2423
+props = { leakage_ua = 1.0 }
+nc_pins = ["3", "4"]
+[instances.pins]
+"1" = "AP_USB2_HOST1_DP"
+"2" = "AP_USB2_HOST1_DM"
+"5" = "GND"
+"6" = "BB_USB2_OE_N"
+"7" = "BB_USB2_DM"
+"8" = "BB_USB2_DP"
+"9" = "GND"
+"10" = "VDD_3V3_AON"
+
+[[instances]]
+refdes = "U97"
+mpn = "SN74LVC1T45DBVR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.0838
+props = { leakage_ua = 4.0 }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "GND"
+"3" = "EC_KILL_SW_MIC_N"
+"4" = "SW3_MIC_3V3"
+"5" = "GND"
+"6" = "AVDD_3V3_AUD"
+
+[[instances]]
+refdes = "U98"
+mpn = "TCA9803DGKR"
+role = "i_off_shifter"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+unit_cost_usd = 1.0163
+props = { leakage_ua = 5.0 }
+[instances.pins]
+"1" = "1V8_AON"
+"2" = "AP_CAM_SCL"
+"3" = "AP_CAM_SDA"
+"4" = "GND"
+"5" = "EC_KILL_SW_CAM"
+"6" = "CAM_I2C_SDA_ISO"
+"7" = "CAM_I2C_SCL_ISO"
+"8" = "VDD_CAM_3V3"
+
+[[instances]]
+refdes = "Y3"
+mpn = "OT252012.288MJBA4SL"
+role = "audio_osc"
+domain = "dom_av"
+sheet = "som_modem_audio"
+unit_cost_usd = 0.4656
+[instances.pins]
+"1" = "EC_OSC_12M288_EN"
+"2" = "GND"
+"3" = "AUD_MCLK_12M288"
+"4" = "VCC_1V8_AUD"

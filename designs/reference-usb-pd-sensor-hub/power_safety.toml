@@ -1,0 +1,30 @@
+# PD sink only: this product has no battery, so there is no [battery_charger] table.
+schema_version = "0.1.0"
+
+[pd_sink]
+pd_max_contract_v = 9.0
+vbus_tvs_v_rwm_min_v = 24.0
+vbus_cap_rated_min_v = 35.0
+vbus_efuse_abs_max_min_v = 28.0
+cc_abs_max_v = 6.0
+usb_data_gate_required = true
+
+[[barriers]]
+kind = "usb_pd_ovp_clamp"
+role_ref = "vbus_ovp_efuse"
+mpn = "TPS259470ARPWR"
+net = "VBUS_IN"
+rated_value = 28.0
+rated_unit = "V"
+operating_max_value = 9.45
+datasheet_sha256 = "8f96de389903091650d4f462dcfad3210071c3ae7093623a7978f34baf8a65b4"
+
+[[barriers]]
+kind = "ocp"
+role_ref = "vbus_fuse"
+mpn = "0466005.NRHF"
+net = "VBUS_RAW"
+rated_value = 5.0
+rated_unit = "A"
+operating_max_value = 3.334
+datasheet_sha256 = "c08f5686d773c27b9e2bdb432263b02dcbf3b910c988eb5c39aa60229c258a5f"

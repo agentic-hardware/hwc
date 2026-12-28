@@ -1,0 +1,470 @@
+.title Track B kill-switch barrier leakage: SW1 interlocks, USB2/USB3 isolators and mated-modem ESD returns
+* @hwc-fault-override: i_u47_oz=20u
+* ==============================================================================
+* Limits  : <= 50 uA per kill domain (49.9 uA guardband); USB isolation sub-budget <= 3.5 uA at
+*           27 C and <= 15.0 uA at 85 C; unpowered modem rails < 0.05 V; isolator enables stay open.
+* Values  : off-state leakage currents are the 25 C and 85 C maxima in catalog/models.toml.
+*           They are datasheet-derived bounds, not bench measurements.
+* Topology: matches subsystems/som_modem_audio.toml and subsystems/power_pd.toml.
+*   U84  U9_EN = SW1_MODEM_EN AND EC_MODEM_BB_EN (R49, R51, R90 = 100k pull-downs)
+*   U86  BB_PWR_GOOD_SW = SW1_MODEM_EN AND U9_PG (R120 = 100k pull-down) drives Q14 and Q15
+*   U95  TS3USB221A USB2 and U47 TMUXHS4212 USB3 isolators, enables pulled up to VDD_3V3_AON
+*   U90  1.8 V modem I/O LDO fed only from VCC_3V8_MODEM, 200 Ohm active discharge when off
+*   U75-U80  six I_off level shifters on the modem control pins (VCCB = VCC_1V8_MODEM_IO)
+*   The USB3 RX pair is modelled DC-coupled, which is worse than the fitted C208/C209.
+* Corners : A 27 C SW1=OFF; B 85 C SW1=OFF with EC override; C SW3 mic path fitted vs open;
+*           D U21 enable ramp; E 85 C SW1=ON with EC_MODEM_BB_EN low.
+* The fault override raises the U47 off-state leakage above the USB sub-budget.
+* ==============================================================================
+
+.param sw1_v=0.0
+.param pd5_v=0.0
+.param sw5_v=0.0
+.param r_u19_nc=10m
+.param i_u9_off=2.0u
+.param i_u90_off=0.2u
+.param i_lvc1t_ioff=1.0u
+.param i_u95_oz=0.5u
+.param i_u47_oz=5.0u
+.param k_u47=0.2
+.param i_u47_iih=0.5u
+.param i_axc_ch=1.0u
+.param i_tca_ch=1.0u
+.param i_u19_off=0.5u
+.param i_tps22918_sd=1.0u
+.param i_u60_off=1.0u
+.param i_u44_off=1.0u
+.param i_bat54c_rev=2.0u
+
+.model NMOS_DMG1012T NMOS(LEVEL=1 VTO=0.75 KP=1.8 LAMBDA=0.02 RD=0.35 RS=0.15)
+.model D_MOD_ESD D(IS=1e-12 N=1.10 RS=5.0)
+
+* --- Powered rails ---
+V_vsys    vsys_3v85 0        DC 3.85
+V_3v3_per vdd_3v3p  0        DC 3.30
+V_3v3_aon vdd_3v3a  0        DC 3.30
+V_1v8_aon v1v8_aon  0        DC 1.80
+V_bt2     vbat_coin 0        DC 3.00
+
+* --- Physical kill-switch poles SW1, SW5 & EC modem enable PD5 ---
+V_sw1_ctl sw1_pole  0        DC {sw1_v}
+R90_pd    sw1_pole  0        100k
+V_pd5_ctl pd5_node  0        DC {pd5_v}
+R51_pd    pd5_node  0        100k
+V_sw5_ctl sw5_pole  0        DC {sw5_v}
+R_sw5_pd  sw5_pole  0        100k
+
+* --- U84 (SN74LVC1G08DBVR on 1V8_AON): SW1 AND PD5 -> U9_EN ---
+B_u84_y   u84_y     0        V={ 1.80 * (0.5 * (1.0 + tanh(20.0 * (V(sw1_pole) - 0.90)))) * (0.5 * (1.0 + tanh(20.0 * (V(pd5_node) - 0.90)))) }
+R_u84_trc u84_y     u9_en    10m
+R49_pd    u9_en     0        100k
+
+* --- U9 (TPS552882) power & PG output (unpowered modem rail NOT forced to ideal 0 V!) ---
+V_u9_src  u9_reg_3v8 0       DC 3.80
+.model SW_U9_EN SW(Vt=1.0 Vh=-0.1 Ron=20m Roff=100Meg)
+S_u9_pwr  u9_reg_3v8 vcc_3v8_up u9_en 0 SW_U9_EN
+* U9.PG open-drain output pulled HIGH to 1V8_AON via R238 = 10k when U9 enabled, LOW when disabled
+R238_pgpu v1v8_aon  u9_pg    10k
+.model SW_PG_OD SW(Vt=1.0 Vh=-0.1 Ron=100Meg Roff=20.0)
+S_u9_pgod u9_pg     0        u9_en 0 SW_PG_OD
+
+* SW1 power-domain off-state leakage into unpowered VCC_3V8_MODEM (measured inline via V_smu_sw1_pwr)
+I_u9_leak  vsys_3v85 vcc_3v8_up DC {i_u9_off}
+I_u90_leak vsys_3v85 vcc_3v8_up DC {i_u90_off}
+R_pcb_sw1  vsys_3v85 vcc_3v8_up 1G
+V_smu_sw1_pwr vcc_3v8_up vcc_3v8_mod DC 0.0
+
+* Realistic unpowered VCC_3V8_MODEM return path: fitted R232+R233 FB divider (146.4k) + modem PMIC bleed (1.0k)
+R_fb_bleed vcc_3v8_mod mod_gnd 146.4k
+R_mod_3v8  vcc_3v8_mod mod_gnd 1.0k
+
+* --- U90 (TPS7A2018PDBVR active-discharge 1.8 V LDO fed strictly from VCC_3V8_MODEM) ---
+* Active when V(vcc_3v8_mod) > 2.2 V; engages internal 200 Ohm active discharge (TI SBVS363) when OFF
+V_u90_reg u90_1v8   0        DC 1.80
+.model SW_U90_ON  SW(Vt=2.2 Vh=-0.1 Ron=0.2 Roff=100Meg)
+.model SW_U90_DIS SW(Vt=2.2 Vh=-0.1 Ron=100Meg Roff=200.0)
+S_u90_on  u90_1v8   vdd_1v8_mod vcc_3v8_mod 0 SW_U90_ON
+S_u90_dis vdd_1v8_mod mod_gnd   vcc_3v8_mod 0 SW_U90_DIS
+R_u90_pd  vdd_1v8_mod mod_gnd   100k
+* Reverse body diode from VCC_1V8_MODEM_IO to VCC_3V8_MODEM inside U90
+D_u90_rev vdd_1v8_mod vcc_3v8_mod D_MOD_ESD
+
+* --- U86 (SN74LVC1G08DBVR on 1V8_AON): SW1 AND U9.PG -> BB_PWR_GOOD_SW + R120=100k PD ---
+B_u86_y   bb_pg_sw  0        V={ 1.80 * (0.5 * (1.0 + tanh(20.0 * (V(sw1_pole) - 0.90)))) * (0.5 * (1.0 + tanh(20.0 * (V(u9_pg) - 0.90)))) }
+R120_pd   bb_pg_sw  0        100k
+
+* --- Q14 & Q15 (DMG1012T-7) gated strictly by BB_PWR_GOOD_SW (U86.Y) ---
+* Both SW1=OFF AND (SW1=ON, PD5=LOW) hold BB_PWR_GOOD_SW < 0.05 V -> Q14/Q15 OFF -> U95/U47 OPEN
+R285_pu   vdd_3v3a  u95_oen  100k
+M_q14     u95_oen   bb_pg_sw 0 0 NMOS_DMG1012T W=1 L=1
+I_u95_ctl u95_oen   0        DC 0.5u
+
+R91_pu    vdd_3v3a  u47_oen  100k
+M_q15     u47_oen   bb_pg_sw 0 0 NMOS_DMG1012T W=1 L=1
+I_u47_ctl u47_oen   0        DC {i_u47_iih}
+
+* --- Live Host USB2 (3.3 V D+/D- via 45 Ohm USB2 driver Z) & USB3 (1.2 V CM) into MATED modem ESD clamps ---
+V_host_u2dp host_u2dp_s 0    DC 3.30
+R_host_u2dp host_u2dp_s host_u2dp 45
+V_host_u2dm host_u2dm_s 0    DC 3.30
+R_host_u2dm host_u2dm_s host_u2dm 45
+.model SW_USB_OEN SW(Vt=1.4 Vh=-0.2 Ron=1G Roff=6.0)
+S_u95_dp  host_u2dp u95_o_dp u95_oen 0 SW_USB_OEN
+S_u95_dm  host_u2dm u95_o_dm u95_oen 0 SW_USB_OEN
+I_u95_dp  host_u2dp u95_o_dp DC {i_u95_oz}
+I_u95_dm  host_u2dm u95_o_dm DC {i_u95_oz}
+V_smu_u95_dp u95_o_dp u4_u2dp DC 0.0
+V_smu_u95_dm u95_o_dm u4_u2dm DC 0.0
+* Mated modem U4 USB2 pins: ESD clamp diodes into unpowered VCC_1V8_MODEM_IO + pin bleed to mod_gnd
+D_esd_u2dp u4_u2dp  vdd_1v8_mod D_MOD_ESD
+D_esd_u2dm u4_u2dm  vdd_1v8_mod D_MOD_ESD
+R_u4_u2dp  u4_u2dp  mod_gnd  100k
+R_u4_u2dm  u4_u2dm  mod_gnd  100k
+
+* U47 (TMUXHS4212IRKSR):
+*   Host TX+/- (1.2 V CM) -> C206/C207 (AC-cap DC block, 100 Meg insulation R) -> U47 -> U4 RX+/-
+*   Host RX+/- (1.2 V CM) <- DC-coupled via U47 <- U4 TX+/- (module internal 220 nF caps)
+V_host_txp host_txp 0        DC 1.20
+V_host_txn host_txn 0        DC 1.20
+R_c206_lk  host_txp u47_a0p  100Meg
+R_c207_lk  host_txn u47_a0n  100Meg
+S_u47_txp  u47_a0p  u47_o_rxp u47_oen 0 SW_USB_OEN
+S_u47_txn  u47_a0n  u47_o_rxn u47_oen 0 SW_USB_OEN
+
+V_host_rxp host_rxp 0        DC 1.20
+V_host_rxn host_rxn 0        DC 1.20
+S_u47_rxp  host_rxp u47_o_txp u47_oen 0 SW_USB_OEN
+S_u47_rxn  host_rxn u47_o_txn u47_oen 0 SW_USB_OEN
+I_u47_rxp  host_rxp u47_o_txp DC {i_u47_oz * k_u47}
+I_u47_rxn  host_rxn u47_o_txn DC {i_u47_oz * k_u47}
+V_smu_u47_1 u47_o_rxp u4_rxp DC 0.0
+V_smu_u47_2 u47_o_rxn u4_rxn DC 0.0
+V_smu_u47_3 u47_o_txp u4_txp DC 0.0
+V_smu_u47_4 u47_o_txn u4_txn DC 0.0
+* Mated modem U4 USB3 pins: ESD clamp diodes into unpowered VCC_1V8_MODEM_IO + pin bleed to mod_gnd
+D_esd_rxp  u4_rxp   vdd_1v8_mod D_MOD_ESD
+D_esd_rxn  u4_rxn   vdd_1v8_mod D_MOD_ESD
+D_esd_txp  u4_txp   vdd_1v8_mod D_MOD_ESD
+D_esd_txn  u4_txn   vdd_1v8_mod D_MOD_ESD
+R_u4_rxp   u4_rxp   mod_gnd  100k
+R_u4_rxn   u4_rxn   mod_gnd  100k
+R_u4_txp   u4_txp   mod_gnd  100k
+R_u4_txn   u4_txn   mod_gnd  100k
+
+* --- U75-U80 (SN74LVC1T45DBVR, VCCB = VCC_1V8_MODEM_IO): DPR, RI/WAKE, W_DISABLE1/2, RESET, PWR_OFF ---
+I_u75_lk   v1v8_aon xlat_u75 DC {i_lvc1t_ioff}
+V_smu_u75  xlat_u75 u4_dpr DC 0.0
+D_esd_dpr u4_dpr vdd_1v8_mod D_MOD_ESD
+R_u4_dpr u4_dpr mod_gnd 100k
+I_u76_lk   v1v8_aon xlat_u76 DC {i_lvc1t_ioff}
+V_smu_u76  xlat_u76 u4_wake DC 0.0
+D_esd_wake u4_wake vdd_1v8_mod D_MOD_ESD
+R_u4_wake u4_wake mod_gnd 100k
+I_u77_lk   v1v8_aon xlat_u77 DC {i_lvc1t_ioff}
+V_smu_u77  xlat_u77 u4_wdis1 DC 0.0
+D_esd_wdis1 u4_wdis1 vdd_1v8_mod D_MOD_ESD
+R_u4_wdis1 u4_wdis1 mod_gnd 100k
+I_u78_lk   v1v8_aon xlat_u78 DC {i_lvc1t_ioff}
+V_smu_u78  xlat_u78 u4_wdis2 DC 0.0
+D_esd_wdis2 u4_wdis2 vdd_1v8_mod D_MOD_ESD
+R_u4_wdis2 u4_wdis2 mod_gnd 100k
+I_u79_lk   v1v8_aon xlat_u79 DC {i_lvc1t_ioff}
+V_smu_u79  xlat_u79 u4_rst DC 0.0
+D_esd_rst u4_rst vdd_1v8_mod D_MOD_ESD
+R_u4_rst u4_rst mod_gnd 100k
+I_u80_lk   v1v8_aon xlat_u80 DC {i_lvc1t_ioff}
+V_smu_u80  xlat_u80 u4_fcpo DC 0.0
+D_esd_fcpo u4_fcpo vdd_1v8_mod D_MOD_ESD
+R_u4_fcpo u4_fcpo mod_gnd 100k
+
+* Mated modem common GND return ammeter (measures total mated return current into modem domain!)
+V_smu_mod_gnd mod_gnd 0      DC 0.0
+
+* --- SW2 (Wi-Fi/BT / JP9): U72 TPS22918 OFF + U22 4-channel I_off shifter ---
+I_u72_leak vdd_3v3p  jp9_node DC {i_tps22918_sd}
+I_u22_sw2  v1v8_aon  jp9_node DC {4.0 * i_axc_ch}
+R_pcb_sw2  vdd_3v3p  jp9_node 1G
+V_smu_sw2  jp9_node  0        DC 0.0
+
+* --- SW3 (Microphone / JP10): U19 TS5A3159A, NC throw grounded ---
+V_micbias  mic_src   0        DC 2.00
+R_micbias  mic_src   u19_no   2.2k
+R_u19_off  u19_no    u19_com  4Meg
+I_u19_lk   u19_no    u19_com  DC {i_u19_off}
+R_u19_on   u19_com   u19_nc   0.9
+R_u19_nc   u19_nc    0        {r_u19_nc}
+R_jp10_smu u19_com   jp10_node 50m
+V_smu_sw3  jp10_node 0        DC 0.0
+
+* --- SW4 (Camera / JP11): U73 TPS22918 OFF + U23 4-channel shifter + U98 I2C isolator ---
+I_u73_leak vdd_3v3p  jp11_node DC {i_tps22918_sd}
+I_u23_sw4  v1v8_aon  jp11_node DC {4.0 * i_axc_ch}
+I_u98_sw4  v1v8_aon  jp11_node DC {2.0 * i_tca_ch}
+R_pcb_sw4  vdd_3v3p  jp11_node 1G
+V_smu_sw4  jp11_node 0         DC 0.0
+
+* --- SW5 (GNSS / JP12): U74 TPS22918 OFF + U81 I_off shifter ---
+I_u74_leak vdd_3v3p  jp12_node DC {i_tps22918_sd}
+I_u81_sw5  v1v8_aon  jp12_node DC {i_lvc1t_ioff}
+R_pcb_sw5  vdd_3v3p  jp12_node 1G
+V_smu_sw5  jp12_node 0         DC 0.0
+
+* --- Shared Isolator OFF-state monitors (U60, U44, U21, U22) ---
+R_u60_oen  vdd_3v3a  u60_oen   100k
+I_u60_lk   vdd_3v3a  u60_out   DC {i_u60_off}
+V_smu_u60  u60_out   0         DC 0.0
+
+R_u44_enn  v1v8_aon  u44_enn   100k
+I_u44_lk   v1v8_aon  u44_out   DC {i_u44_off}
+V_smu_u44  u44_out   0         DC 0.0
+
+R_u21_en   u21_en    0         10k
+R_u21_ipu  v1v8_aon  u21_en    150k
+I_u21_lk   v1v8_aon  u21_bside DC {2.0 * i_tca_ch}
+V_smu_u21  u21_bside 0         DC 0.0
+
+I_u22_lk   v1v8_aon  u22_bside DC {4.0 * i_axc_ch}
+V_smu_u22  u22_bside 0         DC 0.0
+
+* --- D3 (BAT54C) VBAT_EC coin-cell OR-ing & J15 1 MOhm (R255) NC tamper loop ---
+.model D_BAT54C D(IS=2e-7 N=1.08 RS=1.5 BV=30 IBV=100u)
+D3_coin    vbat_coin vbat_ec   D_BAT54C
+I_d3_rev   vbat_ec   v1v8_rev  DC {i_bat54c_rev}
+V_smu_d3   v1v8_rev  0         DC 0.0
+R_j15_pu   vbat_ec   pc13_nd   1Meg
+R_sh13_nc  pc13_nd   j15_ret   50m
+V_smu_j15  j15_ret   0         DC 0.0
+
+.op
+
+.control
+  set noaskquit
+  set all_ok = 1
+  set fail_reason = ""
+
+  * ============================================================================
+  * CORNER A: 27 C nominal, SW1=OFF, PD5=0, SW5=OFF
+  * ============================================================================
+  alterparam sw1_v=0.0
+  alterparam pd5_v=0.0
+  alterparam sw5_v=0.0
+  alterparam r_u19_nc=10m
+  alterparam i_u9_off=2.0u
+  alterparam i_u90_off=0.2u
+  alterparam i_lvc1t_ioff=1.0u
+  alterparam i_u95_oz=0.5u
+  alterparam k_u47=0.2
+  alterparam i_u47_iih=0.5u
+  alterparam i_axc_ch=1.0u
+  alterparam i_tca_ch=1.0u
+  alterparam i_u19_off=0.5u
+  alterparam i_tps22918_sd=1.0u
+  alterparam i_bat54c_rev=2.0u
+  reset
+  option temp=27
+  op
+  let i_pwr_a  = abs(i(v_smu_sw1_pwr)) * 1e6
+  let i_usb_a  = (abs(i(v_smu_u95_dp)) + abs(i(v_smu_u95_dm)) + abs(i(v_smu_u47_1)) + abs(i(v_smu_u47_2)) + abs(i(v_smu_u47_3)) + abs(i(v_smu_u47_4))) * 1e6
+  let i_xlat_a = (abs(i(v_smu_u75)) + abs(i(v_smu_u76)) + abs(i(v_smu_u77)) + abs(i(v_smu_u78)) + abs(i(v_smu_u79)) + abs(i(v_smu_u80))) * 1e6
+  let i_tot_a  = abs(i(v_smu_mod_gnd)) * 1e6
+  let i_sw2_a  = abs(i(v_smu_sw2)) * 1e6
+  let i_sw3_a  = abs(i(v_smu_sw3)) * 1e6
+  let i_sw4_a  = abs(i(v_smu_sw4)) * 1e6
+  let i_sw5_a  = abs(i(v_smu_sw5)) * 1e6
+  let i_j15_a  = abs(i(v_smu_j15)) * 1e6
+  let v_3v8_a  = v(vcc_3v8_mod)
+  let v_1v8_a  = v(vdd_1v8_mod)
+  let v_u95_a  = v(u95_oen)
+  let v_u47_a  = v(u47_oen)
+
+  set s_tot_a  = ( $&i_tot_a )
+  set s_usb_a  = ( $&i_usb_a )
+  set s_sw2_a  = ( $&i_sw2_a )
+  set s_sw3_a  = ( $&i_sw3_a )
+  set s_sw4_a  = ( $&i_sw4_a )
+  set s_sw5_a  = ( $&i_sw5_a )
+  set s_v38_a  = ( $&v_3v8_a )
+  set s_v18_a  = ( $&v_1v8_a )
+  set s_u95_a  = ( $&v_u95_a )
+  set s_u47_a  = ( $&v_u47_a )
+  set s_j15_a  = ( $&i_j15_a )
+  echo "CORNER_A_27C_SW1OFF_PD5LOW: sw1_tot=$s_tot_a uA usb=$s_usb_a uA (<=3.5) v_3v8_mod=$s_v38_a V v_1v8_mod=$s_v18_a V sw2=$s_sw2_a uA sw3_fit=$s_sw3_a uA sw4=$s_sw4_a uA sw5=$s_sw5_a uA u95_oen=$s_u95_a V u47_oen=$s_u47_a V j15=$s_j15_a uA"
+
+  if ( $#s_tot_a <> 1 ) | ( $#s_usb_a <> 1 ) | ( $#s_v38_a <> 1 ) | ( $#s_v18_a <> 1 ) | ( $#s_sw2_a <> 1 ) | ( $#s_sw3_a <> 1 ) | ( $#s_sw4_a <> 1 ) | ( $#s_sw5_a <> 1 ) | ( $#s_u95_a <> 1 ) | ( $#s_u47_a <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason corner_a:missing_vec"
+  else
+    if ( $s_usb_a <= 3.5 ) & ( $s_tot_a <= 49.9 ) & ( $s_v38_a < 0.05 ) & ( $s_v18_a < 0.05 ) & ( $s_sw2_a <= 49.9 ) & ( $s_sw3_a <= 49.9 ) & ( $s_sw4_a <= 49.9 ) & ( $s_sw5_a <= 49.9 ) & ( $s_u95_a >= 2.5 ) & ( $s_u47_a >= 2.5 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason corner_a(tot=$s_tot_a,usb=$s_usb_a,v38=$s_v38_a,v18=$s_v18_a)"
+    end
+  end
+
+  * ============================================================================
+  * CORNER B: 85 C wc, SW1=OFF, SW5=ON, PD5=1 (EC override attempt!), mic NC throw open
+  * U95 = 2.0 uA/line (4.0 uA pair), U47 = 5.0 uA/line (10.0 uA pair)
+  * ============================================================================
+  alterparam sw1_v=0.0
+  alterparam pd5_v=1.80
+  alterparam sw5_v=1.80
+  alterparam r_u19_nc=1G
+  alterparam i_u9_off=5.0u
+  alterparam i_u90_off=1.0u
+  alterparam i_lvc1t_ioff=4.0u
+  alterparam i_u95_oz=2.0u
+  alterparam k_u47=1.0
+  alterparam i_u47_iih=2.0u
+  alterparam i_axc_ch=5.0u
+  alterparam i_tca_ch=5.0u
+  alterparam i_u19_off=2.0u
+  alterparam i_tps22918_sd=5.0u
+  alterparam i_bat54c_rev=25.0u
+  reset
+  option temp=85
+  op
+  let i_pwr_b  = abs(i(v_smu_sw1_pwr)) * 1e6
+  let i_usb_b  = (abs(i(v_smu_u95_dp)) + abs(i(v_smu_u95_dm)) + abs(i(v_smu_u47_1)) + abs(i(v_smu_u47_2)) + abs(i(v_smu_u47_3)) + abs(i(v_smu_u47_4))) * 1e6
+  let i_xlat_b = (abs(i(v_smu_u75)) + abs(i(v_smu_u76)) + abs(i(v_smu_u77)) + abs(i(v_smu_u78)) + abs(i(v_smu_u79)) + abs(i(v_smu_u80))) * 1e6
+  let i_tot_b  = abs(i(v_smu_mod_gnd)) * 1e6
+  let i_sw2_b  = abs(i(v_smu_sw2)) * 1e6
+  let i_sw3_b  = abs(i(v_smu_sw3)) * 1e6
+  let i_sw4_b  = abs(i(v_smu_sw4)) * 1e6
+  let i_sw5_b  = abs(i(v_smu_sw5)) * 1e6
+  let v_u84_b  = v(u84_y)
+  let v_u86_b  = v(bb_pg_sw)
+  let v_3v8_b  = v(vcc_3v8_mod)
+  let v_1v8_b  = v(vdd_1v8_mod)
+  let v_u95_b  = v(u95_oen)
+  let v_u47_b  = v(u47_oen)
+
+  set s_tot_b  = ( $&i_tot_b )
+  set s_pwr_b  = ( $&i_pwr_b )
+  set s_usb_b  = ( $&i_usb_b )
+  set s_xlat_b = ( $&i_xlat_b )
+  set s_sw2_b  = ( $&i_sw2_b )
+  set s_sw3l_b = ( $&i_sw3_b )
+  set s_sw4_b  = ( $&i_sw4_b )
+  set s_sw5_b  = ( $&i_sw5_b )
+  set s_u84_b  = ( $&v_u84_b )
+  set s_u86_b  = ( $&v_u86_b )
+  set s_v38_b  = ( $&v_3v8_b )
+  set s_v18_b  = ( $&v_1v8_b )
+  set s_u95_b  = ( $&v_u95_b )
+  set s_u47_b  = ( $&v_u47_b )
+  echo "CORNER_B_85C_SW1OFF_PD5HIGH: u84_y=$s_u84_b V u86_y=$s_u86_b V sw1_tot=$s_tot_b uA (pwr=$s_pwr_b usb=$s_usb_b [<=15.0] xlat=$s_xlat_b) v_3v8_mod=$s_v38_b V v_1v8_mod=$s_v18_b V u95_oen=$s_u95_b V u47_oen=$s_u47_b V sw3_lift=$s_sw3l_b uA"
+
+  if ( $#s_tot_b <> 1 ) | ( $#s_usb_b <> 1 ) | ( $#s_u84_b <> 1 ) | ( $#s_u86_b <> 1 ) | ( $#s_v38_b <> 1 ) | ( $#s_v18_b <> 1 ) | ( $#s_u95_b <> 1 ) | ( $#s_u47_b <> 1 ) | ( $#s_sw2_b <> 1 ) | ( $#s_sw3l_b <> 1 ) | ( $#s_sw4_b <> 1 ) | ( $#s_sw5_b <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason corner_b:missing_vec"
+  else
+    if ( $s_u84_b < 0.05 ) & ( $s_u86_b < 0.05 ) & ( $s_usb_b <= 15.0 ) & ( $s_tot_b <= 49.9 ) & ( $s_v38_b < 0.05 ) & ( $s_v18_b < 0.05 ) & ( $s_u95_b >= 2.5 ) & ( $s_u47_b >= 2.475 ) & ( $s_sw2_b <= 49.9 ) & ( $s_sw3l_b <= 49.9 ) & ( $s_sw4_b <= 49.9 ) & ( $s_sw5_b <= 49.9 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason corner_b(u84=$s_u84_b,u86=$s_u86_b,usb=$s_usb_b,tot=$s_tot_b,v38=$s_v38_b,v18=$s_v18_b)"
+    end
+  end
+
+  * ============================================================================
+  * CORNER C: 85 C U19 NC throw FITTED (10 mOhm) vs LIFTED (1 GOhm)
+  * ============================================================================
+  alterparam r_u19_nc=10m
+  reset
+  option temp=85
+  op
+  let i_sw3_fit_c = abs(i(v_smu_sw3)) * 1e6
+  set s_sw3f_c = ( $&i_sw3_fit_c )
+  echo "CORNER_C_85C_SW3_FITTED: sw3_fit_85C=$s_sw3f_c uA (vs sw3_lift_85C=$s_sw3l_b uA)"
+  if ( $#s_sw3f_c <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason corner_c:missing_vec"
+  else
+    if ( $s_sw3f_c <= 49.9 ) & ( $s_sw3f_c < $s_sw3l_b )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason corner_c(fit=$s_sw3f_c,lift=$s_sw3l_b)"
+    end
+  end
+
+  * ============================================================================
+  * CORNER D: U21 TCA9803 0.5 -> 2.0 V .dc ramp verifying EN/VCCA < 0.30
+  * ============================================================================
+  dc V_1v8_aon 0.5 2.0 0.05
+  let u21_ratio_v = v(u21_en) / v(v1v8_aon)
+  meas dc u21_ratio_max MAX u21_ratio_v from=0.5 to=2.0
+  meas dc u21_ratio_min MIN u21_ratio_v from=0.5 to=2.0
+  set s_u21max = ( $&u21_ratio_max )
+  set s_u21min = ( $&u21_ratio_min )
+  echo "CORNER_D_U21_RAMP_0V5_TO_2V0: en_over_vcca_min=$s_u21min en_over_vcca_max=$s_u21max"
+  if ( $#s_u21max <> 1 ) | ( $#s_u21min <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason corner_d:missing_vec"
+  else
+    if ( $s_u21max < 0.30 ) & ( $s_u21min > 0.01 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason corner_d(max=$s_u21max,min=$s_u21min)"
+    end
+  end
+
+  * ============================================================================
+  * CORNER E: 85 C wc, SW1=ON (1.8 V), PD5=LOW (0 V), SW5=ON (1.8 V)
+  * Proves U84.Y=0 -> U9 OFF -> U9.PG=0 -> U86.Y (BB_PWR_GOOD_SW)=0 -> Q14/Q15 OFF
+  * -> U95.OE_N >= 2.5 V, U47.OEn >= 2.475 V -> usb <= 15.0 uA, sw1_tot <= 49.9 uA,
+  * and unpowered modem rails strictly < 0.05 V (zero host USB back-power)!
+  * ============================================================================
+  alterparam sw1_v=1.80
+  alterparam pd5_v=0.0
+  alterparam sw5_v=1.80
+  alterparam r_u19_nc=1G
+  reset
+  option temp=85
+  op
+  let i_pwr_e  = abs(i(v_smu_sw1_pwr)) * 1e6
+  let i_usb_e  = (abs(i(v_smu_u95_dp)) + abs(i(v_smu_u95_dm)) + abs(i(v_smu_u47_1)) + abs(i(v_smu_u47_2)) + abs(i(v_smu_u47_3)) + abs(i(v_smu_u47_4))) * 1e6
+  let i_xlat_e = (abs(i(v_smu_u75)) + abs(i(v_smu_u76)) + abs(i(v_smu_u77)) + abs(i(v_smu_u78)) + abs(i(v_smu_u79)) + abs(i(v_smu_u80))) * 1e6
+  let i_tot_e  = abs(i(v_smu_mod_gnd)) * 1e6
+  let v_u84_e  = v(u84_y)
+  let v_u9pg_e = v(u9_pg)
+  let v_u86_e  = v(bb_pg_sw)
+  let v_3v8_e  = v(vcc_3v8_mod)
+  let v_1v8_e  = v(vdd_1v8_mod)
+  let v_u95_e  = v(u95_oen)
+  let v_u47_e  = v(u47_oen)
+
+  set s_tot_e  = ( $&i_tot_e )
+  set s_usb_e  = ( $&i_usb_e )
+  set s_u84_e  = ( $&v_u84_e )
+  set s_pg_e   = ( $&v_u9pg_e )
+  set s_u86_e  = ( $&v_u86_e )
+  set s_v38_e  = ( $&v_3v8_e )
+  set s_v18_e  = ( $&v_1v8_e )
+  set s_u95_e  = ( $&v_u95_e )
+  set s_u47_e  = ( $&v_u47_e )
+  echo "CORNER_E_85C_SW1ON_PD5LOW: u84_y=$s_u84_e V u9_pg=$s_pg_e V u86_y=$s_u86_e V u95_oen=$s_u95_e V u47_oen=$s_u47_e V usb=$s_usb_e uA (<=15.0) sw1_tot=$s_tot_e uA (<=49.9) v_3v8_mod=$s_v38_e V v_1v8_mod=$s_v18_e V"
+
+  if ( $#s_tot_e <> 1 ) | ( $#s_usb_e <> 1 ) | ( $#s_u84_e <> 1 ) | ( $#s_pg_e <> 1 ) | ( $#s_u86_e <> 1 ) | ( $#s_v38_e <> 1 ) | ( $#s_v18_e <> 1 ) | ( $#s_u95_e <> 1 ) | ( $#s_u47_e <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason corner_e:missing_vec"
+  else
+    if ( $s_u84_e < 0.05 ) & ( $s_pg_e < 0.05 ) & ( $s_u86_e < 0.05 ) & ( $s_u95_e >= 2.5 ) & ( $s_u47_e >= 2.475 ) & ( $s_usb_e <= 15.0 ) & ( $s_tot_e <= 49.9 ) & ( $s_v38_e < 0.05 ) & ( $s_v18_e < 0.05 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason corner_e(u84=$s_u84_e,pg=$s_pg_e,u86=$s_u86_e,u95=$s_u95_e,u47=$s_u47_e,usb=$s_usb_e,tot=$s_tot_e,v38=$s_v38_e,v18=$s_v18_e)"
+    end
+  end
+
+  if ( $all_ok = 1 )
+    echo "PASS: kill_switch_leakage"
+    quit 0
+  else
+    echo "FAIL: kill_switch_leakage ($fail_reason)"
+    quit 1
+  end
+.endc
+.end

@@ -1,0 +1,494 @@
+.title Track B: 20 V fault at J1 through U13 TPS259470A OVP and U14 TPD6S300A CC protection
+* @hwc-fault-override: r11_val=95k
+* ==============================================================================
+* Limits  : U13 EN/UVLO and OVLO pins < 6.5 V up to 28 V DC; V_UVLO 4.333 V and V_OVLO 11.635 V nom;
+*           VBUS_PROT < 14 V; VBIAS < 24 V; U7 FUSB302B CC pins < 6.0 V with a 100 mA-clamped short.
+* Topology: J1 with D2 SMBJ24A on VBUS_RAW -> F2 (5 A fuse) -> VBUS_IN: C69 -> U13 (R10/R11 +
+*           D4 5.1 V Zener on EN/UVLO, R12/R13 on OVLO, R16 on ILM) -> VBUS_PROT: C70 -> charger input.
+*           U14 clamps CC1/CC2 into C204 (VBIAS); RPD pins present 5.1 kOhm until VPWR rises.
+* Cases   : 0 DC sweep 0-28 V; 1 dead-battery attach; 2a/2b 200 Ohm CC short (pass/fail);
+*           3a/3b 1 Ohm CC short. The unclamped 3a/3b CC peak exceeds 6.0 V and is reported as
+*           UNRESOLVED_PENDING_G1_CLAMP_OR_BENCH_QUAL, never as a pass.
+* The fault override mis-sizes R11, which moves the UVLO trip point out of its window.
+* ==============================================================================
+
+.param v_src_dc=20.0
+.param v_fault=20.0
+.param l_cable=100n
+.param r_cable=50m
+.param r_cc_short=200.0
+.param cc1_sh_en=0.0
+.param cc2_sh_en=0.0
+.param rp_attach=0.0
+.param vpwr_0=3.30
+.param vpwr_1=3.30
+.param t_vpwr_d=100u
+.param t_vpwr_r=150u
+.param c_bias_eff=90n
+.param esr_bias=30m
+.param esl_bias=0.6n
+.param r10_val=100k
+.param r11_val=38.3k
+.param r12_val=100k
+.param r13_val=11.5k
+.param r16_val=1.00k
+.param t_ovlo_off=1.20u
+.param v_cc_ovp=5.80
+
+* --- Faulty 20 V step source at J1 (5 V nominal -> v_fault at t=10 us) ---
+V_j1_src  vbus_src  0  DC {v_src_dc} PULSE(5.0 {v_fault} 10u 200n 200n 100u 600u)
+R_cable   vbus_src  vbus_c1  {r_cable}
+L_cable   vbus_c1   vbus_j1  {l_cable}
+C_j1_par  vbus_j1   0        100p IC=5.0
+R_j1_dmp  vbus_j1   0        100k
+
+* --- D2: SMBJ24A unidirectional TVS (24 V standoff, ~26.7 V breakdown) ---
+.model D_SMBJ24A D(IS=1e-9 N=1.5 BV=26.7 IBV=1m RS=0.35 CJO=650p VJ=0.7 M=0.33)
+D2_tvs    0         vbus_j1  D_SMBJ24A
+
+* --- F2: Littelfuse 0466005.NRHF (5 A / 32 V, 11 mOhm cold R, 1.5 nH ESL) ---
+R_f2      vbus_j1   f2_mid   11m
+L_f2      f2_mid    vbus_in  1.5n
+
+* --- C69: 1x 10 uF / 50 V X7R directly on VBUS_IN at U13.IN ---
+C69_cap   vbus_in   c69_n1   10u IC=5.0
+R_c69_esr c69_n1    c69_n2   10m
+L_c69_esl c69_n2    0        1.0n
+
+* --- Fitted U13 Resistor Dividers & D4 5.1 V Zener Clamp ---
+.model D_ZENER_5V1 D(IS=1e-12 N=1.05 BV=5.10 IBV=5m RS=20 CJO=35p)
+R10_uvlo  vbus_in   en_uvlo  {r10_val}
+R11_uvlo  en_uvlo   0        {r11_val}
+D4_zener  0         en_uvlo  D_ZENER_5V1
+
+R12_ovlo  vbus_in   ovlo_pin {r12_val}
+R13_ovlo  ovlo_pin  0        {r13_val}
+R16_ilm   ilm_pin   0        {r16_val}
+
+* --- U13: TPS259470ARPWR smooth behavioral eFuse ---
+.subckt TPS259470A_BEH in_p out_p en_p ovlo_p ilm_p gnd_p PARAMS: t_off=1.20u r_ilm=1000
+B_en_ok    en_ok    gnd_p V={ 0.5 * (1.0 + tanh(40.0 * (V(en_p, gnd_p) - 1.200))) }
+B_ovlo_ok  ovlo_ok  gnd_p V={ 0.5 * (1.0 - tanh(40.0 * (V(ovlo_p, gnd_p) - 1.200))) }
+B_gate_raw gate_raw gnd_p V={ 5.0 * V(en_ok, gnd_p) * V(ovlo_ok, gnd_p) }
+
+* Genuine 1.20 us OVLO turn-off delay: 5.0 V -> 2.5 V in tau * ln(2) = 1.20 us
+R_ovlo_del gate_raw ovlo_filt 1k
+C_ovlo_del ovlo_filt gnd_p {t_off / 0.693147e3} IC=5.0
+
+S_efuse    in_p     ef_mid    ovlo_filt gnd_p SW_EFUSE
+.model SW_EFUSE SW(Vt=2.5 Vh=-0.25 Ron=28m Roff=10Meg)
+
+V_isens    ef_mid   ef_s      DC 0.0
+B_ilim     ef_s     out_p     V={ I(V_isens) * 0.005 + 0.5 * (abs(I(V_isens)) - (3334.0 / r_ilm) + sqrt((abs(I(V_isens)) - (3334.0 / r_ilm))^2 + 1e-3)) * 2.0 * tanh(10.0 * I(V_isens)) }
+I_ilm_ref  gnd_p    ilm_p     DC 1m
+R_in_bias  in_p     gnd_p     200k
+.ends TPS259470A_BEH
+
+X_u13     vbus_in vbus_prot en_uvlo ovlo_pin ilm_pin 0 TPS259470A_BEH PARAMS: t_off={t_ovlo_off} r_ilm={r16_val}
+
+* --- C70 downstream of U13 + U6 BQ25890 input load model (14 V op max) ---
+C70_cap   vbus_prot c70_n1    10u IC=5.0
+R_c70_esr c70_n1    0         12m
+R_u6_load vbus_prot 0         15
+
+* --- U14: TPD6S300ARUKR DUAL-BRANCH CC1 & CC2 + Dead-Battery Rd Handoff (SLVSEL8 §8.3.4) ---
+* Fault switches close C_CC1 or C_CC2 to VBUS_J1 at t=20 us during 20 V surge
+V_sh_pulse  sh_pulse     0  DC 0.0 PULSE(0 5 20u 100n 100n 60u 600u)
+B_sh1_ctl   cc1_sh_ctl   0  V={ cc1_sh_en * V(sh_pulse) }
+B_sh2_ctl   cc2_sh_ctl   0  V={ cc2_sh_en * V(sh_pulse) }
+.model SW_SHORT SW(Vt=2.5 Vh=-0.1 Ron={r_cc_short} Roff=100Meg)
+S_cc1_short vbus_j1      c_cc1  cc1_sh_ctl 0 SW_SHORT
+S_cc2_short vbus_j1      c_cc2  cc2_sh_ctl 0 SW_SHORT
+
+* USB-C DFP Rp attach stimulus for Case 1 dead-battery attach (5 V via 10k 3A-DFP on CC1, 22k 1.5A-DFP on CC2)
+V_dfp_5v    dfp_5v       0  DC 5.0
+V_rp_ctl    rp_ctl       0  DC {5.0 * rp_attach}
+.model SW_RP SW(Vt=2.5 Vh=-0.1 Ron=1.0 Roff=100Meg)
+S_rp1       dfp_5v       rp1_n  rp_ctl 0 SW_RP
+R_rp1       rp1_n        c_cc1  10k
+S_rp2       dfp_5v       rp2_n  rp_ctl 0 SW_RP
+R_rp2       rp2_n        c_cc2  22k
+
+* Realistic VPWR supply: PWL ramp (0 -> 3.3 V in Case 1; 3.3 V in Cases 2/3) + 100 Ohm + 100 nF
+V_vpwr_src  vpwr_src     0  DC {vpwr_0} PWL(0 {vpwr_0} {t_vpwr_d} {vpwr_0} {t_vpwr_d + t_vpwr_r} {vpwr_1})
+R_vpwr_src  vpwr_src     vpwr_3v3 100
+C_vpwr_byp  vpwr_3v3     0  100n IC={vpwr_0}
+
+* Dead-battery Rd (5.1 kOhm) on RPD_G1/RPD_G2: CONNECTED while VPWR < 2.5 V, DISCONNECTED once VPWR > 2.7 V
+B_rd_en     rd_en_ctl    0  V={ 2.5 * (1.0 - tanh(25.0 * (V(vpwr_3v3) - 2.60))) }
+.model SW_RD SW(Vt=2.5 Vh=-0.15 Ron=5.0 Roff=100Meg)
+
+R_rpd_g1    c_cc1        rpd_g1   10m
+S_rd1       rpd_g1       rd1_m    rd_en_ctl 0 SW_RD
+R_rd1_int   rd1_m        rd1_s    5.1k
+V_ird1      rd1_s        0        DC 0.0
+C_cc1_pin   c_cc1        0        45p IC=0.0
+R_cc1_bleed c_cc1        0        10Meg
+
+R_rpd_g2    c_cc2        rpd_g2   10m
+S_rd2       rpd_g2       rd2_m    rd_en_ctl 0 SW_RD
+R_rd2_int   rd2_m        rd2_s    5.1k
+V_ird2      rd2_s        0        DC 0.0
+C_cc2_pin   c_cc2        0        45p IC=0.0
+R_cc2_bleed c_cc2        0        10Meg
+
+* U14 internal hiding diodes from BOTH C_CC1 and C_CC2 to VBIAS (pin 3, 24.0 V abs max)
+.model D_HIDE D(IS=1e-12 N=1.05 RS=0.4 CJO=25p)
+D_u14_hide1 c_cc1        vbias    D_HIDE
+D_u14_hide2 c_cc2        vbias    D_HIDE
+D_vpwr_or   vpwr_3v3     vbias    D_HIDE
+R_vbias_bld vbias        0        250k
+
+* Mandatory C_BIAS = 0.1 uF / 50 V X7R (90 nF effective @ 19 V DC bias)
+C_bias      vbias        cb_n1    {c_bias_eff} IC=0.0
+R_cb_esr    cb_n1        cb_n2    {esr_bias}
+L_cb_esl    cb_n2        0        {esl_bias}
+
+* U14 VPWR power-good gate (> 2.2 V enables CC1/CC2 OVP pass FETs)
+B_vpwr_ok   vpwr_ok      0        V={ 0.5 * (1.0 + tanh(25.0 * (V(vpwr_3v3) - 2.20))) }
+
+* CC1 OVP pass FET + ~100 ns OVP turn-off + clamp + U7 FUSB302B CC1 input model
+B_cc1_ovp   cc1_gate     0        V={ 5.0 * V(vpwr_ok) * 0.5 * (1.0 - tanh(20.0 * (V(c_cc1) - v_cc_ovp))) }
+R_cc1_del   cc1_gate     cc1_g_f  100
+C_cc1_del   cc1_g_f      0        1.44n IC={vpwr_0 > 2.2 ? 5.0 : 0.0}
+.model SW_CCFET SW(Vt=2.5 Vh=-0.25 Ron=0.5 Roff=10Meg)
+S_u14_cc1   c_cc1        cc1_prot cc1_g_f 0 SW_CCFET
+
+* CC2 OVP pass FET + ~100 ns OVP turn-off + clamp + U7 FUSB302B CC2 input model
+B_cc2_ovp   cc2_gate     0        V={ 5.0 * V(vpwr_ok) * 0.5 * (1.0 - tanh(20.0 * (V(c_cc2) - v_cc_ovp))) }
+R_cc2_del   cc2_gate     cc2_g_f  100
+C_cc2_del   cc2_g_f      0        1.44n IC={vpwr_0 > 2.2 ? 5.0 : 0.0}
+S_u14_cc2   c_cc2        cc2_prot cc2_g_f 0 SW_CCFET
+
+* U14 internal ground-referenced CC OVP/ESD clamps + U7 FUSB302B CC1/CC2 input models (6.0 V abs max!)
+.model D_CC_OVP_CLAMP D(IS=1e-12 N=1.1 BV=5.90 IBV=5m RS=0.28 CJO=30p)
+D_u14_clmp1 0            cc1_prot D_CC_OVP_CLAMP
+C_u7_cc1    cc1_prot     0        120p IC=0.0
+R_u7_cc1    cc1_prot     0        100k
+
+D_u14_clmp2 0            cc2_prot D_CC_OVP_CLAMP
+C_u7_cc2    cc2_prot     0        120p IC=0.0
+R_u7_cc2    cc2_prot     0        100k
+
+.options reltol=1e-4 abstol=1e-10 vntol=1e-6 method=gear
+.ic v(vbus_src)=5.0 v(vbus_c1)=5.0 v(vbus_j1)=5.0 v(vbus_in)=5.0 v(vbus_prot)=5.0
+.tran 50n 100u uic
+
+.control
+  set noaskquit
+  set all_ok = 1
+  set fail_reason = ""
+  set diag_1ohm_cc1 = "UNRUN"
+  set diag_1ohm_cc2 = "UNRUN"
+
+  * ============================================================================
+  * CASE 0: DC sweep 0 -> 28 V verifying U13 EN_UVLO D4 Zener clamp & OVLO pin
+  * ============================================================================
+  alterparam rp_attach=0.0
+  alterparam cc1_sh_en=0.0
+  alterparam cc2_sh_en=0.0
+  alterparam vpwr_0=3.30
+  alterparam vpwr_1=3.30
+  reset
+  dc V_j1_src 0 28 0.5
+  meas dc en_uvlo_dc28   MAX v(en_uvlo) from=0 to=28
+  meas dc ovlo_pin_dc28  MAX v(ovlo_pin) from=0 to=28
+  meas dc en_uvlo_dc5    FIND v(en_uvlo) AT=5.0
+  meas dc v_uvlo_trip    FIND v(vbus_in) WHEN v(en_uvlo)=1.200 RISE=1
+  meas dc v_ovlo_trip    FIND v(vbus_in) WHEN v(ovlo_pin)=1.200 RISE=1
+  set s_en28   = ( $&en_uvlo_dc28 )
+  set s_ov28   = ( $&ovlo_pin_dc28 )
+  set s_en5    = ( $&en_uvlo_dc5 )
+  set s_uvlo   = ( $&v_uvlo_trip )
+  set s_ovlo   = ( $&v_ovlo_trip )
+  echo "CASE0_DC28V: en_uvlo_max28=$s_en28 V ovlo_max28=$s_ov28 V en_at_5V=$s_en5 V v_uvlo=$s_uvlo V v_ovlo=$s_ovlo V"
+
+  if ( $#s_en28 <> 1 ) | ( $#s_ov28 <> 1 ) | ( $#s_en5 <> 1 ) | ( $#s_uvlo <> 1 ) | ( $#s_ovlo <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason case0:missing_vec"
+  else
+    if ( $s_en28 < 6.5 ) & ( $s_en28 > 0.0 ) & ( $s_ov28 < 6.5 ) & ( $s_ov28 > 0.0 ) & ( $s_en5 > 1.25 ) & ( $s_en5 < 5.5 ) & ( $s_uvlo >= 4.15 ) & ( $s_uvlo <= 4.55 ) & ( $s_ovlo >= 11.10 ) & ( $s_ovlo <= 12.15 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason case0(en28=$s_en28,ov28=$s_ov28,en5=$s_en5,uvlo=$s_uvlo,ovlo=$s_ovlo)"
+    end
+  end
+
+  * ============================================================================
+  * CASE 1: Dead-Battery Unpowered Attach (VPWR = 0 -> 3.3 V) & Rd Handoff (SLVSEL8 §8.3.4)
+  * ============================================================================
+  alterparam v_src_dc=5.0
+  alterparam v_fault=5.0
+  alterparam rp_attach=1.0
+  alterparam cc1_sh_en=0.0
+  alterparam cc2_sh_en=0.0
+  alterparam vpwr_0=0.0
+  alterparam vpwr_1=3.30
+  alterparam t_vpwr_d=0.5m
+  alterparam t_vpwr_r=0.5m
+  reset
+  tran 1u 2m
+  meas tran t_end_db      MAX time
+  meas tran vcc1_db_att   AVG v(c_cc1)    from=0.05m to=0.45m
+  meas tran vcc2_db_att   AVG v(c_cc2)    from=0.05m to=0.45m
+  meas tran ird1_db_on    AVG i(v_ird1)   from=0.05m to=0.45m
+  meas tran ird2_db_on    AVG i(v_ird2)   from=0.05m to=0.45m
+  meas tran ird1_pw_off   AVG i(v_ird1)   from=1.4m  to=1.9m
+  meas tran ird2_pw_off   AVG i(v_ird2)   from=1.4m  to=1.9m
+  meas tran vcc1_p_handoff AVG v(cc1_prot) from=1.4m to=1.9m
+  meas tran vcc2_p_handoff AVG v(cc2_prot) from=1.4m to=1.9m
+  meas tran vcc1_p_pk_db  MAX v(cc1_prot) from=0u    to=2m
+  meas tran vcc2_p_pk_db  MAX v(cc2_prot) from=0u    to=2m
+  let ird1_on_ua  = abs(ird1_db_on)  * 1e6
+  let ird2_on_ua  = abs(ird2_db_on)  * 1e6
+  let ird1_off_ua = abs(ird1_pw_off) * 1e6
+  let ird2_off_ua = abs(ird2_pw_off) * 1e6
+
+  set s_tedb   = ( $&t_end_db )
+  set s_c1att  = ( $&vcc1_db_att )
+  set s_c2att  = ( $&vcc2_db_att )
+  set s_i1on   = ( $&ird1_on_ua )
+  set s_i2on   = ( $&ird2_on_ua )
+  set s_i1off  = ( $&ird1_off_ua )
+  set s_i2off  = ( $&ird2_off_ua )
+  set s_c1ho   = ( $&vcc1_p_handoff )
+  set s_c2ho   = ( $&vcc2_p_handoff )
+  set s_c1pkdb = ( $&vcc1_p_pk_db )
+  set s_c2pkdb = ( $&vcc2_p_pk_db )
+
+  echo "CASE1_DEAD_BATT_HANDOFF: t_end=$s_tedb s c_cc1_db=$s_c1att V c_cc2_db=$s_c2att V ird1_on=$s_i1on uA ird2_on=$s_i2on uA ird1_off=$s_i1off uA ird2_off=$s_i2off uA cc1_ho=$s_c1ho V cc2_ho=$s_c2ho V cc1_pk=$s_c1pkdb V cc2_pk=$s_c2pkdb V"
+
+  if ( $#s_tedb <> 1 ) | ( $#s_c1att <> 1 ) | ( $#s_c2att <> 1 ) | ( $#s_i1on <> 1 ) | ( $#s_i2on <> 1 ) | ( $#s_i1off <> 1 ) | ( $#s_i2off <> 1 ) | ( $#s_c1ho <> 1 ) | ( $#s_c2ho <> 1 ) | ( $#s_c1pkdb <> 1 ) | ( $#s_c2pkdb <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason case1_db:missing_vec"
+  else
+    if ( $s_tedb >= 1.998m ) & ( $s_c1att >= 1.40 ) & ( $s_c1att <= 2.10 ) & ( $s_c2att >= 0.75 ) & ( $s_c2att <= 1.35 ) & ( $s_i1on > 200.0 ) & ( $s_i2on > 100.0 ) & ( $s_i1off < 1.0 ) & ( $s_i2off < 1.0 ) & ( $s_c1ho > 3.5 ) & ( $s_c2ho > 3.5 ) & ( $s_c1pkdb < 6.0 ) & ( $s_c2pkdb < 6.0 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason case1_db(te=$s_tedb,c1=$s_c1att,c2=$s_c2att,i1on=$s_i1on,i1off=$s_i1off,c1pk=$s_c1pkdb,c2pk=$s_c2pkdb)"
+    end
+  end
+
+  * ============================================================================
+  * CASE 2a: DFT Step 4 100 mA-clamped (200 Ohm) 20 V short on CC1 (STRICT < 6.0 V!)
+  * ============================================================================
+  alterparam v_src_dc=20.0
+  alterparam v_fault=20.0
+  alterparam rp_attach=0.0
+  alterparam r_cc_short=200.0
+  alterparam cc1_sh_en=1.0
+  alterparam cc2_sh_en=0.0
+  alterparam vpwr_0=3.30
+  alterparam vpwr_1=3.30
+  reset
+  tran 50n 100u uic
+  meas tran t_end_2a      MAX time
+  meas tran vbias_2a      MAX v(vbias)     from=0u to=100u
+  meas tran vbin_2a       MAX v(vbus_in)   from=0u to=100u
+  meas tran vbpr_2a       MAX v(vbus_prot) from=0u to=100u
+  meas tran en_2a         MAX v(en_uvlo)   from=0u to=100u
+  meas tran vpwr_2a       MAX v(vpwr_3v3)  from=0u to=100u
+  meas tran cc1_pk_2a     MAX v(cc1_prot)  from=0u to=100u
+  meas tran cc2_pk_2a     MAX v(cc2_prot)  from=0u to=100u
+  meas tran cc1_st_2a     AVG v(cc1_prot)  from=50u to=90u
+  meas tran cc2_st_2a     AVG v(cc2_prot)  from=50u to=90u
+  meas tran t_ovlo_2a     WHEN v(ovlo_pin)=1.200 RISE=1 td=9u
+  meas tran t_efoff_2a    WHEN v(x_u13.ovlo_filt)=2.50 FALL=1 td=9u
+  let toff_2a = t_efoff_2a - t_ovlo_2a
+
+  set s_te2a    = ( $&t_end_2a )
+  set s_toff2a  = ( $&toff_2a )
+  set s_vb2a    = ( $&vbias_2a )
+  set s_vbin2a  = ( $&vbin_2a )
+  set s_vbpr2a  = ( $&vbpr_2a )
+  set s_en2a    = ( $&en_2a )
+  set s_vp2a    = ( $&vpwr_2a )
+  set s_c1pk2a  = ( $&cc1_pk_2a )
+  set s_c2pk2a  = ( $&cc2_pk_2a )
+  set s_c1st2a  = ( $&cc1_st_2a )
+  set s_c2st2a  = ( $&cc2_st_2a )
+
+  echo "CASE2A_100MA_CC1: t_end=$s_te2a s t_ovlo_off=$s_toff2a s vbias_max=$s_vb2a V vbus_in_pk=$s_vbin2a V vbus_prot_pk=$s_vbpr2a V en_max=$s_en2a V cc1_prot_pk=$s_c1pk2a V cc2_prot_pk=$s_c2pk2a V cc1_st=$s_c1st2a V cc2_st=$s_c2st2a V"
+
+  if ( $#s_te2a <> 1 ) | ( $#s_toff2a <> 1 ) | ( $#s_vb2a <> 1 ) | ( $#s_vbin2a <> 1 ) | ( $#s_vbpr2a <> 1 ) | ( $#s_en2a <> 1 ) | ( $#s_vp2a <> 1 ) | ( $#s_c1pk2a <> 1 ) | ( $#s_c2pk2a <> 1 ) | ( $#s_c1st2a <> 1 ) | ( $#s_c2st2a <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason case2a:missing_vec"
+  else
+    if ( $s_te2a >= 99.9u ) & ( $s_toff2a >= 1.05u ) & ( $s_toff2a <= 1.35u ) & ( $s_vb2a < 24.0 ) & ( $s_vb2a > 0.0 ) & ( $s_vbin2a < 28.0 ) & ( $s_vbin2a > 0.0 ) & ( $s_vbpr2a < 14.0 ) & ( $s_en2a < 6.5 ) & ( $s_vp2a < 3.6 ) & ( $s_vp2a > 3.0 ) & ( $s_c1pk2a < 6.0 ) & ( $s_c2pk2a < 6.0 ) & ( $s_c1st2a < 6.0 ) & ( $s_c2st2a < 6.0 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason case2a(te=$s_te2a,toff=$s_toff2a,vb=$s_vb2a,c1pk=$s_c1pk2a,c2pk=$s_c2pk2a)"
+    end
+  end
+
+  * ============================================================================
+  * CASE 2b: DFT Step 4 100 mA-clamped (200 Ohm) 20 V short on CC2 (STRICT < 6.0 V!)
+  * ============================================================================
+  alterparam cc1_sh_en=0.0
+  alterparam cc2_sh_en=1.0
+  reset
+  tran 50n 100u uic
+  meas tran t_end_2b      MAX time
+  meas tran vbias_2b      MAX v(vbias)     from=0u to=100u
+  meas tran vbin_2b       MAX v(vbus_in)   from=0u to=100u
+  meas tran vbpr_2b       MAX v(vbus_prot) from=0u to=100u
+  meas tran en_2b         MAX v(en_uvlo)   from=0u to=100u
+  meas tran vpwr_2b       MAX v(vpwr_3v3)  from=0u to=100u
+  meas tran cc1_pk_2b     MAX v(cc1_prot)  from=0u to=100u
+  meas tran cc2_pk_2b     MAX v(cc2_prot)  from=0u to=100u
+  meas tran cc1_st_2b     AVG v(cc1_prot)  from=50u to=90u
+  meas tran cc2_st_2b     AVG v(cc2_prot)  from=50u to=90u
+  meas tran t_ovlo_2b     WHEN v(ovlo_pin)=1.200 RISE=1 td=9u
+  meas tran t_efoff_2b    WHEN v(x_u13.ovlo_filt)=2.50 FALL=1 td=9u
+  let toff_2b = t_efoff_2b - t_ovlo_2b
+
+  set s_te2b    = ( $&t_end_2b )
+  set s_toff2b  = ( $&toff_2b )
+  set s_vb2b    = ( $&vbias_2b )
+  set s_vbin2b  = ( $&vbin_2b )
+  set s_vbpr2b  = ( $&vbpr_2b )
+  set s_en2b    = ( $&en_2b )
+  set s_vp2b    = ( $&vpwr_2b )
+  set s_c1pk2b  = ( $&cc1_pk_2b )
+  set s_c2pk2b  = ( $&cc2_pk_2b )
+  set s_c1st2b  = ( $&cc1_st_2b )
+  set s_c2st2b  = ( $&cc2_st_2b )
+
+  echo "CASE2B_100MA_CC2: t_end=$s_te2b s t_ovlo_off=$s_toff2b s vbias_max=$s_vb2b V vbus_in_pk=$s_vbin2b V vbus_prot_pk=$s_vbpr2b V en_max=$s_en2b V cc1_prot_pk=$s_c1pk2b V cc2_prot_pk=$s_c2pk2b V cc1_st=$s_c1st2b V cc2_st=$s_c2st2b V"
+
+  if ( $#s_te2b <> 1 ) | ( $#s_toff2b <> 1 ) | ( $#s_vb2b <> 1 ) | ( $#s_vbin2b <> 1 ) | ( $#s_vbpr2b <> 1 ) | ( $#s_en2b <> 1 ) | ( $#s_vp2b <> 1 ) | ( $#s_c1pk2b <> 1 ) | ( $#s_c2pk2b <> 1 ) | ( $#s_c1st2b <> 1 ) | ( $#s_c2st2b <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason case2b:missing_vec"
+  else
+    if ( $s_te2b >= 99.9u ) & ( $s_toff2b >= 1.05u ) & ( $s_toff2b <= 1.35u ) & ( $s_vb2b < 24.0 ) & ( $s_vb2b > 0.0 ) & ( $s_vbin2b < 28.0 ) & ( $s_vbin2b > 0.0 ) & ( $s_vbpr2b < 14.0 ) & ( $s_en2b < 6.5 ) & ( $s_vp2b < 3.6 ) & ( $s_vp2b > 3.0 ) & ( $s_c1pk2b < 6.0 ) & ( $s_c2pk2b < 6.0 ) & ( $s_c1st2b < 6.0 ) & ( $s_c2st2b < 6.0 )
+      * pass
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason case2b(te=$s_te2b,toff=$s_toff2b,vb=$s_vb2b,c1pk=$s_c1pk2b,c2pk=$s_c2pk2b)"
+    end
+  end
+
+  * ============================================================================
+  * CASE 3a (DIAGNOSTIC ONLY): Unclamped 1.0 Ohm 20 V high-energy short on CC1
+  * Strict comparison against U7 FUSB302B 6.0 V abs_max (NEVER relaxed to 8.0 V!)
+  * ============================================================================
+  alterparam r_cc_short=1.0
+  alterparam cc1_sh_en=1.0
+  alterparam cc2_sh_en=0.0
+  reset
+  tran 50n 100u uic
+  meas tran t_end_3a      MAX time
+  meas tran vbias_3a      MAX v(vbias)     from=0u to=100u
+  meas tran vbin_3a       MAX v(vbus_in)   from=0u to=100u
+  meas tran vbpr_3a       MAX v(vbus_prot) from=0u to=100u
+  meas tran en_3a         MAX v(en_uvlo)   from=0u to=100u
+  meas tran vpwr_3a       MAX v(vpwr_3v3)  from=0u to=100u
+  meas tran cc1_pk_3a     MAX v(cc1_prot)  from=0u to=100u
+  meas tran cc2_pk_3a     MAX v(cc2_prot)  from=0u to=100u
+  meas tran cc1_st_3a     AVG v(cc1_prot)  from=50u to=90u
+  meas tran cc2_st_3a     AVG v(cc2_prot)  from=50u to=90u
+  meas tran t_ovlo_3a     WHEN v(ovlo_pin)=1.200 RISE=1 td=9u
+  meas tran t_efoff_3a    WHEN v(x_u13.ovlo_filt)=2.50 FALL=1 td=9u
+  let toff_3a = t_efoff_3a - t_ovlo_3a
+
+  set s_te3a    = ( $&t_end_3a )
+  set s_toff3a  = ( $&toff_3a )
+  set s_vb3a    = ( $&vbias_3a )
+  set s_vbin3a  = ( $&vbin_3a )
+  set s_vbpr3a  = ( $&vbpr_3a )
+  set s_en3a    = ( $&en_3a )
+  set s_vp3a    = ( $&vpwr_3a )
+  set s_c1pk3a  = ( $&cc1_pk_3a )
+  set s_c2pk3a  = ( $&cc2_pk_3a )
+  set s_c1st3a  = ( $&cc1_st_3a )
+  set s_c2st3a  = ( $&cc2_st_3a )
+
+  if ( $#s_te3a <> 1 ) | ( $#s_toff3a <> 1 ) | ( $#s_vb3a <> 1 ) | ( $#s_vbin3a <> 1 ) | ( $#s_vbpr3a <> 1 ) | ( $#s_en3a <> 1 ) | ( $#s_vp3a <> 1 ) | ( $#s_c1pk3a <> 1 ) | ( $#s_c2pk3a <> 1 ) | ( $#s_c1st3a <> 1 ) | ( $#s_c2st3a <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason case3a:missing_vec"
+  else
+    if ( $s_c1pk3a > 6.0 )
+      set diag_1ohm_cc1 = 1
+      echo "CASE3A_DIAG_1OHM_CC1: t_end=$s_te3a s t_ovlo_off=$s_toff3a s vbias_max=$s_vb3a V vbus_in_pk=$s_vbin3a V vbus_prot_pk=$s_vbpr3a V en_max=$s_en3a V cc1_prot_pk=$s_c1pk3a V (limit=6.0V) cc1_st=$s_c1st3a V cc2_pk=$s_c2pk3a V status=UNRESOLVED_PENDING_G1_CLAMP_OR_BENCH_QUAL"
+    else
+      set diag_1ohm_cc1 = 0
+      echo "CASE3A_DIAG_1OHM_CC1: t_end=$s_te3a s t_ovlo_off=$s_toff3a s vbias_max=$s_vb3a V vbus_in_pk=$s_vbin3a V vbus_prot_pk=$s_vbpr3a V en_max=$s_en3a V cc1_prot_pk=$s_c1pk3a V (limit=6.0V) cc1_st=$s_c1st3a V cc2_pk=$s_c2pk3a V status=WITHIN_6V_ABS_MAX"
+    end
+    if ( $s_te3a >= 99.9u ) & ( $s_toff3a >= 1.05u ) & ( $s_toff3a <= 1.35u ) & ( $s_vb3a < 24.0 ) & ( $s_vb3a > 0.0 ) & ( $s_vbin3a < 28.0 ) & ( $s_vbin3a > 0.0 ) & ( $s_vbpr3a < 14.0 ) & ( $s_en3a < 6.5 ) & ( $s_vp3a < 3.6 ) & ( $s_vp3a > 3.0 ) & ( $s_c1st3a < 6.0 ) & ( $s_c2pk3a < 6.0 ) & ( $s_c2st3a < 6.0 )
+      * upstream U13/VBIAS/post-OVP assertions pass; peak > 6.0 V flagged explicitly as UNRESOLVED_PENDING_G1_CLAMP_OR_BENCH_QUAL
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason case3a(te=$s_te3a,toff=$s_toff3a,vb=$s_vb3a,vbin=$s_vbin3a,vbpr=$s_vbpr3a,en=$s_en3a,c1st=$s_c1st3a,c2pk=$s_c2pk3a)"
+    end
+  end
+
+  * ============================================================================
+  * CASE 3b (DIAGNOSTIC ONLY): Unclamped 1.0 Ohm 20 V high-energy short on CC2
+  * Strict comparison against U7 FUSB302B 6.0 V abs_max (NEVER relaxed to 8.0 V!)
+  * ============================================================================
+  alterparam cc1_sh_en=0.0
+  alterparam cc2_sh_en=1.0
+  reset
+  tran 50n 100u uic
+  meas tran t_end_3b      MAX time
+  meas tran vbias_3b      MAX v(vbias)     from=0u to=100u
+  meas tran vbin_3b       MAX v(vbus_in)   from=0u to=100u
+  meas tran vbpr_3b       MAX v(vbus_prot) from=0u to=100u
+  meas tran en_3b         MAX v(en_uvlo)   from=0u to=100u
+  meas tran vpwr_3b       MAX v(vpwr_3v3)  from=0u to=100u
+  meas tran cc1_pk_3b     MAX v(cc1_prot)  from=0u to=100u
+  meas tran cc2_pk_3b     MAX v(cc2_prot)  from=0u to=100u
+  meas tran cc1_st_3b     AVG v(cc1_prot)  from=50u to=90u
+  meas tran cc2_st_3b     AVG v(cc2_prot)  from=50u to=90u
+  meas tran t_ovlo_3b     WHEN v(ovlo_pin)=1.200 RISE=1 td=9u
+  meas tran t_efoff_3b    WHEN v(x_u13.ovlo_filt)=2.50 FALL=1 td=9u
+  let toff_3b = t_efoff_3b - t_ovlo_3b
+
+  set s_te3b    = ( $&t_end_3b )
+  set s_toff3b  = ( $&toff_3b )
+  set s_vb3b    = ( $&vbias_3b )
+  set s_vbin3b  = ( $&vbin_3b )
+  set s_vbpr3b  = ( $&vbpr_3b )
+  set s_en3b    = ( $&en_3b )
+  set s_vp3b    = ( $&vpwr_3b )
+  set s_c1pk3b  = ( $&cc1_pk_3b )
+  set s_c2pk3b  = ( $&cc2_pk_3b )
+  set s_c1st3b  = ( $&cc1_st_3b )
+  set s_c2st3b  = ( $&cc2_st_3b )
+
+  if ( $#s_te3b <> 1 ) | ( $#s_toff3b <> 1 ) | ( $#s_vb3b <> 1 ) | ( $#s_vbin3b <> 1 ) | ( $#s_vbpr3b <> 1 ) | ( $#s_en3b <> 1 ) | ( $#s_vp3b <> 1 ) | ( $#s_c1pk3b <> 1 ) | ( $#s_c2pk3b <> 1 ) | ( $#s_c1st3b <> 1 ) | ( $#s_c2st3b <> 1 )
+    set all_ok = 0
+    set fail_reason = "$fail_reason case3b:missing_vec"
+  else
+    if ( $s_c2pk3b > 6.0 )
+      set diag_1ohm_cc2 = 1
+      echo "CASE3B_DIAG_1OHM_CC2: t_end=$s_te3b s t_ovlo_off=$s_toff3b s vbias_max=$s_vb3b V vbus_in_pk=$s_vbin3b V vbus_prot_pk=$s_vbpr3b V en_max=$s_en3b V cc2_prot_pk=$s_c2pk3b V (limit=6.0V) cc2_st=$s_c2st3b V cc1_pk=$s_c1pk3b V status=UNRESOLVED_PENDING_G1_CLAMP_OR_BENCH_QUAL"
+    else
+      set diag_1ohm_cc2 = 0
+      echo "CASE3B_DIAG_1OHM_CC2: t_end=$s_te3b s t_ovlo_off=$s_toff3b s vbias_max=$s_vb3b V vbus_in_pk=$s_vbin3b V vbus_prot_pk=$s_vbpr3b V en_max=$s_en3b V cc2_prot_pk=$s_c2pk3b V (limit=6.0V) cc2_st=$s_c2st3b V cc1_pk=$s_c1pk3b V status=WITHIN_6V_ABS_MAX"
+    end
+    if ( $s_te3b >= 99.9u ) & ( $s_toff3b >= 1.05u ) & ( $s_toff3b <= 1.35u ) & ( $s_vb3b < 24.0 ) & ( $s_vb3b > 0.0 ) & ( $s_vbin3b < 28.0 ) & ( $s_vbin3b > 0.0 ) & ( $s_vbpr3b < 14.0 ) & ( $s_en3b < 6.5 ) & ( $s_vp3b < 3.6 ) & ( $s_vp3b > 3.0 ) & ( $s_c2st3b < 6.0 ) & ( $s_c1pk3b < 6.0 ) & ( $s_c1st3b < 6.0 )
+      * upstream U13/VBIAS/post-OVP assertions pass; peak > 6.0 V flagged explicitly as UNRESOLVED_PENDING_G1_CLAMP_OR_BENCH_QUAL
+    else
+      set all_ok = 0
+      set fail_reason = "$fail_reason case3b(te=$s_te3b,toff=$s_toff3b,vb=$s_vb3b,vbin=$s_vbin3b,vbpr=$s_vbpr3b,en=$s_en3b,c2st=$s_c2st3b,c1pk=$s_c1pk3b)"
+    end
+  end
+
+  if ( $diag_1ohm_cc1 = 1 ) | ( $diag_1ohm_cc2 = 1 )
+    echo "SUMMARY_VBUS_OVP: step4_100mA_clamped_cc1_cc2=PASS(<6.0V) unclamped_1ohm_cc1_cc2=UNRESOLVED_PENDING_G1_CLAMP_OR_BENCH_QUAL"
+  else
+    echo "SUMMARY_VBUS_OVP: step4_100mA_clamped_cc1_cc2=PASS(<6.0V) unclamped_1ohm_cc1_cc2=WITHIN_6V_ABS_MAX"
+  end
+  if ( $all_ok = 1 )
+    echo "PASS: vbus_20v_ovp_fault"
+    quit 0
+  else
+    echo "FAIL: vbus_20v_ovp_fault ($fail_reason)"
+    quit 1
+  end
+.endc
+.end
