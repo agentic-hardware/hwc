@@ -152,7 +152,7 @@ io_voltage_v = 1.8
 [[controller_config.signals]]
 signal = "bb_pwr_good_sw"
 pin = "PA12"
-net = "BB_PWR_GOOD_SW"
+net = "EC_BB_PWR_GOOD_SW"
 io_voltage_v = 1.8
 exti = true
 

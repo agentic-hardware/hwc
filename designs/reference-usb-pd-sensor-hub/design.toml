@@ -158,6 +158,24 @@ net = "HUB_USB_DATA_EN"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
+signal = "usb_dm"
+pin = "PA11"
+net = "HUB_USB2_DM"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "usb_dp"
+pin = "PA12"
+net = "HUB_USB2_DP"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
+signal = "swo"
+pin = "PB3"
+net = "HUB_SWO"
+io_voltage_v = 1.8
+
+[[controller_config.signals]]
 signal = "usb_phy_en"
 pin = "PB1"
 net = "HUB_USB_PHY_EN"
@@ -934,11 +952,11 @@ pins = { "1" = "U12_COMP_RC", "2" = "GND" }
 
 [[instances]]
 refdes = "C17"
-mpn = "GRM1555C1H101JA01D"
+mpn = "GRM1555C1H391JA01D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
-description = "U12 C_HF"
+description = "U12 C_HF (390 pF C0G, inside 200-1000 pF compensation window)"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_COMP", "2" = "GND" }
 

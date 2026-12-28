@@ -7,7 +7,7 @@ role = "ac_coupling_cap"
 domain = "dom_ec"
 sheet = "som_modem_audio"
 unit_cost_usd = 0.02
-pins = { "1" = "AP_USB3_TXP", "2" = "AP_USB3_TXP_C" }
+pins = { "1" = "BB_USB3_RXP_C", "2" = "BB_USB3_RXP" }
 
 [[instances]]
 refdes = "C207"
@@ -16,7 +16,7 @@ role = "ac_coupling_cap"
 domain = "dom_ec"
 sheet = "som_modem_audio"
 unit_cost_usd = 0.02
-pins = { "1" = "AP_USB3_TXN", "2" = "AP_USB3_TXN_C" }
+pins = { "1" = "BB_USB3_RXN_C", "2" = "BB_USB3_RXN" }
 
 [[instances]]
 refdes = "C208"
@@ -646,21 +646,21 @@ pins = { "1" = "VCC_1V8_S0", "2" = "AP_CAM_SDA" }
 
 [[instances]]
 refdes = "R295"
-mpn = "CRCW0402100KFKED"
+mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
-description = "Holds the SW2 pole low during break-before-make travel"
+description = "10 kOhm pull-down holding SW2 pole low during break-before-make travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW2_WIFI_EN", "2" = "GND" }
 
 [[instances]]
 refdes = "R296"
-mpn = "CRCW040210K0FKED"
+mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
-description = "MCU sense only: the controller cannot override SW2"
+description = "100 kOhm MCU sense resistor: <= 0.16 V at SW2 pole even if GPIO drives high mid-travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW2_WIFI_EN", "2" = "EC_KILL_SW_WIFI" }
 
@@ -676,31 +676,31 @@ pins = { "1" = "SW4_CAM_EN", "2" = "GND" }
 
 [[instances]]
 refdes = "R298"
-mpn = "CRCW040210K0FKED"
+mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
-description = "MCU sense only: the controller cannot override SW4"
+description = "100 kOhm MCU sense resistor: <= 0.26 V at SW4 pole even if GPIO drives high mid-travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW4_CAM_EN", "2" = "EC_KILL_SW_CAM" }
 
 [[instances]]
 refdes = "R299"
-mpn = "CRCW0402100KFKED"
+mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
-description = "Holds the SW5 pole low during break-before-make travel"
+description = "10 kOhm pull-down holding SW5 pole low during break-before-make travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW5_GNSS_EN", "2" = "GND" }
 
 [[instances]]
 refdes = "R300"
-mpn = "CRCW040210K0FKED"
+mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
-description = "MCU sense only: the controller cannot override SW5"
+description = "100 kOhm MCU sense resistor: <= 0.16 V at SW5 pole even if GPIO drives high mid-travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW5_GNSS_EN", "2" = "EC_KILL_SW_GNSS" }
 
@@ -1031,8 +1031,8 @@ nc_pins = ["12", "13", "14", "15"]
 [instances.pins]
 "1" = "VDD_3V3_AON"
 "2" = "BB_USB3_OE_N"
-"3" = "AP_USB3_TXP_C"
-"4" = "AP_USB3_TXN_C"
+"3" = "AP_USB3_TXP"
+"4" = "AP_USB3_TXN"
 "5" = "GND"
 "6" = "VDD_3V3_AON"
 "7" = "AP_USB3_RXP_C"
@@ -1042,8 +1042,8 @@ nc_pins = ["12", "13", "14", "15"]
 "11" = "GND"
 "16" = "BB_USB3_TXN"
 "17" = "BB_USB3_TXP"
-"18" = "BB_USB3_RXN"
-"19" = "BB_USB3_RXP"
+"18" = "BB_USB3_RXN_C"
+"19" = "BB_USB3_RXP_C"
 "20" = "GND"
 "21" = "GND"
 

@@ -3,12 +3,12 @@
 #define HWC_HUB_BOARD_PINS_H_
 
 #define HUB_DESIGN_ID "reference-usb-pd-sensor-hub"
-#define HUB_DESIGN_SHA256 "0bd6fe8f2ce33bf734ea1da0db6c1a1b4b029483b3bb134a1cf9c9ac01331985"
+#define HUB_DESIGN_SHA256 "1a1aea5cbdecdef7e261f78ff2fa9a1c183d9f92d78785d76524bda8bf74a159"
 #define HUB_MCU_MPN "STM32U575RIT6"
 #define HUB_HOST_I2C_BUS "i2c3"
 #define HUB_LOW_POWER_MODE "STOP2"
 #define HUB_IWDG_TIMEOUT_MS 2000U
-#define HUB_SIGNAL_COUNT 18U
+#define HUB_SIGNAL_COUNT 21U
 #define HUB_PIN_CC_FLT_N "PB2"
 #define HUB_PIN_FUSB_INT_N "PC4"
 #define HUB_PIN_I2C1_SCL "PB6"
@@ -22,9 +22,12 @@
 #define HUB_PIN_PG_3V3 "PC6"
 #define HUB_PIN_PG_VSYS "PC7"
 #define HUB_PIN_SENSOR_PWR_EN "PB0"
+#define HUB_PIN_SWO "PB3"
 #define HUB_PIN_USART1_RX "PA10"
 #define HUB_PIN_USART1_TX "PA9"
 #define HUB_PIN_USB_DATA_EN "PA8"
+#define HUB_PIN_USB_DM "PA11"
+#define HUB_PIN_USB_DP "PA12"
 #define HUB_PIN_USB_PHY_EN "PB1"
 #define HUB_PIN_VBUS_FLT_N "PA3"
 #define HUB_EXTI_COUNT 7U

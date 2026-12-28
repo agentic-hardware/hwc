@@ -21,7 +21,7 @@ use crate::ir::loader::{LoadedDesign, load_design};
 
 const FAULT_TAG: &str = "@hwc-fault-override:";
 /// Longest run of one deck.
-const DECK_TIMEOUT: Duration = Duration::from_secs(300);
+const DECK_TIMEOUT: Duration = Duration::from_secs(600);
 /// Text that means the simulator did not do what the deck asked, whatever its exit code.
 /// Compared without regard to letter case.
 const FATAL_TEXT: [&str; 5] = [

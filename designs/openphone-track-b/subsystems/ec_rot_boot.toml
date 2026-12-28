@@ -415,7 +415,7 @@ nc_pins = [
 "67" = "EC_USB_DATA_GATE_EN"
 "68" = "EC_USART1_TX"
 "69" = "EC_USART1_RX"
-"71" = "BB_PWR_GOOD_SW"
+"71" = "EC_BB_PWR_GOOD_SW"
 "72" = "EC_SWDIO"
 "73" = "1V8_AON"
 "74" = "GND"
@@ -624,6 +624,26 @@ props = { leakage_ua = 2.0 }
 "4" = "U71_CT"
 "5" = "VDD_3V3_ROT"
 "6" = "VDD_3V3_ROT"
+
+[[instances]]
+refdes = "R301"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+description = "10 kOhm MCU sense isolation between BB_PWR_GOOD_SW and EC PA12"
+unit_cost_usd = 0.02
+pins = { "1" = "BB_PWR_GOOD_SW", "2" = "EC_BB_PWR_GOOD_SW" }
+
+[[instances]]
+refdes = "R302"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+description = "10 kOhm fail-closed pull-down keeping U71 off while EC is in reset"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_ROT_PWR_EN", "2" = "GND" }
 
 [[instances]]
 refdes = "Y1"
