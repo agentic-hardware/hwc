@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware design workbench</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316181D' stroke-width='1.5'%3E%3Crect x='6' y='6' width='12' height='12'/%3E%3Cpath d='M9 6V3m6 3V3M9 21v-3m6 3v-3M6 9H3m3 6H3m18-6h-3m3 6h-3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/styles.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <nav id="products" class="products" aria-label="Products"></nav>
+  <div class="run">
+    <button id="chip" class="chip" type="button" aria-expanded="false" aria-controls="results" disabled>Not evaluated yet</button>
+    <button id="run" class="button primary" type="button">Run Live <code>hwc</code> Evaluation</button>
+  </div>
+</header>
+<section id="results" class="results" aria-label="Evaluation results" hidden></section>
+<div class="shell">
+  <nav id="sections" class="sections" aria-label="Sections" hidden></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<noscript><p>This page needs JavaScript.</p></noscript>
+</body>
+</html>

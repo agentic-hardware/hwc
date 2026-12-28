@@ -1,0 +1,1064 @@
+"use strict";
+/* Hardware design workbench. No dependencies. All page text is set as text nodes, never as HTML. */
+
+const PRODUCTS = [
+  ["compare", "Compare Products"],
+  ["openphone-track-b", "OpenPhone Track B"],
+  ["openphone-pocket-evt1", "OpenPhone Pocket EVT1"],
+  ["reference-usb-pd-sensor-hub", "Reference USB-PD Sensor Hub"],
+];
+const NAMES = Object.fromEntries(PRODUCTS);
+const SECTIONS = [
+  ["overview", "Overview & Checks", "list"],
+  ["schematics", "A3 Schematics", "sheet"],
+  ["power", "Power, Domains & Isolation", "power"],
+  ["bom", "BOM & Component Truth", "table"],
+  ["firmware", "Pinmux, SPICE & MCAD", "chip"],
+];
+const GATES = [
+  ["G0", "Architecture and check list frozen"],
+  ["G1", "Schematic rule checks and firmware builds"],
+  ["G2", "Board factory acceptance and test points"],
+  ["G3", "Layout and physics sign-off"],
+  ["G4", "Release pack and purchase approval"],
+];
+const CHECK_GROUPS = {
+  NET: "Netlist", PWR: "Power", SEC: "Security", KS: "Kill switches", FW: "Firmware", RF: "Radio", MEC: "Mechanics",
+  SPICE: "SPICE", BATT: "Battery safety", CAT: "Catalog", DFM: "Board manufacture", PD: "USB Power Delivery",
+  STR: "Structure", THM: "Thermal", ENV: "Envelope",
+};
+const OPENNESS = {
+  O0: "Open hardware, no closed firmware", O1: "Closed chip, public manual, open driver", O2: "Closed firmware file allowed",
+  O3: "Blocked", O4: "Blocked",
+};
+const BARRIERS = {
+  ovp: "Overvoltage", uvp: "Undervoltage", ocp: "Overcurrent", ntc_cutoff: "Hot battery charge cutoff",
+  secondary_protector: "Second battery protector", usb_pd_ovp_clamp: "USB overvoltage clamp",
+};
+const ICONS = {
+  check: "M3 8.5l3.2 3.2L13 5", x: "M4 4l8 8M12 4l-8 8", alert: "M8 2.5L14.5 13.5h-13zM8 6.5v3.5M8 11.9v.1",
+  clock: "M8 14A6 6 0 108 2a6 6 0 000 12zM8 5v3.2l2 1.3", minus: "M3.5 8h9", plus: "M3.5 8h9M8 3.5v9",
+  fit: "M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10", reset: "M3 8a5 5 0 105-5H4M6.2.8L4 3l2.2 2.2",
+  download: "M8 2v8M4.8 7L8 10.2 11.2 7M2.5 13.5h11", busy: "M8 2a6 6 0 106 6", up: "M4 10l4-4 4 4", down: "M4 6l4 4 4-4",
+  list: "M6 4h8M6 8h8M6 12h8M2.5 4h.1M2.5 8h.1M2.5 12h.1", sheet: "M2 3h12v10H2zM5 6h3v4H5zM8 8h3.5",
+  power: "M9 1.8L3.5 9H8l-1 5.2L12.5 7H8z", table: "M2 3h12v10H2zM2 6.4h12M2 9.7h12M6 3v10",
+  chip: "M4.5 4.5h7v7h-7zM6.5 4.5v-2M9.5 4.5v-2M6.5 13.5v-2M9.5 13.5v-2M4.5 6.5h-2M4.5 9.5h-2M13.5 6.5h-2M13.5 9.5h-2",
+};
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/* DOM helpers */
+function put(el, props, kids) {
+  for (const [key, value] of Object.entries(props || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key.startsWith("on")) el.addEventListener(key.slice(2), value);
+    else if (key === "style") Object.entries(value).forEach(([k, v]) => el.style.setProperty(k, v));
+    else el.setAttribute(key, value === true ? "" : value);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid !== null && kid !== undefined && kid !== false) el.append(kid);
+  return el;
+}
+const h = (tag, props, ...kids) => put(document.createElement(tag), props, kids);
+const s = (tag, props, ...kids) => put(document.createElementNS(SVG_NS, tag), props, kids);
+const $ = (id) => document.getElementById(id);
+const icon = (name) => s("svg", { class: "icon", viewBox: "0 0 16 16", "aria-hidden": "true" }, s("path", { d: ICONS[name] }));
+const fmt = (v, digits = 2) => (v === null || v === undefined ? "" : Number(v).toLocaleString("en-US", { maximumFractionDigits: digits }));
+const usd = (v) => `$${Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+const total2 = (v) => `$${Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const words = (v) => String(v ?? "").replaceAll("_", " ");
+const unit = (u) => (u === "degC" ? "\u00b0C" : u);
+const byNatural = (a, b) => String(a ?? "").localeCompare(String(b ?? ""), "en", { numeric: true });
+const say = (text) => { $("live").textContent = text; };
+
+const STATUS = { passed: ["pass", "check", "Passed"], failed: ["fault", "x", "Failed"], waived: ["warn", "alert", "Waived"], unknown: ["warn", "alert", "Unknown"] };
+function mark(kind, text) {
+  const name = { pass: "check", warn: "alert", fault: "x", none: "minus", pending: "clock" }[kind];
+  return h("span", { class: kind === "pending" ? "warn" : kind }, icon(name), text);
+}
+const yesNo = (v) => (v ? "Yes" : "No");
+function notice(kind, ...kids) {
+  return h("div", { class: `notice is-${kind}`, role: kind === "fault" ? "alert" : null }, mark(kind, ""), h("div", null, ...kids));
+}
+const block = (title, lead, ...kids) => h("section", { class: "block" }, h("h2", null, title), lead && h("p", { class: "lead" }, lead), ...kids);
+const facts = (rows) => h("dl", { class: "facts" }, rows.filter((r) => r[1] !== null && r[1] !== undefined && r[1] !== "")
+  .map(([k, v]) => [h("dt", null, k), h("dd", null, v)]));
+
+/** Table from column specs: {label, cell(row), num, mono, sort(row)}. */
+function table(columns, rows, { caption, tall, empty, onrow, selected, cls } = {}) {
+  let order = null;
+  const body = h("tbody");
+  const draw = () => {
+    const list = order ? [...rows].sort((a, b) => {
+      const [x, y] = [order.col.sort(a), order.col.sort(b)];
+      return (typeof x === "number" && typeof y === "number" ? x - y : byNatural(x, y)) * order.dir;
+    }) : rows;
+    body.replaceChildren(...list.map((row) => {
+      const tr = h("tr", { class: onrow && "is-link", "aria-selected": selected && String(selected(row)) },
+        columns.map((c, i) => h(i === 0 ? "th" : "td", { scope: i === 0 && "row", class: [c.num && "num", c.mono && "mono"].filter(Boolean).join(" ") || null }, c.cell(row))));
+      if (onrow) tr.addEventListener("click", (e) => { if (!e.target.closest("button,a")) onrow(row, tr); });
+      return tr;
+    }));
+    if (!list.length) body.append(h("tr", null, h("td", { colspan: columns.length, class: "empty" }, empty || "Nothing to show.")));
+  };
+  const heads = columns.map((c) => {
+    const th = h("th", { scope: "col", class: c.num && "num" });
+    if (!c.sort) { th.append(c.label); return th; }
+    const arrow = h("span");
+    th.append(h("button", { class: "sort", type: "button", onclick: () => {
+      order = { col: c, dir: order?.col === c ? -order.dir : 1 };
+      heads.forEach((other) => { other.removeAttribute("aria-sort"); other.querySelector(".sort span")?.replaceChildren(); });
+      th.setAttribute("aria-sort", order.dir > 0 ? "ascending" : "descending");
+      arrow.replaceChildren(icon(order.dir > 0 ? "up" : "down"));
+      draw();
+    } }, c.label, arrow));
+    return th;
+  });
+  draw();
+  const box = h("div", { class: `scroll${tall ? " tall" : ""}`, tabindex: "0", role: "region", "aria-label": caption },
+    h("table", { class: cls }, h("thead", null, h("tr", null, heads)), body));
+  box.setRows = (next) => { rows = next; draw(); };
+  return box;
+}
+
+function tabs(label, items, current, onpick) {
+  const buttons = items.map(([id, text, count]) => h("button", {
+    type: "button", role: "tab", "aria-selected": String(id === current), tabindex: id === current ? "0" : "-1", "data-tab": id,
+    onclick: () => { bar.select(id); onpick(id); },
+  }, text, count !== undefined && h("span", { class: "count" }, ` ${count}`)));
+  const bar = h("div", { class: "tabs", role: "tablist", "aria-label": label, onkeydown: (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    const next = buttons[(buttons.indexOf(document.activeElement) + step + buttons.length) % buttons.length];
+    next.focus(); next.click(); e.preventDefault();
+  } }, buttons);
+  bar.select = (id) => buttons.forEach((b) => {
+    b.setAttribute("aria-selected", String(b.dataset.tab === id));
+    b.tabIndex = b.dataset.tab === id ? 0 : -1;
+  });
+  return bar;
+}
+function choose(label, options, value, onchange) {
+  return h("label", { class: "field" }, label, h("select", { onchange: (e) => onchange(e.target.value) },
+    options.map(([v, text]) => h("option", { value: v, selected: v === value }, text))));
+}
+
+/* Data */
+const cache = new Map();
+async function request(url, options) {
+  let response;
+  try { response = await fetch(url, options); } catch { throw new Error("The workbench server does not answer. Start it with `make serve`, then try again."); }
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error || `The server answered with status ${response.status}.`);
+  }
+  return response;
+}
+async function getJson(url) {
+  if (!cache.has(url)) cache.set(url, request(url).then((r) => r.json()).catch((e) => { cache.delete(url); throw e; }));
+  return cache.get(url);
+}
+const artifactUrl = (slug, path, extra = "") => `/api/design/${slug}/artifact/${path.split("/").map(encodeURIComponent).join("/")}${extra}`;
+
+/* Routing: #/<product>/<section>/<detail>?net=..&part=.. */
+function route() {
+  const [path, query] = location.hash.replace(/^#\/?/, "").split("?");
+  const [view, section, detail] = path.split("/").map(decodeURIComponent);
+  const known = NAMES[view] ? view : "compare";
+  return { view: known, section: SECTIONS.some((x) => x[0] === section) ? section : "overview", detail: detail || "", params: new URLSearchParams(query || "") };
+}
+function href(view, section, detail, params) {
+  if (view === "compare") return "#/compare";
+  const query = new URLSearchParams(Object.entries(params || {}).filter(([, v]) => v)).toString();
+  return `#/${view}/${section || "overview"}${detail ? `/${encodeURIComponent(detail)}` : ""}${query ? `?${query}` : ""}`;
+}
+let drawing = 0;
+let cleanup = null;
+async function render() {
+  const r = route();
+  const turn = ++drawing;
+  cleanup?.(); cleanup = null;
+  $("products").replaceChildren(...PRODUCTS.map(([id, name]) => h("a", { href: href(id, r.view === "compare" ? "overview" : r.section), "aria-current": id === r.view && "page" }, name)));
+  $("sections").hidden = r.view === "compare";
+  $("sections").replaceChildren(...(r.view === "compare" ? [] : SECTIONS.map(([id, name, glyph]) =>
+    h("a", { href: href(r.view, id), "aria-current": id === r.section && "page" }, icon(glyph), name))));
+  document.title = `${NAMES[r.view]} | Hardware design workbench`;
+  showChip(r.view);
+  const main = $("main");
+  main.replaceChildren(h("div", { class: "skeleton", "aria-label": "Loading" }, [40, 72, 65, 80, 58, 76].map((w) => h("i", { style: { width: `${w}%` } }))));
+  try {
+    const data = await getJson(r.view === "compare" ? "/api/designs" : `/api/design/${r.view}`);
+    if (turn !== drawing) return;
+    const page = r.view === "compare" ? comparePage(data) : { overview, schematics, power, bom, firmware }[r.section](data, r);
+    main.replaceChildren(...[page].flat(Infinity).filter(Boolean));
+    main.scrollTop = 0;
+    main.dispatchEvent(new Event("shown"));
+  } catch (error) {
+    if (turn !== drawing) return;
+    main.replaceChildren(h("h1", null, "This page could not be loaded"),
+      notice("fault", h("p", null, error.message), h("button", { class: "button", type: "button", onclick: render }, icon("reset"), "Try again")));
+  }
+}
+const title = (d, text, lead) => [h("h1", null, text), h("p", { class: "lead" }, lead),
+  d.artifacts_stale && notice("warn", "The files in ", h("code", null, `build/${d.slug}`), " are older than the design. Run ", h("code", null, "make emit"), " to update them.")];
+
+/* Compare */
+function comparePage(data) {
+  const slugs = data.designs.map((d) => d.slug);
+  const value = (v) => (v === null || v === undefined ? h("span", { class: "muted" }, "None") : Array.isArray(v) ? (v.length ? v.map((x) => h("div", null, x)) : h("span", { class: "muted" }, "None")) : String(v));
+  const has = (v) => !(v === null || v === undefined || v === 0 || (Array.isArray(v) && !v.length));
+  const labelOf = (row) => (/^[a-z_.]+$/.test(row.label) ? h("code", null, row.label) : row.label);
+  const grid = (rows, caption, sections) => {
+    let last = null;
+    return h("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": caption }, h("table", { class: "matrix" },
+      h("thead", null, h("tr", null, h("th", { scope: "col" }, "Property"), slugs.map((x) => h("th", { scope: "col" }, h("a", { href: href(x, "overview") }, NAMES[x]))))),
+      h("tbody", null, rows.map((row) => {
+        const lead = sections && row.section !== last && h("tr", { class: "group" }, h("th", { colspan: slugs.length + 1, scope: "colgroup" }, row.section));
+        last = row.section;
+        return [lead, h("tr", null, h("th", { scope: "row" }, labelOf(row)), slugs.map((x) => h("td", null, value(row.values[x]))))];
+      }))));
+  };
+  const partial = data.matrix.filter((row) => /kill.switch/.test(row.label)
+    || (["Power", "Security", "Function"].includes(row.section) && slugs.some((x) => has(row.values[x])) && slugs.some((x) => !has(row.values[x]))));
+  const sets = new Map();
+  data.families.forEach((f) => { const key = f.in.join("|"); sets.set(key, [...(sets.get(key) || []), f.id]); });
+  const groups = [...sets].sort((a, b) => b[0].split("|").length - a[0].split("|").length || b[1].length - a[1].length);
+  const allG0 = data.designs.every((d) => d.denominator_ok && d.gate === "G0");
+  const noOrders = data.designs.every((d) => d.po_status === "ZERO_POS_PLACED");
+  const a = data.track_a;
+  return [
+    h("h1", null, "Compare products"),
+    h("p", { class: "lead" }, "Three designs, checked by the same compiler. The values come from the design files in this repository."),
+    gateStrip(allG0, "All design checks pass", noOrders),
+    block("Side by side", null, grid(data.matrix, "Product comparison", true),
+      h("p", { class: "lead" }, "The listed parts total covers only the parts that each design file lists. Plug-in modules, such as the Track B compute module, are not in it.")),
+    partial.length && block("Product-specific features", "These differ between products. The compiler applies the related checks only when a design declares the feature.", grid(partial, "Product-specific features")),
+    block("Shared and product-specific checks", h("span", null, "Invariant ", h("code", null, "INV-3"), " requires the compiler to work across unlike products. Each check family below ran on the products named in its row."),
+      table([
+        { label: "Runs on", cell: ([key]) => (key.split("|").length === slugs.length ? "All products" : key.split("|").map((x) => h("div", null, NAMES[x] || "None"))) },
+        { label: "Families", num: true, cell: ([, ids]) => ids.length },
+        { label: "Check families", cell: ([, ids]) => h("ul", { class: "names mono" }, ids.map((id) => h("li", null, id))) },
+      ], groups, { caption: "Shared and product-specific checks", cls: "families" })),
+    a && block("Track A evaluation board", null, h("p", { class: "lead" }, `Track A buys a ready-made module for early software and power tests: ${a.selected_som.vendor} ${a.selected_som.model} (${a.selected_som.soc}, ${a.selected_som.ram_gb} GB). It has no board design to browse. Status: ${words(a.status).toLowerCase()}. ${words(a.po_status).toLowerCase().replace(/^z/, "Z").replace("pos", "purchase orders")}.`),
+      h("p", { class: "lead" }, a.trust_scope_limit.reason)),
+  ];
+}
+function gateStrip(passed, note, noOrders) {
+  return [
+    h("ol", { class: "gates" }, GATES.map(([id, text], i) => h("li", null,
+      h("strong", null, id, i === 0 ? (passed ? mark("pass", "Verified") : mark("fault", "Not verified")) : mark("pending", "Pending")),
+      h("p", null, i === 0 ? note : text)))),
+    noOrders ? notice("none", h("strong", null, "ZERO POs PLACED."), " No purchase order is allowed until gate G4 is cleared.")
+      : notice("warn", "At least one design does not state that zero purchase orders are placed. Check ", h("code", null, "po_status"), "."),
+  ];
+}
+
+/* Overview */
+function overview(d) {
+  const dn = d.denominator;
+  const sum = dn.summary;
+  const passed = sum.passed_count ?? 0;
+  const pcb = d.stackup;
+  const mech = d.mechanics;
+  return [
+    ...title(d, NAMES[d.slug], h("span", null, `${d.manifest.mode === "envelope" ? "Envelope" : "Full netlist"} design, revision ${d.manifest.revision}. Trust scope: `, h("code", null, d.manifest.trust_scope), ".")),
+    gateStrip(dn.ok && d.manifest.gate_id === "G0", `${passed} of ${sum.required_count ?? 0} design checks pass`, d.manifest.po_status === "ZERO_POS_PLACED"),
+    checksBlock(d),
+    h("div", { class: "columns" },
+      pcb && block("PCB stack", `${pcb.layer_count} layers, ${pcb.stackup_code}. Thickness is to scale.`, stackupDrawing(pcb), h("div", { class: "pad" }, facts([
+        ["Laminate", pcb.laminate], ["Finished thickness", `${pcb.nominal_thickness_mm} mm \u00b1${pcb.tolerance_pct}%`], ["Flammability", pcb.ul94_rating],
+        ["Minimum trace / space", `${pcb.min_trace_um} / ${pcb.min_space_um} \u00b5m`], ["Minimum drill", `${pcb.min_drill_mm} mm`], ["Microvias", pcb.microvias_allowed ? "Allowed" : "Not allowed"],
+        ["Controlled impedance", (pcb.impedances || []).map((z) => h("div", null, `${z.target_ohm} \u03a9 ${words(z.mode)}, ${z.trace_width_mm} mm trace${z.gap_mm ? `, ${z.gap_mm} mm gap` : ""}`))],
+      ]))),
+      mech && h("div", null, heightBlock(mech), thermalBlock(mech))),
+    d.rf_chains.length > 0 && radioBlock(d),
+  ];
+}
+function checksBlock(d) {
+  const dn = d.denominator;
+  if (dn.error) return block("Design checks", null, notice("fault", `The checks are not available. ${dn.error}`, h("p", null, "Run ", h("code", null, "make build"), ", then reload this page.")));
+  const count = {};
+  dn.checks.forEach((c) => { count[c.group] = (count[c.group] || 0) + 1; });
+  const order = Object.keys(CHECK_GROUPS);
+  const groups = Object.keys(count).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const checks = [...dn.checks].sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || byNatural(a.id, b.id));
+  const state = { text: "", group: "", status: "" };
+  const list = table([
+    { label: "Check", mono: true, sort: (c) => c.id, cell: (c) => h("code", null, c.id) },
+    { label: "Area", sort: (c) => c.group, cell: (c) => CHECK_GROUPS[c.group] || c.group },
+    { label: "Result", sort: (c) => c.status, cell: (c) => { const [cls, , text] = STATUS[c.status]; return mark(cls, text); } },
+  ], checks, { caption: "Design checks", tall: true, empty: "No check matches these filters." });
+  const shown = h("span", { class: "muted" });
+  const update = () => {
+    const rows = checks.filter((c) => (!state.group || c.group === state.group) && (!state.status || c.status === state.status) && c.id.toLowerCase().includes(state.text));
+    list.setRows(rows);
+    shown.textContent = `${rows.length} of ${checks.length} checks`;
+  };
+  update();
+  return block("Design checks", h("span", null, "Every check that ", h("code", null, "hwc check"), " requires for this design. Source: ", h("code", null, dn.source), "."),
+    h("div", { class: "tools" },
+      h("input", { type: "search", placeholder: "Search checks", "aria-label": "Search checks", oninput: (e) => { state.text = e.target.value.trim().toLowerCase(); update(); } }),
+      choose("Area", [["", `All areas (${checks.length})`], ...groups.map((g) => [g, `${CHECK_GROUPS[g] || g}, ${g}-* (${count[g]})`])], "", (v) => { state.group = v; update(); }),
+      choose("Result", [["", "All results"], ...Object.entries(STATUS).map(([k, v]) => [k, v[2]])], "", (v) => { state.status = v; update(); }), shown),
+    list);
+}
+function stackupDrawing(pcb) {
+  const OZ = 0.0348;
+  const kinds = { signal: ["#B98546", "Signal"], plane_gnd: ["#5B626E", "Ground"], plane_power: ["#8C4A2F", "Power"] };
+  const mask = (pcb.mask_allowance_mm || [0])[0] / 2;
+  let z = mask;
+  const layers = pcb.layers.map((l) => {
+    const top = z + l.dielectric_above_mm;
+    z = top + l.copper_oz * OZ;
+    return { ...l, top, thick: l.copper_oz * OZ };
+  });
+  const total = z + mask;
+  const [height, y0, x0, w] = [330, 14, 10, 190];
+  const k = height / total;
+  let lastY = -99;
+  const rows = layers.map((l) => {
+    const y = y0 + l.top * k;
+    const mid = y + (l.thick * k) / 2;
+    const ty = Math.max(mid, lastY + 19);
+    lastY = ty;
+    const [fill, kind] = kinds[l.kind] || ["#8A8578", words(l.kind)];
+    return [s("rect", { x: x0, y, width: w, height: Math.max(l.thick * k, 1.5), fill }),
+      s("path", { class: "lead-line", d: `M${x0 + w} ${mid}L${x0 + w + 14} ${mid}L${x0 + w + 26} ${ty}H${x0 + w + 34}` }),
+      s("text", { x: x0 + w + 40, y: ty + 4, class: "tm" }, l.name), s("text", { x: x0 + w + 160, y: ty + 4, class: "t2" }, kind),
+      s("text", { x: x0 + w + 282, y: ty + 4, class: "t2", "text-anchor": "end" }, `${l.copper_oz} oz`)];
+  });
+  return h("div", { class: "scroll pad" }, s("svg", { class: "drawing", width: 500, height: height + 28, viewBox: `0 0 500 ${height + 28}`, role: "img", "aria-label": `Cross-section of ${pcb.layer_count} copper layers` },
+    s("rect", { x: x0, y: y0, width: w, height, fill: "#E9E2CE" }),
+    s("rect", { x: x0, y: y0, width: w, height: Math.max(mask * k, 1.5), fill: "#4F7A5E" }), s("rect", { x: x0, y: y0 + height - Math.max(mask * k, 1.5), width: w, height: Math.max(mask * k, 1.5), fill: "#4F7A5E" }), rows));
+}
+function heightBlock(mech) {
+  const top = Math.max(...mech.z_columns.map((c) => Math.max(c.worst_mm, c.limit_mm || 0)));
+  const pct = (v) => (v / top) * 470;
+  return block("Height", "Each bar is one stack of parts. The line marks the height limit.", h("div", { class: "scroll pad" }, mech.z_columns.map((c) => {
+    let x = 0;
+    return h("div", { style: { "margin-bottom": "12px" } }, h("div", null, h("strong", null, words(c.name))),
+      s("svg", { class: "drawing", width: 480, height: 34, viewBox: "0 0 480 34", role: "img", "aria-label": `${words(c.name)}: ${c.worst_mm} mm worst case, limit ${c.limit_mm} mm` },
+        c.slices.map((p, i) => {
+          const r = s("rect", { x: pct(x), y: 6, width: Math.max(pct(p.nominal_mm) - 1, 1), height: 22, fill: i % 2 ? "#A7A294" : "#7C7869" }, s("title", null, `${words(p.part)}: ${p.nominal_mm} mm \u00b1${p.tol_mm}`));
+          x += p.nominal_mm;
+          return r;
+        }),
+        s("rect", { x: pct(x), y: 6, width: Math.max(pct(c.worst_mm - c.nominal_mm), 1), height: 22, fill: "#E9E2CE", stroke: "#8A8578" }, s("title", null, "Worst-case tolerance")),
+        s("line", { x1: pct(c.limit_mm), x2: pct(c.limit_mm), y1: 0, y2: 34, stroke: "#16181D", "stroke-width": 2 })),
+      facts([["Nominal / statistical / worst case", `${fmt(c.nominal_mm)} / ${fmt(c.rss_mm)} / ${fmt(c.worst_mm)} mm`],
+        ["Limit", h("span", null, `${fmt(c.limit_mm)} mm  `, c.worst_mm <= c.limit_mm ? mark("pass", "Within limit") : mark("fault", "Over limit"))],
+        ["Parts", c.slices.map((p) => `${words(p.part)} ${p.nominal_mm}`).join(", ")]]));
+  })));
+}
+function thermalBlock(mech) {
+  if (!mech.thermal) return null;
+  return block("Temperature", `Steady state at ${mech.thermal.ambient_degc} \u00b0C ambient. This is the same formula that hwc check uses, not a measurement.`, table([
+    { label: "Quantity", cell: (r) => r.label }, { label: "Value", num: true, cell: (r) => `${fmt(r.value, 1)} ${unit(r.unit)}` },
+    { label: "Limit", num: true, cell: (r) => (r.limit === null ? "None" : `${fmt(r.limit, 1)} ${unit(r.unit)}`) },
+    { label: "Result", cell: (r) => (r.limit === null ? mark("none", "No limit") : r.value <= r.limit + 1e-9 ? mark("pass", "Within limit") : mark("fault", "Over limit")) },
+  ], mech.thermal.rows, { caption: "Temperature" }));
+}
+function radioBlock(d) {
+  const rows = d.rf_chains.flatMap((c) => (c.bands || []).map((b) => ({ ...b, chain: c.id })));
+  return block("Radio bands", "Design values from the file. They are not antenna measurements.", table([
+    { label: "Band", mono: true, cell: (b) => b.name }, { label: "Chain", mono: true, cell: (b) => b.chain },
+    { label: "Range (MHz)", num: true, cell: (b) => `${fmt(b.f_low_mhz)} to ${fmt(b.f_high_mhz)}` },
+    { label: "S11 / limit (dB)", num: true, cell: (b) => `${b.s11_db} / ${b.max_s11_db}` },
+    { label: "Efficiency / minimum (%)", num: true, cell: (b) => `${b.efficiency_pct} / ${b.min_efficiency_pct}` },
+    { label: "Required", cell: (b) => yesNo((d.budget.required_rf_bands || []).includes(b.name)) },
+  ], rows, { caption: "Radio bands" }));
+}
+
+/* Part and net inspectors, shared by the schematic and BOM pages */
+function netButton(net, onnet) {
+  return h("button", { class: "link mono", type: "button", onclick: () => onnet(net) }, net);
+}
+function closeButton(onclose) {
+  return h("button", { class: "button icon-only", type: "button", "aria-label": "Close panel", onclick: onclose }, icon("x"));
+}
+function copyButton(text) {
+  const b = h("button", { class: "link", type: "button", onclick: async () => {
+    try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { b.textContent = "Copy failed. Select the text instead."; }
+    setTimeout(() => { b.textContent = "Copy"; }, 1600);
+  } }, "Copy");
+  return b;
+}
+function partInspector(d, refdes, { onnet, onclose, showLink }) {
+  const part = d.bom.find((p) => p.refdes === refdes);
+  if (!part) return [h("header", null, h("h2", null, refdes), closeButton(onclose)), h("p", { class: "muted" }, "The design files do not list this part.")];
+  const model = d.models[part.mpn];
+  const truth = d.truths[part.mpn];
+  const wired = part.pins.filter((p) => p.net).length;
+  const drivers = Object.entries(truth?.drivers || {}).filter(([, v]) => v && v.status && v.status !== "not_applicable");
+  return [
+    h("header", null, h("div", null, h("h2", { class: "mono" }, part.refdes), h("p", { class: "mono" }, part.mpn)), closeButton(onclose)),
+    h("div", { style: { margin: "10px 0 12px" } }, showLink && part.sheets.map((x) => h("div", null, h("a", { href: href(d.slug, "schematics", x, { part: refdes }) }, `Show on sheet ${x}`)))),
+    facts([["Role", words(part.role)], ["Domain", h("code", null, part.domain)], ["Description", part.description], ["Maker", truth?.manufacturer], ["Package", truth?.package],
+      ["Quantity", part.dnp ? `${part.qty}, not fitted` : part.qty], ["Unit cost", usd(part.unit_cost_usd)]]),
+    h("h3", null, `Pins (${wired} wired of ${part.pins.length})`),
+    part.pins.length ? h("table", null, h("thead", null, h("tr", null, ["Pin", "Name", "Net"].map((x) => h("th", { scope: "col" }, x)))),
+      h("tbody", null, part.pins.map((p) => h("tr", null, h("td", { class: "mono" }, p.pin), h("td", { class: "mono" }, p.name),
+        h("td", null, p.net ? netButton(p.net, onnet) : h("span", { class: "muted" }, p.nc ? "Not connected" : "Not listed"))))))
+      : h("p", { class: "muted" }, "This design does not list pins for this part."),
+    h("h3", null, "Component truth"),
+    truth ? [facts([
+      ["Openness", `${truth.openness.tier}: ${OPENNESS[truth.openness.tier] || "Unknown"}`], ["Errata review", truth.errata_audit_status === "verified_clean" ? mark("pass", "Verified clean") : mark("warn", words(truth.errata_audit_status))],
+      ["Datasheet revision", truth.provenance.revision], ["Datasheet SHA-256", h("span", null, h("code", null, truth.provenance.datasheet_sha256), " ", copyButton(truth.provenance.datasheet_sha256))],
+      ["Source tool", truth.provenance.source_tool], ["Recorded", truth.provenance.extracted_at_utc], ["File", h("code", null, truth.file)],
+      ["Drivers", drivers.map(([k, v]) => h("div", null, `${words(k)}: ${words(v.status)}`))],
+    ]), h("p", { class: "muted", style: { "margin-top": "8px" } }, "These are recorded values. This page does not download the datasheet or recompute its hash."),
+      truth.errata?.length > 0 && [h("h3", null, "Errata"), h("ul", null, truth.errata.map((e) => h("li", null, h("code", null, e.erratum_id), ` (${e.severity}, ${e.mitigated ? "mitigated" : "open"}): ${e.summary}`)))],
+      truth.mandatory_support_circuits?.length > 0 && h("details", { style: { "margin-top": "12px" } }, h("summary", null, "Required support circuits"), h("ul", null, truth.mandatory_support_circuits.map((x) => h("li", null, x))))]
+      : notice("warn", "The catalog has no component truth file for this part."),
+    h("h3", null, "Electrical model"),
+    model ? h("pre", { tabindex: "0" }, JSON.stringify(model, null, 2)) : h("p", { class: "muted" }, "The catalog has no electrical model for this part."),
+  ];
+}
+
+/* Schematics */
+function schematics(d, r) {
+  const index = d.schematic;
+  if (!index.sheets.length) {
+    const envelope = d.manifest.mode === "envelope";
+    return [...title(d, "A3 schematics", "Schematic pages that hwc emit writes."),
+      envelope ? notice("none", h("strong", null, "This design has no schematic."), h("p", null, `${NAMES[d.slug]} is an envelope design. It sets the size, power, security, and radio limits of the product, and lists ${d.bom.length} main parts. It has no netlist, so there are no pages to draw.`),
+        h("p", null, h("a", { href: href(d.slug, "firmware", "3d") }, "Open the enclosure"), " or ", h("a", { href: href(d.slug, "power") }, "see the power rails"), "."))
+        : notice("warn", "No schematic pages were found. Run ", h("code", null, "make emit"), ", then reload this page.")];
+  }
+  const names = index.sheets.map((x) => x.name);
+  const state = { sheet: "", net: "", part: "", svg: null, box: null, page: null };
+  const viewer = h("div", { class: "viewer", tabindex: "0", role: "application", "aria-label": "Schematic page. Use arrow keys to move, plus and minus to zoom, zero to fit." });
+  const drawer = h("aside", { class: "drawer", hidden: true, "aria-label": "Inspector" });
+  const split = h("div", { class: "split" }, viewer, drawer);
+  const message = h("span", { class: "fault", role: "status" });
+  const search = h("input", { type: "search", list: "sch-names", placeholder: "Find a part or net", "aria-label": "Find a part or net", autocomplete: "off", spellcheck: "false" });
+  const bar = tabs("Schematic pages", index.sheets.map((x) => [x.name, x.name, x.is_root ? undefined : x.part_count]), names[0], (id) => open(id));
+
+  const setBox = (b) => { state.box = b; state.svg?.setAttribute("viewBox", b.map((v) => v.toFixed(3)).join(" ")); };
+  const aspect = () => viewer.clientWidth / Math.max(viewer.clientHeight, 1);
+  const frame = (x, y, w, hgt) => {
+    const a = aspect();
+    const [fw, fh] = w / hgt > a ? [w, w / a] : [hgt * a, hgt];
+    setBox([x + w / 2 - fw / 2, y + hgt / 2 - fh / 2, fw, fh]);
+  };
+  const bounds = (els) => {
+    const boxes = els.map((e) => e.getBBox()).filter((b) => b.width || b.height);
+    if (!boxes.length) return null;
+    const [x0, y0] = [Math.min(...boxes.map((b) => b.x)), Math.min(...boxes.map((b) => b.y))];
+    return [x0, y0, Math.max(...boxes.map((b) => b.x + b.width)) - x0, Math.max(...boxes.map((b) => b.y + b.height)) - y0];
+  };
+  const all = (selector) => (state.svg ? [...state.svg.querySelectorAll(selector)] : []);
+  const fit = () => { const b = bounds(all(".sym, .label, .sheet")); if (b) frame(b[0] - 5, b[1] - 5, b[2] + 10, b[3] + 10); else whole(); };
+  const whole = () => frame(0, 0, ...state.page);
+  const zoom = (factor, cx = 0.5, cy = 0.5) => {
+    if (!state.box) return;
+    const [x, y, w, hgt] = state.box;
+    const nw = Math.min(Math.max(w * factor, 15), state.page[0] * 3);
+    const f = nw / w;
+    setBox([x + w * cx * (1 - f), y + hgt * cy * (1 - f), nw, hgt * f]);
+  };
+  /** Centre on elements without zooming out from a closer view. */
+  const reveal = (els) => {
+    const b = bounds(els);
+    if (!b) return;
+    const w = Math.max(b[2] + 30, Math.min(state.box[2], 130));
+    const hgt = Math.max(b[3] + 30, w / aspect());
+    // Stay on the page, so that a part near an edge is not shown beside empty space.
+    const keep = (at, len, page) => (len >= page ? (page - len) / 2 : Math.max(0, Math.min(at, page - len)));
+    frame(keep(b[0] + b[2] / 2 - w / 2, w, state.page[0]), keep(b[1] + b[3] / 2 - hgt / 2, hgt, state.page[1]), w, hgt);
+  };
+  const remember = () => history.replaceState(null, "", href(d.slug, "schematics", state.sheet, { net: state.net, part: state.part }));
+  const showDrawer = (...kids) => {
+    const was = drawer.hidden;
+    drawer.replaceChildren(...kids.flat(Infinity).filter(Boolean)); drawer.hidden = false; drawer.scrollTop = 0; split.classList.add("open");
+    if (was) reshape();
+  };
+  const clear = () => {
+    state.net = state.part = "";
+    paint(); drawer.hidden = true; split.classList.remove("open"); reshape(); message.textContent = ""; search.removeAttribute("aria-invalid"); remember();
+  };
+  const reshape = () => { if (state.box) { const [x, y, w, hgt] = state.box; const nh = w / aspect(); setBox([x, y + hgt / 2 - nh / 2, w, nh]); } };
+  const paint = () => {
+    state.svg?.classList.toggle("has-net", Boolean(state.net));
+    all("[data-net]").forEach((e) => e.classList.toggle("hl", e.dataset.net === state.net));
+    all(".sym").forEach((e) => e.classList.toggle("is-selected", e.dataset.refdes === state.part));
+  };
+  async function open(sheet) {
+    if (state.sheet === sheet && state.svg) return true;
+    state.sheet = sheet; state.svg = null; bar.select(sheet);
+    viewer.replaceChildren(h("p", { class: "empty" }, "Loading the page"));
+    try {
+      const text = await (await request(`/api/design/${d.slug}/schematic/${encodeURIComponent(sheet)}.svg`)).text();
+      if (state.sheet !== sheet) return false;
+      const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+      if (doc.querySelector("parsererror")) throw new Error("The server sent a drawing that the browser cannot read.");
+      const svg = document.importNode(doc.documentElement, true);
+      state.page = svg.getAttribute("viewBox").split(" ").slice(2).map(Number);
+      svg.removeAttribute("width"); svg.removeAttribute("height");
+      state.svg = svg;
+      viewer.replaceChildren(svg);
+      all(".sheet").forEach((e) => { e.setAttribute("tabindex", "0"); e.setAttribute("role", "link"); e.setAttribute("aria-label", `Open sheet ${e.dataset.sheet}`); });
+      fit(); paint(); remember();
+      return true;
+    } catch (error) {
+      if (state.sheet !== sheet) return false;
+      viewer.replaceChildren(h("div", { class: "empty", role: "alert" }, h("p", null, error.message), h("button", { class: "button", type: "button", onclick: () => { state.sheet = ""; open(sheet); } }, icon("reset"), "Try again")));
+      return false;
+    }
+  }
+  async function showNet(net, { sheet, part, pan } = {}) {
+    state.net = net; state.part = part || "";
+    const where = index.net_map[net] || [];
+    const target = sheet || (where.includes(state.sheet) ? state.sheet : where[0]);
+    const pins = index.net_pins[net] || [];
+    const changed = target !== state.sheet;
+    if (target && !(await open(target))) return;
+    paint();
+    const rail = d.rails.find((x) => x.id === net);
+    showDrawer(h("header", null, h("div", null, h("h2", { class: "mono" }, net), h("p", { class: "muted" }, `${pins.length} pins on ${where.length} ${where.length === 1 ? "sheet" : "sheets"}`)), closeButton(clear)),
+      rail && h("div", { style: { "margin-top": "10px" } }, facts([["Rail voltage", `${rail.v_nom_v} V \u00b1${rail.v_tol_pct}%`], ["Rated current", `${fmt(rail.i_rated_ma)} mA`], ["Steady / burst load", `${fmt(rail.load_ma_steady)} / ${fmt(rail.load_ma_burst)} mA`]])),
+      where.map((name) => [h("h3", null, name === state.sheet ? `${name} (this sheet)` : name),
+        h("table", null, h("tbody", null, pins.filter((p) => p.sheet === name).map((p) => h("tr", null,
+          h("td", null, h("button", { class: "link mono", type: "button", "aria-label": `Go to ${p.refdes} pin ${p.pin} on sheet ${name}`, onclick: () => showNet(net, { sheet: name, part: p.refdes, pan: true }) }, `${p.refdes}.${p.pin}`)),
+          h("td", { class: "mono" }, p.name)))))]));
+    if (part) reveal(all(`.sym[data-refdes="${CSS.escape(part)}"]`));
+    else if (pan || changed) reveal(all(`.label[data-net="${CSS.escape(net)}"]`).slice(0, 1));
+    remember();
+    say(`Net ${net}: ${pins.length} pins`);
+  }
+  async function showPart(refdes, { pan } = {}) {
+    const where = index.part_sheets[refdes] || [];
+    const target = where.includes(state.sheet) ? state.sheet : where[0];
+    state.part = refdes; state.net = "";
+    if (target && !(await open(target))) return;
+    paint();
+    showDrawer(partInspector(d, refdes, { onnet: (net) => showNet(net), onclose: clear }));
+    if (pan) reveal(all(`.sym[data-refdes="${CSS.escape(refdes)}"]`));
+    remember();
+  }
+  const find = () => {
+    const q = search.value.trim().toUpperCase();
+    message.textContent = ""; search.removeAttribute("aria-invalid");
+    if (!q) return;
+    const [refs, nets] = [Object.keys(index.part_sheets), Object.keys(index.net_map)];
+    const hit = (list, test) => list.find((x) => test(x.toUpperCase()));
+    const part = hit(refs, (x) => x === q);
+    const net = part ? null : hit(nets, (x) => x === q) || hit(nets, (x) => x.startsWith(q)) || hit(nets, (x) => x.includes(q));
+    if (part) showPart(part, { pan: true });
+    else if (net) { search.value = net; showNet(net, { pan: true }); }
+    else { message.textContent = `No part or net matches "${search.value.trim()}".`; search.setAttribute("aria-invalid", "true"); }
+  };
+  search.addEventListener("change", find);
+  search.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); find(); } });
+
+  const pointers = new Map();
+  let moved = 0;
+  viewer.addEventListener("pointerdown", (e) => { if (e.button === 0) { pointers.set(e.pointerId, e); moved = pointers.size > 1 ? 99 : 0; } });
+  viewer.addEventListener("pointermove", (e) => {
+    const from = pointers.get(e.pointerId);
+    if (!from || !state.box) return;
+    const rect = viewer.getBoundingClientRect();
+    if (pointers.size === 2) {
+      const other = [...pointers.values()].find((p) => p.pointerId !== e.pointerId);
+      const gap = (p) => Math.hypot(p.clientX - other.clientX, p.clientY - other.clientY) || 1;
+      zoom(gap(from) / gap(e), (other.clientX - rect.left) / rect.width, (other.clientY - rect.top) / rect.height);
+    } else {
+      const [dx, dy] = [e.clientX - from.clientX, e.clientY - from.clientY];
+      moved += Math.hypot(dx, dy);
+      if (moved < 4) return;
+      if (!viewer.hasPointerCapture(e.pointerId)) { viewer.setPointerCapture(e.pointerId); viewer.classList.add("is-drag"); }
+      const k = state.box[2] / rect.width;
+      setBox([state.box[0] - dx * k, state.box[1] - dy * k, state.box[2], state.box[3]]);
+    }
+    pointers.set(e.pointerId, e);
+  });
+  const release = (e) => { pointers.delete(e.pointerId); viewer.classList.remove("is-drag"); };
+  viewer.addEventListener("pointerup", release);
+  viewer.addEventListener("pointercancel", release);
+  viewer.addEventListener("pointerleave", (e) => { if (!viewer.hasPointerCapture(e.pointerId)) release(e); });
+  viewer.addEventListener("click", (e) => {
+    if (moved >= 4) return;
+    const el = e.target.closest("[data-net],[data-refdes],[data-sheet]");
+    if (!el || !viewer.contains(el)) return;
+    if (el.dataset.sheet) open(el.dataset.sheet);
+    else if (el.dataset.net) showNet(el.dataset.net);
+    else showPart(el.dataset.refdes);
+  });
+  viewer.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const rect = viewer.getBoundingClientRect();
+    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+    zoom(Math.exp(Math.max(-120, Math.min(120, delta)) * (e.ctrlKey ? 0.01 : 0.0022)), (e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height);
+  }, { passive: false });
+  viewer.addEventListener("keydown", (e) => {
+    const linked = e.target.closest?.("[data-sheet]");
+    if (linked && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(linked.dataset.sheet); return; }
+    const pan = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!state.box) return;
+    if (pan) setBox([state.box[0] + pan[0] * state.box[2] * 0.1, state.box[1] + pan[1] * state.box[3] * 0.1, state.box[2], state.box[3]]);
+    else if (e.key === "+" || e.key === "=") zoom(0.8);
+    else if (e.key === "-") zoom(1.25);
+    else if (e.key === "0") fit();
+    else if (e.key === "Escape") clear();
+    else return;
+    e.preventDefault();
+  });
+  const watcher = new ResizeObserver(reshape);
+  watcher.observe(viewer);
+  cleanup = () => watcher.disconnect();
+  const tool = (glyph, label, run, text) => h("button", { class: `button${text ? "" : " icon-only"}`, type: "button", "aria-label": label, title: label, onclick: run }, icon(glyph), text);
+  $("main").addEventListener("shown", async () => {
+    split.style.setProperty("--pane", `${Math.max(420, $("main").clientHeight - split.offsetTop + $("main").offsetTop - 24)}px`);
+    const first = names.includes(r.detail) ? r.detail : names.find((x) => !index.sheets.find((y) => y.name === x).is_root) || names[0];
+    const [net, part] = [r.params.get("net"), r.params.get("part")];
+    if (net && index.net_map[net]) await showNet(net, { sheet: index.net_map[net].includes(r.detail) ? r.detail : undefined, part, pan: true });
+    else if (part && index.part_sheets[part]) { if (index.part_sheets[part].includes(r.detail)) await open(r.detail); await showPart(part, { pan: true }); }
+    else await open(first);
+  }, { once: true });
+  return [...title(d, "A3 schematics", "Click a wire or label to follow a net. Click a part to inspect it. Scroll to zoom and drag to move."),
+    bar, h("div", { class: "tools" }, search, h("datalist", { id: "sch-names" }, [...Object.keys(index.part_sheets).sort(byNatural), ...Object.keys(index.net_map)].map((x) => h("option", { value: x }))),
+      tool("plus", "Zoom in", () => zoom(0.7)), tool("minus", "Zoom out", () => zoom(1.4)), tool("fit", "Fit the drawing to the window", fit, "Fit"),
+      tool("reset", "Show the full page and clear the selection", () => { clear(); whole(); }, "Reset"), message), split];
+}
+
+/* Power, domains and isolation */
+function power(d) {
+  return [
+    ...title(d, "Power, domains, and isolation", `${d.rails.length} power rails and ${d.domains.length} trust domains.`),
+    block("Power rail tree", "Bars show load as a share of each rail's rated current: solid for steady load, light for burst load.", railTree(d)),
+    domainBlock(d), isolationBlock(d), protectionBlock(d),
+  ];
+}
+function railTree(d) {
+  const ids = new Set(d.rails.map((r) => r.id));
+  const kids = (id) => d.rails.filter((r) => (ids.has(r.parent_rail) ? r.parent_rail : null) === id);
+  const rows = [];
+  const walk = (id, depth, seen) => kids(id).forEach((r, i, list) => {
+    if (seen.has(r.id)) return;
+    rows.push({ ...r, depth, last: i === list.length - 1, parentRow: rows.findIndex((x) => x.id === id) });
+    walk(r.id, depth + 1, new Set([...seen, r.id]));
+  });
+  walk(null, 0, new Set());
+  const [rowH, top, step, W] = [30, 34, 22, 1000];
+  const [barX, barW] = [640, 240];
+  const mid = (i) => top + i * rowH + rowH / 2;
+  const share = (ma, r) => (r.i_rated_ma ? ma / r.i_rated_ma : 0);
+  const tone = (u) => (u > 1 ? "#B91C1C" : u >= 0.9 ? "#B45309" : "#4A505C");
+  const canOpen = (id) => Boolean(d.schematic.net_map[id]);
+  const num = (x, y, text, cls) => s("text", { x, y: y + 4, "text-anchor": "end", class: cls }, text);
+  return h("div", { class: "scroll pad wide", tabindex: "0", role: "region", "aria-label": "Power rail tree" }, s("svg", { class: "drawing", width: W, height: top + rows.length * rowH + 6, viewBox: `0 0 ${W} ${top + rows.length * rowH + 6}` },
+    [["Rail", 6, "start"], ["Voltage", 372, "end"], ["Steady", 452, "end"], ["Burst", 532, "end"], ["Rated (mA)", 620, "end"], ["Share of rated current", barX, "start"], ["Steady / burst", W - 6, "end"]]
+      .map(([t, x, a]) => s("text", { x, y: 16, "text-anchor": a, class: "t2" }, t)),
+    s("line", { x1: 0, x2: W, y1: 26, y2: 26, class: "rule" }),
+    rows.map((r, i) => {
+      const y = mid(i);
+      const x = 6 + r.depth * step;
+      const [a, b] = [share(r.load_ma_steady, r), share(r.load_ma_burst, r)];
+      const name = s("text", { x: r.depth ? x + 4 : x, y: y + 4, class: "tm" }, r.id);
+      if (canOpen(r.id)) name.style.fill = "var(--select)";
+      return [s("line", { x1: 0, x2: W, y1: y + rowH / 2, y2: y + rowH / 2, class: "rule" }),
+        r.depth > 0 && s("path", { class: "lead-line", d: `M${x - step + 6} ${mid(r.parentRow) + 9}V${y}H${x}` }),
+        canOpen(r.id) ? s("a", { href: href(d.slug, "schematics", "", { net: r.id }) }, s("title", null, `Show ${r.id} in the schematic`), name) : name,
+        num(372, y, `${r.v_nom_v} V`), num(452, y, fmt(r.load_ma_steady)), num(532, y, fmt(r.load_ma_burst)), num(620, y, fmt(r.i_rated_ma)),
+        s("rect", { x: barX, y: y - 7, width: barW, height: 14, fill: "#F7F6F2", stroke: "#D6D1C7" }),
+        s("rect", { x: barX, y: y - 7, width: Math.min(b, 1) * barW, height: 14, fill: tone(b), opacity: 0.35 }),
+        s("rect", { x: barX, y: y - 7, width: Math.min(a, 1) * barW, height: 14, fill: tone(a) }),
+        num(W - 6, y, `${fmt(a * 100, 0)}% / ${fmt(b * 100, 0)}%`)];
+    })));
+}
+function domainBlock(d) {
+  return block("Trust domains", "A lower openness number means more open. The limit is the highest number that a part in the domain may have.", table([
+    { label: "Domain", mono: true, cell: (x) => x.id }, { label: "Kind", cell: (x) => words(x.class) },
+    { label: "Openness limit", cell: (x) => `${x.max_openness}: ${OPENNESS[x.max_openness] || "Unknown"}` },
+    { label: "Trusted", cell: (x) => (x.untrusted ? "No, treated as hostile" : "Yes") },
+    { label: "Kill switch", cell: (x) => (x.switch_required ? (x.has_switch ? mark("pass", "Required and present") : mark("fault", "Required but missing")) : x.has_switch ? "Present, not required" : h("span", { class: "muted" }, "Not required")) },
+    { label: "Parts", num: true, cell: (x) => d.bom.filter((p) => p.domain === x.id).length },
+  ], d.domains, { caption: "Trust domains" }));
+}
+const openNet = (d, net) => { location.hash = href(d.slug, "schematics", "", { net }); };
+function netCell(d, net) {
+  return d.schematic.net_map[net] ? netButton(net, () => openNet(d, net)) : h("code", null, net);
+}
+function isolationBlock(d) {
+  if (d.kill_switches.length) {
+    return block("Hardware kill switches", "Each switch cuts power to one domain. Barrier parts block current on every signal that still crosses into it.", table([
+      { label: "Switch", mono: true, cell: (k) => k.id }, { label: "Domain", mono: true, cell: (k) => k.target_domain },
+      { label: "Rails cut", cell: (k) => k.cut_rails.map((n) => h("div", null, netCell(d, n))) },
+      { label: "Leakage limit", num: true, cell: (k) => `${k.max_leakage_ua} \u00b5A` },
+      { label: "Signals that cross", cell: (k) => (k.crossings.length ? h("details", null, h("summary", null, `${k.crossings.length} ${k.crossings.length === 1 ? "signal" : "signals"}`), h("table", null, h("thead", null, h("tr", null, h("th", { scope: "col" }, "Net"), h("th", { scope: "col" }, "Parts on the net"))),
+        h("tbody", null, k.crossings.map((c) => h("tr", null, h("td", null, netCell(d, c.net)), h("td", { class: "mono" }, c.parts.join(", ") || "None"))))))
+        : h("span", { class: "muted" }, d.manifest.mode === "envelope" ? "Not defined in an envelope design" : "None")) },
+    ], d.kill_switches, { caption: "Hardware kill switches" }));
+  }
+  const missing = d.domains.filter((x) => x.switch_required);
+  const gates = (d.controller?.signals || []).filter((x) => !x.exti && !x.af && /(^|_)(en|oe|sel)(_n)?$/.test(x.signal));
+  const gateRequired = d.power_safety?.pd_sink?.usb_data_gate_required;
+  return block("Isolation", null,
+    missing.length ? notice("fault", `This design has no hardware kill switch, but the checks require one for: ${missing.map((x) => x.id).join(", ")}.`)
+      : notice("none", h("strong", null, d.denominator.error ? "No hardware kill switches. The checks did not run, so this page cannot confirm that none are required." : "No hardware kill switches, and none are required."), h("p", null, "The controller firmware turns the isolation below on and off. Unlike a hardware switch, it depends on that firmware working correctly."), gateRequired && h("p", null, "The USB data path must stay gated until power negotiation is safe.")),
+    gates.length > 0 && table([
+      { label: "Control signal", mono: true, cell: (x) => x.signal }, { label: "Pin", mono: true, cell: (x) => x.pin }, { label: "Net", cell: (x) => netCell(d, x.net) },
+      { label: "Parts it controls", mono: true, cell: (x) => x.loads.join(", ") || "None" },
+    ], gates, { caption: "Firmware-controlled isolation" }));
+}
+function protectionBlock(d) {
+  const p = d.power_safety;
+  if (!p?.barriers?.length) return null;
+  return block("Power protection", p.pd_sink ? `USB Power Delivery is limited to ${p.pd_sink.pd_max_contract_v} V.` : null, table([
+    { label: "Protection", cell: (b) => BARRIERS[b.kind] || words(b.kind) }, { label: "Part", mono: true, cell: (b) => b.mpn }, { label: "Net", cell: (b) => netCell(d, b.net) },
+    { label: "Highest operating value", num: true, cell: (b) => `${b.operating_max_value} ${unit(b.rated_unit)}` }, { label: "Rated or trip value", num: true, cell: (b) => `${b.rated_value} ${unit(b.rated_unit)}` },
+  ], p.barriers, { caption: "Power protection" }));
+}
+
+/* Bill of materials */
+function bom(d, r) {
+  const total = d.bom_total_usd;
+  const { bom_qty100_target_usd: target, bom_qty100_max_usd: max } = d.budget;
+  const state = { text: "", tier: "", errata: "", part: "" };
+  const truth = (p) => d.truths[p.mpn];
+  const tier = (p) => truth(p)?.openness.tier || p.props?.openness_tier || "";
+  const errata = (p) => truth(p)?.errata_audit_status || "none";
+  const drawer = h("aside", { class: "drawer", hidden: true, "aria-label": "Inspector" });
+  const pick = (p) => {
+    state.part = p.refdes;
+    drawer.hidden = false; split.classList.add("open");
+    drawer.replaceChildren(...partInspector(d, p.refdes, { onnet: (n) => openNet(d, n), showLink: true, onclose: () => { drawer.hidden = true; split.classList.remove("open"); state.part = ""; update(); } }).flat(Infinity).filter(Boolean));
+    drawer.scrollTop = 0;
+    history.replaceState(null, "", href(d.slug, "bom", "", { part: p.refdes }));
+    list.querySelectorAll("tbody tr").forEach((tr) => tr.setAttribute("aria-selected", String(tr.querySelector("button")?.textContent === p.refdes)));
+  };
+  const list = table([
+    { label: "Reference", sort: (p) => p.refdes, cell: (p) => h("button", { class: "link mono", type: "button", onclick: () => pick(p) }, p.refdes) },
+    { label: "Part number", mono: true, sort: (p) => p.mpn, cell: (p) => p.mpn }, { label: "Role", sort: (p) => p.role, cell: (p) => words(p.role) },
+    { label: "Domain", mono: true, sort: (p) => p.domain, cell: (p) => p.domain }, { label: "Qty", num: true, sort: (p) => p.qty, cell: (p) => (p.dnp ? `${p.qty} (not fitted)` : p.qty) },
+    { label: "Unit cost", num: true, sort: (p) => p.unit_cost_usd, cell: (p) => usd(p.unit_cost_usd) }, { label: "Total", num: true, sort: (p) => p.ext_cost_usd, cell: (p) => usd(p.ext_cost_usd) },
+    { label: "Openness", sort: tier, cell: (p) => tier(p) || h("span", { class: "muted" }, "Unknown") },
+    { label: "Errata review", sort: errata, cell: (p) => ({ verified_clean: mark("pass", "Clean"), mitigated: mark("warn", "Mitigated"), none: mark("none", "No truth file") }[errata(p)] || mark("fault", words(errata(p)))) },
+  ], d.bom, { caption: "Bill of materials", tall: true, empty: "No part matches these filters.", onrow: pick, selected: (p) => p.refdes === state.part });
+  list.style.setProperty("max-height", "var(--pane, 640px)");
+  const split = h("div", { class: "split" }, list, drawer);
+  const shown = h("span", { class: "muted" });
+  const update = () => {
+    const rows = d.bom.filter((p) => (!state.tier || tier(p) === state.tier) && (!state.errata || errata(p) === state.errata)
+      && [p.refdes, p.mpn, words(p.role), p.domain, p.description, ...p.pins.map((x) => x.net)].join(" ").toLowerCase().includes(state.text));
+    list.setRows(rows);
+    shown.textContent = `${rows.length} of ${d.bom.length} parts`;
+  };
+  update();
+  const options = (fn, names) => [...new Set(d.bom.map(fn))].filter(Boolean).sort().map((v) => [v, `${names(v)} (${d.bom.filter((p) => fn(p) === v).length})`]);
+  if (r.params.get("part")) { const p = d.bom.find((x) => x.refdes === r.params.get("part")); if (p) $("main").addEventListener("shown", () => { pick(p); list.querySelector("tr[aria-selected=true]")?.scrollIntoView({ block: "center" }); }, { once: true }); }
+  const px = (v) => Math.min(v / (Math.max(max, total) * 1.08), 1) * 560;
+  return [
+    ...title(d, "BOM and component truth", `${d.bom.length} listed parts, ${new Set(d.bom.map((p) => p.mpn)).size} part numbers.`),
+    block("Cost against budget", "Sum of the unit costs in the design files, compared with the quantity-100 budget. It covers listed parts only: no plug-in modules, board, or assembly.",
+      h("div", { class: "scroll pad" }, s("svg", { class: "drawing", width: 600, height: 58, viewBox: "0 0 600 58", role: "img", "aria-label": `${total2(total)} listed, target ${total2(target)}, maximum ${total2(max)}` },
+        s("rect", { x: 0, y: 8, width: px(max), height: 18, fill: "#EFECE6" }), s("rect", { x: 0, y: 11, width: px(total), height: 12, fill: total > max ? "#B91C1C" : "#16181D" }),
+        [target, max].map((v) => s("line", { x1: px(v), x2: px(v), y1: 4, y2: 30, stroke: "#16181D", "stroke-width": 2 })),
+        s("text", { x: 0, y: 48 }, `Listed ${total2(total)}`), s("text", { x: px(target) - 6, y: 48, "text-anchor": "end", class: "t2" }, `Target ${total2(target)}`), s("text", { x: px(max) - 4, y: 48, class: "t2" }, `Max ${total2(max)}`)))),
+    block("Parts", null, h("div", { class: "tools" },
+      h("input", { type: "search", placeholder: "Search parts, roles, or nets", "aria-label": "Search parts, roles, or nets", oninput: (e) => { state.text = e.target.value.trim().toLowerCase(); update(); } }),
+      choose("Openness", [["", "All tiers"], ...options(tier, (v) => v)], "", (v) => { state.tier = v; update(); }),
+      choose("Errata", [["", "All reviews"], ...options(errata, (v) => ({ verified_clean: "Clean", mitigated: "Mitigated", none: "No truth file" }[v] || words(v)))], "", (v) => { state.errata = v; update(); }), shown), split),
+  ];
+}
+
+/* Pinmux, SPICE, 3D and files */
+function firmware(d, r) {
+  const items = [d.controller && ["pinmux", "Pinmux", pinmux], d.spice_decks.length && ["spice", "SPICE", spice], d.mechanics && ["3d", d.has_mcad ? "Enclosure" : "3D keepouts", solid], ["files", "Files", files]].filter(Boolean);
+  const current = items.find((x) => x[0] === r.detail) || items[0];
+  const body = h("div");
+  const show = (id) => { cleanup?.(); cleanup = null; body.replaceChildren(...[items.find((x) => x[0] === id)[2](d)].flat(Infinity).filter(Boolean)); };
+  const absent = [!d.controller && "a controller", !d.spice_decks.length && "SPICE decks"].filter(Boolean);
+  show(current[0]);
+  return [...title(d, "Pinmux, SPICE, and MCAD", absent.length ? `This design does not define ${absent.join(" or ")}, so those tabs are not shown.` : "Controller pins, circuit simulations, 3D geometry, and generated files."),
+    tabs("Engineering data", items.map(([id, text]) => [id, text]), current[0], (id) => { history.replaceState(null, "", href(d.slug, "firmware", id)); show(id); }), body];
+}
+
+function pinmux(d) {
+  const c = d.controller;
+  const byLine = new Map();
+  c.signals.filter((x) => x.exti_line !== null).forEach((x) => byLine.set(x.exti_line, [...(byLine.get(x.exti_line) || []), x]));
+  const search = h("input", { type: "search", placeholder: "Search signals", "aria-label": "Search signals", oninput: (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    list.setRows(c.signals.filter((x) => [x.signal, x.pin, x.net, x.af].join(" ").toLowerCase().includes(q)));
+  } });
+  const list = table([
+    { label: "Signal", mono: true, sort: (x) => x.signal, cell: (x) => x.signal }, { label: "Port", mono: true, sort: (x) => x.pin, cell: (x) => x.pin },
+    { label: "Package pin", num: true, sort: (x) => Number(x.package_pin) || 0, cell: (x) => x.package_pin || h("span", { class: "muted" }, "Unknown") },
+    { label: "Net", sort: (x) => x.net, cell: (x) => netCell(d, x.net) }, { label: "Interrupt line", num: true, sort: (x) => x.exti_line ?? -1, cell: (x) => (x.exti_line === null ? "" : `EXTI${x.exti_line}`) },
+    { label: "Alternate function", sort: (x) => x.af || "", cell: (x) => (x.af ? h("span", null, h("code", null, x.af), " ", x.af_ok ? mark("pass", "Valid") : mark("fault", "Not in catalog")) : "") },
+    { label: "Active", cell: (x) => (x.active_low === undefined ? "" : x.active_low ? "Low" : "High") }, { label: "Voltage", num: true, cell: (x) => `${x.io_voltage_v} V` },
+  ], c.signals, { caption: "Controller signals", tall: true, empty: "No signal matches this search." });
+  return [
+    block("Controller", null, facts([["Part", h("code", null, `${c.mcu_mpn} (${c.refdes.join(", ") || "not in parts list"})`)], ["Package", c.mcu.package], ["Host bus", h("code", null, c.host_i2c_bus)], ["Low-power mode", c.low_power_mode], ["Watchdog", `${c.iwdg_timeout_ms} ms`], ["Boot release order", (c.boot_release_sequence || []).map(words).join(", then ")]])),
+    block("Signals", `${c.signals.length} signals. A valid alternate function matches the controller catalog.`, h("div", { class: "tools" }, search), list),
+    block("Interrupt lines", c.exti_conflicts.length ? notice("fault", `Two signals share line ${c.exti_conflicts.join(", ")}.`) : `${c.exti_lines.length} of 16 lines are in use, and no two signals share a line.`, table([
+      { label: "Line", mono: true, cell: ([n]) => `EXTI${n}` }, { label: "Signal", mono: true, cell: ([, x]) => (x.length ? x.map((y) => y.signal).join(", ") : h("span", { class: "muted" }, "Free")) }, { label: "Port", mono: true, cell: ([, x]) => x.map((y) => y.pin).join(", ") },
+    ], Array.from({ length: 16 }, (_, n) => [n, byLine.get(n) || []]), { caption: "Interrupt lines", tall: true })),
+    block("I2C buses", null, table([
+      { label: "Bus", mono: true, cell: (b) => b.bus_id }, { label: "Peripheral", mono: true, cell: (b) => b.peripheral_name }, { label: "Wakes the controller", cell: (b) => yesNo(b.wake_required) },
+      { label: "Devices (7-bit address)", cell: (b) => (b.devices || []).map((x) => h("div", { class: "mono" }, `${x.name} 0x${x.addr_7bit.toString(16).toUpperCase().padStart(2, "0")}`)) },
+    ], c.i2c_buses, { caption: "I2C buses" }), c.i2c_buses.map((b) => timing(d, b))),
+  ];
+}
+function timing(d, b) {
+  const t = b.timing;
+  if (!t) return b.timingr_hex ? notice("warn", `${b.bus_id}: the timing value ${b.timingr_hex} cannot be decoded.`) : null;
+  const define = `${d.manifest.fw_header_prefix}_${b.peripheral_name.toUpperCase()}_KERNEL_HZ`;
+  return h("div", { style: { "margin-top": "18px" } }, h("h3", null, `Data hold time on ${b.bus_id}`), h("div", { style: { "margin-top": "8px" } }, facts([
+    ["TIMINGR", h("code", null, b.timingr_hex)], ["Kernel clock", h("span", null, `${fmt(b.kernel_clock_mhz)} MHz, emitted as `, h("code", null, `${define} ${t.kernel_hz}`))],
+    ["Fields", h("code", null, `PRESC ${t.presc}, SCLDEL ${t.scldel}, SDADEL ${t.sdadel}, SCLH ${t.sclh}, SCLL ${t.scll}`)],
+    ["Hold time", h("span", null, `(PRESC + 1) \u00d7 SDADEL \u00f7 clock = ${t.presc + 1} \u00d7 ${t.sdadel} \u00f7 ${fmt(b.kernel_clock_mhz)} MHz = `, h("strong", null, `${fmt(t.sda_hold_ns)} ns`))],
+    ["Needed", h("span", null, `${fmt(t.required_hold_ns)} ns  `, t.ok ? mark("pass", "Met") : mark("fault", "Not met"))], ["Declared hold", t.declared_hold_ns && `${fmt(t.declared_hold_ns)} ns`],
+    ["Setup time", `${fmt(t.setup_ns)} ns`], ["Clock speed", `About ${fmt(t.scl_khz, 0)} kHz before rise and sync delays`],
+  ])));
+}
+function spice(d) {
+  const body = h("div");
+  const show = (name) => {
+    const k = d.spice_decks.find((x) => x.name === name);
+    const bad = k.bindings.filter((b) => !b.match).length;
+    const value = (b, v) => (v === null || v === undefined ? "Missing" : b.field === "tol_pct" ? `${fmt(v, 3)}%` : b.field === "c_uf" ? `${fmt(v * 1e12, 3)} pF` : `${fmt(v, 4)} \u03a9`);
+    body.replaceChildren(
+      block(k.name, k.title, h("div", null, k.fault_overrides.length > 0 && h("p", { class: "lead" }, "Negative control: ", h("code", null, k.fault_overrides.join("; ")), ". With this change the deck must fail."),
+        k.unresolved.map((u) => notice("warn", "Open item for gate G1: ", words(u), ".")))),
+      block("Modelled and fitted values", k.bindings.length ? (bad ? null : `All ${k.bindings.length} bound values match the fitted parts.`) : null, bad > 0 && notice("fault", `${bad} of ${k.bindings.length} values differ from the fitted parts.`), table([
+        { label: "Deck parameter", mono: true, sort: (b) => b.param, cell: (b) => b.param }, { label: "Part", mono: true, sort: (b) => b.refdes, cell: (b) => h("a", { href: href(d.slug, "bom", "", { part: b.refdes }) }, b.refdes) },
+        { label: "Part number", mono: true, cell: (b) => b.mpn || "Not fitted" }, { label: "Property", mono: true, cell: (b) => b.field },
+        { label: "Modelled", num: true, cell: (b) => value(b, b.modelled) }, { label: "Fitted", num: true, cell: (b) => value(b, b.fitted) }, { label: "Result", cell: (b) => (b.match ? mark("pass", "Match") : mark("fault", "Mismatch")) },
+      ], k.bindings, { caption: "Modelled and fitted values", empty: "This deck binds no parameters to parts." })),
+      block("Deck source", `${k.lines} lines`, h("div", { class: "scroll tall", tabindex: "0", role: "region", "aria-label": "Deck source" }, codeView(k.source, true))));
+  };
+  show(d.spice_decks[0].name);
+  return [h("div", { class: "tools" }, choose("Deck", d.spice_decks.map((k) => [k.name, k.name]), d.spice_decks[0].name, show), h("span", { class: "muted" }, "This page does not run the decks. Run ", h("code", null, "make spice"), " for simulation results.")), body];
+}
+function codeView(text, isSpice) {
+  const lines = text.replace(/\n$/, "").split("\n");
+  return h("pre", { class: "code" }, lines.map((line) => {
+    const row = h("span", { class: "l" });
+    if (!isSpice) row.append(line);
+    else if (/^\s*\*/.test(line)) row.append(h("span", { class: line.includes("@hwc-") ? "c-bind" : "c-note" }, line));
+    else {
+      const [, head, rest] = line.match(/^(\s*\S*)(.*)$/);
+      row.append(h("span", { class: head.trim().startsWith(".") ? "c-dir" : head.trim() === "+" ? "" : "c-ref" }, head), rest);
+    }
+    return row;
+  }));
+}
+function solid(d) {
+  const board = d.mechanics;
+  const [bw, bh] = board.board_size_mm;
+  const keepouts = board.keepouts_3d || [];
+  if (!d.has_mcad) {
+    const boxes = [{ name: "board", min: [-bw / 2, -bh / 2, -board.pcb_thickness_mm], max: [bw / 2, bh / 2, 0], fill: "#4F7A5E" },
+      ...keepouts.map((k) => ({ name: k.refdes, min: k.bbox_mm.slice(0, 3), max: k.bbox_mm.slice(3), fill: "#7C8BA5" }))];
+    return block("Board and keepouts", `${keepouts.length} reserved volumes on a ${bw} \u00d7 ${bh} mm board. This design has no enclosure model.`, boxViewer(boxes, {}));
+  }
+  const body = h("div", null, h("p", { class: "empty" }, "Loading the enclosure"));
+  getJson("/api/mcad/pocket").then((m) => {
+    if (!m.parts.length) throw new Error(m.error || "sculta did not return any parts.");
+    const shell = /cover|frame|oled|glass/;
+    const colour = (n) => (/pcb/.test(n) ? "#4F7A5E" : /battery/.test(n) ? "#5B626E" : /switch/.test(n) ? "#A8483C" : shell.test(n) ? "#B9B4A6" : "#7C8BA5");
+    const boxes = [...m.parts.map((p) => ({ name: p.name, min: p.bbox_min, max: p.bbox_max, fill: colour(p.name), wire: shell.test(p.name) || p.volume < 0.3 * p.size.reduce((a, b) => a * b, 1) })),
+      ...m.keepouts.map((k) => ({ name: `${k.refdes} keepout`, min: k.bbox_mm.slice(0, 3), max: k.bbox_mm.slice(3), fill: "#B45309", wire: true, keepout: true }))];
+    const tight = m.parts.filter((p) => !p.watertight || p.non_manifold_edges);
+    const asset = (n) => m.assets[n];
+    body.replaceChildren(...[
+      m.error && notice("fault", `The renders could not be updated. ${m.error}`),
+      block("3D envelope", "Each part is drawn as its bounding box, so curved shapes look square. Drag to turn, scroll to zoom.", boxViewer(boxes, { keepouts: true }),
+        h("p", { style: { "margin-top": "10px" } }, h("a", { class: "button", href: asset("enclosure.glb"), download: "enclosure.glb", style: { "text-decoration": "none", color: "inherit" } }, icon("download"), "Download the exact model (.glb)"))),
+      block("Renders", null, h("div", { class: "renders" }, [["iso.png", "Isometric view"], ["quad.png", "Four views"]].map(([n, text]) => h("figure", null, h("a", { href: asset(n) }, h("img", { src: asset(n), alt: `${text} of the Pocket EVT1 enclosure`, width: 960, height: 960, loading: "lazy" })), h("figcaption", null, text))))),
+      block("Blueprint", null, h("a", { href: asset("blueprint.svg"), style: { display: "block" } }, h("img", { class: "blueprint", src: asset("blueprint.svg"), alt: "Orthographic drawing of the Pocket EVT1 enclosure" }))),
+      block("Clearances", `Every gap must be at least ${m.clearance_min_mm} mm.`, table([
+        { label: "From", mono: true, cell: (c) => c.a }, { label: "To", mono: true, cell: (c) => c.b }, { label: "Smallest gap", num: true, sort: (c) => c.min_mm, cell: (c) => `${c.min_mm.toFixed(2)} mm` }, { label: "Result", cell: (c) => (c.ok ? mark("pass", "Clear") : mark("fault", words(c.status).toLowerCase())) }], m.clearances, { caption: "Clearances" })),
+      block("Parts", tight.length ? `${tight.length} parts have open or invalid geometry.` : `All ${m.parts.length} parts are closed solids with no invalid edges.`, table([
+        { label: "Part", mono: true, sort: (p) => p.name, cell: (p) => p.name }, { label: "Size (mm)", num: true, cell: (p) => p.size.map((v) => v.toFixed(2)).join(" \u00d7 ") }, { label: "Volume (mm\u00b3)", num: true, sort: (p) => p.volume, cell: (p) => fmt(p.volume, 0) },
+        { label: "Closed", cell: (p) => (p.watertight ? mark("pass", "Yes") : mark("fault", "No")) }, { label: "Invalid edges", num: true, cell: (p) => p.non_manifold_edges }], m.parts, { caption: "Enclosure parts" })),
+      block("Keepouts", "A keepout from the design file should match one modelled part.", table([
+        { label: "Reference", mono: true, cell: (k) => k.refdes }, { label: "Matching part", cell: (k) => (k.part ? mark("pass", h("code", null, k.part)) : mark("fault", "No match")) }, { label: "Lowest corner (mm)", num: true, cell: (k) => k.bbox_mm.slice(0, 3).join(", ") }, { label: "Highest corner (mm)", num: true, cell: (k) => k.bbox_mm.slice(3).join(", ") }], m.keepouts, { caption: "Keepouts" })),
+      m.lint_findings.length > 0 && block("Geometry warnings", "sculta reports these. They do not fail the check.", table([{ label: "Part", mono: true, cell: (f) => f.part }, { label: "Warning", cell: (f) => f.message }], m.lint_findings, { caption: "Geometry warnings" })),
+    ].filter(Boolean));
+  }).catch((e) => body.replaceChildren(notice("fault", h("p", null, `The enclosure could not be loaded. ${e.message}`), h("button", { class: "button", type: "button", onclick: render }, icon("reset"), "Try again"))));
+  return body;
+}
+/** Back-to-front box order. One box can hide another unless some axis puts it wholly on the far side. */
+function paintOrder(boxes, eye, solidView) {
+  const outline = (b) => b.wire || !solidView;
+  const canHide = (a, b) => ![0, 1, 2].some((i) => (eye[i] > 1e-9 && a.max[i] <= b.min[i] + 1e-6) || (eye[i] < -1e-9 && a.min[i] >= b.max[i] - 1e-6));
+  const depth = (b) => eye.reduce((t, e, i) => t + (e * (b.min[i] + b.max[i])) / 2, 0);
+  const left = boxes.filter((b) => !outline(b)).sort((a, b) => depth(a) - depth(b));
+  const out = [];
+  while (left.length) {
+    const next = left.findIndex((b) => !left.some((o) => o !== b && canHide(b, o) && !canHide(o, b)));
+    out.push(...left.splice(Math.max(next, 0), 1));
+  }
+  return [...out, ...boxes.filter(outline)];
+}
+/** Canvas box viewer with optional vertical separation. */
+function boxViewer(boxes, { keepouts }) {
+  const START = { yaw: -0.6, pitch: 0.95, zoom: 1 };
+  const view = { ...START, spread: 0, solid: true, keepouts: false, hover: "" };
+  const canvas = h("canvas", { class: "canvas", tabindex: "0", role: "img", "aria-label": `3D view of ${boxes.length} boxes. Use arrow keys to turn, plus and minus to zoom.` });
+  const label = h("span", { class: "mono" });
+  const FACES = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]];
+  const AXIS = [2, 2, 1, 1, 0, 0];
+  const SHADE = [0.62, 1, 0.8, 0.8, 0.72, 0.72];
+  const solidBoxes = boxes.filter((b) => !b.keepout);
+  const centre = [0, 1, 2].map((i) => (Math.min(...solidBoxes.map((b) => b.min[i])) + Math.max(...solidBoxes.map((b) => b.max[i]))) / 2);
+  const radius = Math.hypot(...[0, 1, 2].map((i) => Math.max(...solidBoxes.map((b) => b.max[i])) - centre[i]));
+  let queued = false;
+  let faces = [];
+  const tint = (hex, k) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).join(" ")})`;
+  const draw = () => {
+    queued = false;
+    const [w, hgt, dpr] = [canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio || 1];
+    if (!w) return;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(hgt * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(hgt * dpr); }
+    const g = canvas.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, hgt);
+    const scale = (Math.min(w, hgt) / 2 / radius) * 0.92 * view.zoom;
+    const [cy, sy, cp, sp] = [Math.cos(view.yaw), Math.sin(view.yaw), Math.cos(view.pitch), Math.sin(view.pitch)];
+    const project = ([x, y, z]) => {
+      const [px, py, pz] = [x - centre[0], y - centre[1], (z - centre[2]) * (1 + view.spread)];
+      const [rx, ry] = [px * cy - py * sy, px * sy + py * cy];
+      return [w / 2 + rx * scale, hgt / 2 - (ry * sp + pz * cp) * scale];
+    };
+    faces = [];
+    const eye = [-cp * sy, -cp * cy, sp];
+    paintOrder(boxes.filter((b) => !b.keepout || view.keepouts), eye, view.solid).forEach((b) => {
+      const v = Array.from({ length: 8 }, (_, i) => project([i & 1 ? b.max[0] : b.min[0], i & 2 ? b.max[1] : b.min[1], i & 4 ? b.max[2] : b.min[2]]));
+      const filled = view.solid && !b.wire;
+      FACES.forEach((f, n) => { if (!filled || eye[AXIS[n]] * (n % 2 ? 1 : -1) > 0) faces.push({ b, pts: f.map((i) => v[i]), shade: SHADE[n] }); });
+    });
+    const trace = (pts) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); };
+    faces.forEach((f) => {
+      trace(f.pts);
+      if (view.solid && !f.b.wire) { g.fillStyle = tint(f.b.fill, f.shade); g.fill(); }
+      g.setLineDash(f.b.keepout ? [4, 3] : []);
+      g.strokeStyle = f.b.keepout ? "#B45309" : f.b.wire && view.solid ? "#8A8578" : "#16181D";
+      g.lineWidth = 0.8;
+      g.stroke();
+    });
+    // The highlighted box goes on top, so that it shows even when another part hides it.
+    g.setLineDash([]); g.strokeStyle = "#1D4ED8"; g.lineWidth = 2;
+    faces.filter((f) => f.b.name === view.hover).forEach((f) => { trace(f.pts); g.stroke(); });
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+  const turn = (dx, dy) => { view.yaw += dx * 0.008; view.pitch = Math.max(0, Math.min(Math.PI, view.pitch - dy * 0.008)); queue(); };
+  const scaleBy = (k) => { view.zoom = Math.max(0.4, Math.min(12, view.zoom * k)); queue(); };
+  const inside = (pts, x, y) => pts.reduce((odd, [ax, ay], i) => { const [bx, by] = pts[(i + 3) % 4]; return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !odd : odd; }, false);
+  let last = null;
+  canvas.addEventListener("pointerdown", (e) => { last = e; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", (e) => {
+    if (last) { turn(e.clientX - last.clientX, e.clientY - last.clientY); last = e; return; }
+    const hit = [...faces].reverse().find((f) => (!f.b.wire || !view.solid) && inside(f.pts, e.offsetX, e.offsetY));
+    if ((hit?.b.name || "") !== view.hover) { pick(hit?.b.name || ""); }
+  });
+  const stop = () => { last = null; };
+  canvas.addEventListener("pointerup", stop); canvas.addEventListener("pointercancel", stop);
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); scaleBy(Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.002)); }, { passive: false });
+  canvas.addEventListener("keydown", (e) => {
+    const move = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, -15], ArrowDown: [0, 15] }[e.key];
+    if (move) turn(...move); else if (e.key === "+" || e.key === "=") scaleBy(1.2); else if (e.key === "-") scaleBy(1 / 1.2); else return;
+    e.preventDefault();
+  });
+  const select = h("select", { onchange: (e) => pick(e.target.value) }, h("option", { value: "" }, "None"), boxes.map((b) => h("option", { value: b.name }, b.name)));
+  function pick(name) {
+    view.hover = name; select.value = name;
+    const b = boxes.find((x) => x.name === name);
+    label.textContent = b ? b.max.map((v, i) => (v - b.min[i]).toFixed(2)).join(" \u00d7 ") + " mm" : "";
+    if (b?.keepout && !view.keepouts) { view.keepouts = true; if (box) box.checked = true; }
+    queue();
+  }
+  const box = keepouts ? h("input", { type: "checkbox", onchange: (e) => { view.keepouts = e.target.checked; queue(); } }) : null;
+  const spread = h("input", { type: "range", min: 0, max: 8, step: 0.1, value: 0, oninput: (e) => { view.spread = Number(e.target.value); queue(); } });
+  const shaded = h("input", { type: "checkbox", checked: true, onchange: (e) => { view.solid = e.target.checked; queue(); } });
+  const watcher = new ResizeObserver(queue);
+  watcher.observe(canvas);
+  cleanup = () => watcher.disconnect();
+  return h("div", null, h("div", { class: "tools", style: { "margin-bottom": "10px" } }, h("label", { class: "field" }, "Highlight", select), h("label", { class: "field" }, shaded, h("span", null, "Shaded")), box && h("label", { class: "field" }, box, h("span", null, "Keepouts")),
+    h("label", { class: "field" }, "Separate layers", spread), h("button", { class: "button", type: "button", onclick: () => { Object.assign(view, START, { spread: 0 }); spread.value = 0; pick(""); } }, icon("reset"), "Reset view"), label), h("div", { class: "scroll" }, canvas));
+}
+function files(d) {
+  const lists = [["Generated files", d.artifacts, "", `build/${d.slug}`], ["Design files", d.sources, "?src=design", `designs/${d.slug}`]];
+  const preview = h("div", null, h("p", { class: "empty" }, "Choose a file to preview it."));
+  const size = (n) => (n < 1024 ? `${n} B` : `${fmt(n / 1024, 1)} KB`);
+  const show = async (path, src, button) => {
+    document.querySelectorAll(".files tr[aria-selected]").forEach((x) => x.removeAttribute("aria-selected"));
+    button.closest("tr").setAttribute("aria-selected", "true");
+    preview.replaceChildren(h("p", { class: "empty" }, "Loading the file"));
+    try {
+      const text = await (await request(artifactUrl(d.slug, path, src))).text();
+      const LIMIT = 4000;
+      const lines = text.split("\n");
+      preview.replaceChildren(h("div", { class: "head", style: { "margin-bottom": "8px" } }, h("h3", { class: "mono" }, path),
+        h("a", { href: artifactUrl(d.slug, path, src ? `${src}&download` : "?download") }, "Download")),
+        lines.length > LIMIT && h("p", { class: "muted" }, `Showing the first ${fmt(LIMIT)} of ${fmt(lines.length)} lines.`) || "",
+        h("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": path }, codeView(lines.slice(0, LIMIT).join("\n"), path.endsWith(".cir"))));
+    } catch (e) { preview.replaceChildren(notice("fault", e.message)); }
+  };
+  return block("Files", null, h("div", { class: "files" }, h("div", null, lists.map(([name, list, src, where]) => h("div", { style: { "margin-bottom": "20px" } }, h("h3", null, name), h("p", { class: "muted mono", style: { "margin-bottom": "6px" } }, where),
+    list.length ? table([{ label: "File", cell: (f) => h("button", { class: "link mono", type: "button", onclick: (e) => show(f.path, src, e.currentTarget) }, f.path) }, { label: "Size", num: true, sort: (f) => f.size, cell: (f) => size(f.size) }], list, { caption: name })
+      : h("p", { class: "muted" }, d.manifest.mode === "envelope" ? "An envelope design has no generated files." : "No files yet. Run make emit.")))), preview));
+}
+
+/* Live evaluation */
+const verdicts = new Map();
+let running = false;
+function targets(view) { return view === "compare" ? PRODUCTS.slice(1).map((p) => p[0]) : [view]; }
+function showChip(view) {
+  const chip = $("chip");
+  const run = $("run");
+  const found = targets(view).map((x) => verdicts.get(x)).filter(Boolean);
+  run.disabled = running;
+  run.setAttribute("aria-busy", String(running));
+  run.replaceChildren(...(running ? [icon("busy"), "Running evaluation"] : ["Run Live ", h("code", null, "hwc"), " Evaluation"]));
+  chip.disabled = !found.length;
+  if (!found.length) { chip.replaceChildren("Not evaluated yet"); $("results").hidden = true; chip.setAttribute("aria-expanded", "false"); return; }
+  const failed = found.filter((x) => !x.ok).length;
+  const sum = (key) => found.reduce((t, x) => t + (x[key] || 0), 0);
+  chip.replaceChildren(failed ? mark("fault", `Failed, ${sum("errors")} errors`) : mark("pass", `Passed, ${fmt(sum("elapsed_ms"), 0)} ms`), icon($("results").hidden ? "down" : "up"));
+  if (!$("results").hidden) $("results").replaceChildren(...found.map(verdictView));
+}
+function verdictView(v) {
+  if (v.error) return h("div", { style: { "margin-bottom": "18px" } }, h("h2", null, NAMES[v.slug]), notice("fault", h("p", null, `The evaluation did not finish. ${v.error}`)));
+  const m = v.manifest_summary;
+  const problems = v.steps.flatMap((x) => [...(x.report?.errors || []).map((e) => ["fault", x.name, e]), ...(x.report?.warnings || []).map((e) => ["warn", x.name, e]), ...(!x.ok && x.stderr ? [["fault", x.name, { message: x.stderr }]] : [])]);
+  return h("div", { style: { "margin-bottom": "18px" } }, h("div", { class: "head" }, h("h2", null, NAMES[v.slug]), v.ok ? mark("pass", "Passed") : mark("fault", "Failed"),
+    h("span", { class: "muted" }, `${m.passed_count ?? 0} of ${m.required_count ?? 0} checks passed, ${v.errors} errors, ${v.warnings} warnings, ${fmt(v.elapsed_ms, 0)} ms`)),
+  v.artifacts_stale && notice("warn", "The KiCad files are older than the design, so their audit covers an earlier version. Run ", h("code", null, "make emit"), "."),
+  h("div", { style: { "margin-top": "10px" } }, table([
+    { label: "Step", cell: (x) => x.name }, { label: "Result", cell: (x) => (x.ok ? mark("pass", "Passed") : mark("fault", "Failed")) }, { label: "Exit code", num: true, cell: (x) => x.exit_code ?? "Did not run" },
+    { label: "Errors", num: true, cell: (x) => x.errors }, { label: "Warnings", num: true, cell: (x) => x.warnings }, { label: "Time", num: true, cell: (x) => `${fmt(x.elapsed_ms, 0)} ms` }, { label: "Command", mono: true, cell: (x) => x.command },
+  ], v.steps, { caption: "Evaluation steps" })),
+  problems.length > 0 && h("div", { style: { "margin-top": "10px" } }, table([
+    { label: "Step", cell: (x) => x[1] }, { label: "Level", cell: (x) => (x[0] === "fault" ? mark("fault", "Error") : mark("warn", "Warning")) }, { label: "Code", mono: true, cell: (x) => [x[2].code, x[2].subcode].filter(Boolean).join(" / ") }, { label: "Message", cell: (x) => [x[2].part, x[2].message].filter(Boolean).join(": ") },
+  ], problems, { caption: "Errors and warnings" })),
+  h("p", { class: "lead", style: { "margin-top": "8px" } }, "This run does not include SPICE simulation, mutation tests, or firmware tests. Run ", h("code", null, "make all"), " for the full set."));
+}
+async function evaluate() {
+  if (running) return;
+  running = true;
+  showChip(route().view);
+  say("Evaluation started");
+  const wanted = targets(route().view);
+  await Promise.all(wanted.map(async (slug) => {
+    try { verdicts.set(slug, await (await request(`/api/design/${slug}/evaluate`, { method: "POST" })).json()); } catch (e) { verdicts.set(slug, { slug, ok: false, error: e.message, errors: 1 }); }
+  }));
+  running = false;
+  cache.clear();
+  const failed = wanted.filter((x) => !verdicts.get(x).ok).length;
+  $("results").hidden = false;
+  $("chip").setAttribute("aria-expanded", "true");
+  showChip(route().view);
+  say(failed ? `Evaluation finished. ${failed} designs failed.` : "Evaluation finished. Everything passed.");
+}
+$("run").addEventListener("click", evaluate);
+$("chip").addEventListener("click", () => {
+  const open = $("results").hidden;
+  $("results").hidden = !open;
+  $("chip").setAttribute("aria-expanded", String(open));
+  showChip(route().view);
+});
+document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); $("main").focus(); });
+window.addEventListener("hashchange", render);
+render();

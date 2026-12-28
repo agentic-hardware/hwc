@@ -1,4 +1,4 @@
-.PHONY: all build test emit check spice cad ec-test sw-test oracle hygiene
+.PHONY: all build test emit check spice cad ec-test sw-test oracle hygiene serve
 
 HWC := ./engine/target/debug/hwc
 BLOOD := $(HOME)/.blood/bin/blood
@@ -64,3 +64,6 @@ oracle: build
 
 hygiene: emit
 	python3 scripts/check_hygiene.py
+
+serve: emit
+	python3 viewer/server.py --host 127.0.0.1 --port 8765
