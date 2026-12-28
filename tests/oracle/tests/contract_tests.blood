@@ -1,0 +1,173 @@
+namespace hwc_oracle.contract_tests
+
+test "oracle: openphone-track-b check is silent-clean and manifest gate-clean" {
+    provide { std.sys.Host } {
+        let dir = std.r#test.TempDir.with_prefix("hwc-oracle-")?
+        let outcome: Option<(hwc_oracle.oracle.RunResult, str)> = try {
+            let mpath = dir.join("denominator-manifest.json")?
+            let args: Vec<str> = ["check", "../../designs/openphone-track-b", "--json", "--manifest-out", mpath.clone()]
+            let res = hwc_oracle.oracle.run_hwc(move args, .None)?
+            let raw = std.sys.Fs.read_text(mpath)?
+            (res, raw)
+        }
+        std.r#test.TempDir.close(move dir)?
+        let .Some((res, raw)) = outcome else { assert false }
+        assert res.exit_code == 0
+        assert hwc_oracle.oracle.is_silent_clean(res.stdout)?
+        assert hwc_oracle.oracle.is_manifest_gate_clean(raw)?
+    }
+}
+
+test "oracle: openphone-pocket-evt1 check is silent-clean" {
+    provide { std.sys.Host } {
+        let args: Vec<str> = ["check", "../../designs/openphone-pocket-evt1", "--json"]
+        let res = hwc_oracle.oracle.run_hwc(move args, .None)?
+        assert res.exit_code == 0
+        assert hwc_oracle.oracle.is_silent_clean(res.stdout)?
+    }
+}
+
+test "oracle: reference-usb-pd-sensor-hub check is silent-clean and manifest gate-clean" {
+    provide { std.sys.Host } {
+        let dir = std.r#test.TempDir.with_prefix("hwc-oracle-")?
+        let outcome: Option<(hwc_oracle.oracle.RunResult, str)> = try {
+            let mpath = dir.join("denominator-manifest.json")?
+            let args: Vec<str> = ["check", "../../designs/reference-usb-pd-sensor-hub", "--json", "--manifest-out", mpath.clone()]
+            let res = hwc_oracle.oracle.run_hwc(move args, .None)?
+            let raw = std.sys.Fs.read_text(mpath)?
+            (res, raw)
+        }
+        std.r#test.TempDir.close(move dir)?
+        let .Some((res, raw)) = outcome else { assert false }
+        assert res.exit_code == 0
+        assert hwc_oracle.oracle.is_silent_clean(res.stdout)?
+        assert hwc_oracle.oracle.is_manifest_gate_clean(raw)?
+    }
+}
+
+test "oracle: mutate catches 24/24 defects and passes 3/3 invariances" {
+    provide { std.sys.Host } {
+        let args: Vec<str> = ["mutate", "../../designs/openphone-track-b", "--peer-design", "../../designs/reference-usb-pd-sensor-hub", "--json"]
+        let res = hwc_oracle.oracle.run_hwc(move args, .None)?
+        assert res.exit_code == 0
+        let c = std.json.Cursor.new(res.stdout)
+        assert c.field("ok")?.as_bool()?
+        assert c.field("mutations_caught")?.as_u64()? == 24
+        assert c.field("invariances_passed")?.as_u64()? == 3
+    }
+}
+
+// Each seeded defect has a passing neighbour, so an auditor that rejects everything fails here.
+test "oracle: audit-kicad catches a seeded NC-pad bridge and an off-sheet label" {
+    provide { std.sys.Host } {
+        let dir = std.r#test.TempDir.with_prefix("hwc-kicad-")?
+        let outcome = try {
+            let pcb_path = dir.join("seeded.kicad_pcb")?
+            let pcb = "(kicad_pcb (version 20240108) (net 0 \"\") (net 1 \"1V8_AON\") (footprint \"QFN\" (at 10 10 0) (property \"Reference\" \"U99\") (pad \"1\" smd rect (at 0 0) (size 0.5 0.5) (layers \"F.Cu\"))) (segment (start 0 10) (end 20 10) (width 0.2) (layer \"F.Cu\") (net 1)))"
+            std.sys.write_text(pcb_path, pcb)?
+            let pcb_args: Vec<str> = ["audit-kicad", pcb_path.clone(), "--json"]
+            let pcb_res = hwc_oracle.oracle.run_hwc(move pcb_args, .None)?
+
+            // Same board with the track moved 5 mm away from the pad.
+            let pcb_ok_path = dir.join("clean.kicad_pcb")?
+            std.sys.write_text(pcb_ok_path, pcb.replace("(start 0 10) (end 20 10)", "(start 0 15) (end 20 15)"))?
+            let pcb_ok_args: Vec<str> = ["audit-kicad", pcb_ok_path.clone(), "--json"]
+            let pcb_ok = hwc_oracle.oracle.run_hwc(move pcb_ok_args, .None)?
+
+            // A3 landscape is 420 x 297 mm, so x = 500 mm is off the sheet.
+            let sch_path = dir.join("seeded.kicad_sch")?
+            let sch = "(kicad_sch (version 20231120) (generator \"eeschema\") (uuid \"00000000-0000-4000-8000-000000000001\") (paper \"A3\") (lib_symbols) (wire (pts (xy 500.38 50.8) (xy 525.78 50.8)) (uuid \"00000000-0000-4000-8000-000000000002\")) (label \"OFF_SHEET\" (at 500.38 50.8 0) (effects (font (size 1.27 1.27))) (uuid \"00000000-0000-4000-8000-000000000003\")))"
+            std.sys.write_text(sch_path, sch)?
+            let sch_args: Vec<str> = ["audit-kicad", sch_path.clone(), "--json"]
+            let sch_res = hwc_oracle.oracle.run_hwc(move sch_args, .None)?
+
+            // Same sheet with the wire and label moved onto the page.
+            let sch_ok_path = dir.join("clean.kicad_sch")?
+            std.sys.write_text(sch_ok_path, sch.replace("500.38", "50.8").replace("525.78", "76.2"))?
+            let sch_ok_args: Vec<str> = ["audit-kicad", sch_ok_path.clone(), "--json"]
+            let sch_ok = hwc_oracle.oracle.run_hwc(move sch_ok_args, .None)?
+            (pcb_res, pcb_ok, sch_res, sch_ok)
+        }
+        std.r#test.TempDir.close(move dir)?
+        let (pcb_res, pcb_ok, sch_res, sch_ok) = match move outcome {
+            .Ok(r) => r
+            .Err(e) => fail e
+        }
+        assert pcb_ok.exit_code == 0
+        assert sch_ok.exit_code == 0
+
+        assert pcb_res.exit_code == 3
+        let pcb_report = std.json.Cursor.new(pcb_res.stdout)
+        assert !pcb_report.field("ok")?.as_bool()?
+        assert hwc_oracle.oracle.has_error_code(pcb_res.stdout, "DRC_ERROR")?
+
+        assert sch_res.exit_code == 3
+        let sch_report = std.json.Cursor.new(sch_res.stdout)
+        assert !sch_report.field("ok")?.as_bool()?
+    }
+}
+
+test "oracle: mcp stdio exposes exact 4 verbs, 52 subcodes, and rolls back failed eval" {
+    provide { std.sys.Host } {
+        let dir = std.r#test.TempDir.with_prefix("hwc-mcp-")?
+        let outcome = try {
+            // A design directory whose manifest does not parse, plus one that does not exist.
+            std.sys.write_text(dir.join("design.toml")?, "this is not = = toml\n")?
+            let broken = dir.path()
+            let missing = dir.join("no-such-design")?
+            let requests: Vec<str> = [
+                "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}",
+                "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{}}",
+                "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"inspect\",\"arguments\":{\"topic\":\"subcodes\"}}}",
+                "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"eval\",\"arguments\":{\"design_dir\":\"../../designs/openphone-track-b\",\"strict\":true}}}",
+                "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"inspect\",\"arguments\":{\"topic\":\"status\"}}}",
+                "{\"jsonrpc\":\"2.0\",\"id\":6,\"method\":\"tools/call\",\"params\":{\"name\":\"eval\",\"arguments\":{\"design_dir\":\"$missing\",\"strict\":true}}}",
+                "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{\"name\":\"eval\",\"arguments\":{\"design_dir\":\"$broken\",\"strict\":true}}}",
+                "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"tools/call\",\"params\":{\"name\":\"inspect\",\"arguments\":{\"topic\":\"status\"}}}"
+            ]
+            // The server reads newline-delimited requests, so end the last one too.
+            let payload = "${std.text.join(requests, "\n")}\n"
+            let args: Vec<str> = ["mcp", "--stdio"]
+            hwc_oracle.oracle.run_hwc(move args, .Some(payload))?
+        }
+        std.r#test.TempDir.close(move dir)?
+        let res = match move outcome {
+            .Ok(r) => r
+            .Err(e) => fail e
+        }
+        assert res.exit_code == 0
+
+        // Exactly four tools, one of each verb.
+        let .Some(list) = hwc_oracle.oracle.rpc_response(res.stdout, 2)? else { assert false }
+        let tools = std.json.Cursor.new(list).field("result")?.field("tools")?
+        let names: Vec<str> = []
+        while tools.next_elem()? is .Some(tool) {
+            names.push(tool.field("name")?.as_str()?)
+        }
+        assert names.len() == 4
+        assert names.contains("eval")
+        assert names.contains("inspect")
+        assert names.contains("tx")
+        assert names.contains("export")
+
+        let .Some(sub_line) = hwc_oracle.oracle.rpc_response(res.stdout, 3)? else { assert false }
+        let .Some(sub_text) = hwc_oracle.oracle.rpc_tool_text(sub_line)? else { assert false }
+        assert std.json.Cursor.new(sub_text).field("count")?.as_u64()? == 52
+
+        let .Some(loaded) = hwc_oracle.oracle.rpc_response(res.stdout, 4)? else { assert false }
+        assert !hwc_oracle.oracle.rpc_call_failed(loaded)?
+        let .Some(before_line) = hwc_oracle.oracle.rpc_response(res.stdout, 5)? else { assert false }
+        let .Some(before) = hwc_oracle.oracle.rpc_tool_text(before_line)? else { assert false }
+        assert std.json.Cursor.new(before).opt_str("design_id")? == .Some("openphone-v1-track-b-carrier")
+
+        let .Some(missing_line) = hwc_oracle.oracle.rpc_response(res.stdout, 6)? else { assert false }
+        assert hwc_oracle.oracle.rpc_call_failed(missing_line)?
+        let .Some(broken_line) = hwc_oracle.oracle.rpc_response(res.stdout, 7)? else { assert false }
+        assert hwc_oracle.oracle.rpc_call_failed(broken_line)?
+
+        // Copy-on-write: both failures leave Track B loaded and unchanged.
+        let .Some(after_line) = hwc_oracle.oracle.rpc_response(res.stdout, 8)? else { assert false }
+        let .Some(after) = hwc_oracle.oracle.rpc_tool_text(after_line)? else { assert false }
+        assert after == before
+    }
+}

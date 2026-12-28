@@ -1,0 +1,10 @@
+# OpenPhone v1 deviceinfo (Track A: Radxa CM5 V2.21 BSP_POWER_THERMAL_ONLY)
+deviceinfo_format_version="0"
+deviceinfo_name="OpenPhone v1"
+deviceinfo_manufacturer="OpenPhone"
+deviceinfo_codename="openphone-v1"
+deviceinfo_arch="aarch64"
+deviceinfo_chassis="handset"
+deviceinfo_gpu_accelerated="true"
+deviceinfo_screen_width="1080"
+deviceinfo_screen_height="2400"

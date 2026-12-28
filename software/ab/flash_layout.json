@@ -1,0 +1,26 @@
+{
+  "schema_version": "0.2.0",
+  "nor_chip": {
+    "mpn": "W25Q256JWEIM",
+    "capacity_bytes": 33554432,
+    "erase_block_bytes": 65536,
+    "qe_bit": 0,
+    "bp_relock": "0100b",
+    "io_voltage_v": 1.8
+  },
+  "partitions": [
+    { "name": "boot_idb", "offset": 0, "size": 524288, "flag": 2 },
+    { "name": "boot_nor_a", "offset": 524288, "size": 3670016, "flag": 0 },
+    { "name": "boot_nor_b", "offset": 4194304, "size": 3670016, "flag": 0 },
+    { "name": "recovery", "offset": 7864320, "size": 24641536, "flag": 1 },
+    { "name": "env_meta_a", "offset": 32505856, "size": 262144, "flag": -1 },
+    { "name": "env_meta_b", "offset": 32768000, "size": 262144, "flag": -1 },
+    { "name": "tropic01_nv", "offset": 33030144, "size": 524288, "flag": -1 }
+  ],
+  "rootfs_verity": {
+    "format": "dm-verity-v1-superblock",
+    "block_bytes": 4096,
+    "storage_layout": "appended-gpt-partition",
+    "slots": ["root_a", "root_b"]
+  }
+}

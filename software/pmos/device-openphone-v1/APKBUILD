@@ -1,0 +1,15 @@
+pkgname=device-openphone-v1
+pkgver=0.2.0
+pkgrel=0
+pkgdesc="OpenPhone v1 (RK3588S / postmarketOS + Phosh + dm-verity A/B)"
+url="https://github.com/stvhay/cellphone-greenfield"
+arch="aarch64"
+license="Apache-2.0"
+depends="postmarketos-base linux-postmarketos-rockchip cryptsetup"
+source="deviceinfo initfs-hook-verity.sh openphone-boot-ack.initd"
+
+package() {
+	install -Dm644 "$srcdir/deviceinfo" "$pkgdir/usr/share/deviceinfo/deviceinfo"
+	install -Dm755 "$srcdir/initfs-hook-verity.sh" "$pkgdir/usr/share/mkinitfs/hooks/20-openphone-verity.sh"
+	install -Dm755 "$srcdir/openphone-boot-ack.initd" "$pkgdir/etc/init.d/openphone-boot-ack"
+}

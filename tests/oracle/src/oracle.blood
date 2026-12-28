@@ -1,0 +1,149 @@
+namespace hwc_oracle.oracle
+
+pub struct RunResult {
+    pub exit_code: u8
+    pub stdout: str
+    pub stderr: str
+}
+
+@derive(std.Json)
+pub struct WaivedItem {
+    pub id: str
+    pub rationale: str
+    pub approver: str
+    pub expires_gate: str
+}
+
+@derive(std.Json)
+pub struct DenominatorSets {
+    pub required: Vec<str>
+    pub checked: Vec<str>
+    pub passed: Vec<str>
+    pub failed: Vec<str>
+    pub waived: Vec<WaivedItem>
+    pub unknown: Vec<str>
+}
+
+@derive(Copy, std.Json)
+pub struct DenominatorSummary {
+    pub required_count: u64
+    pub checked_count: u64
+    pub passed_count: u64
+    pub failed_count: u64
+    pub waived_count: u64
+    pub unknown_count: u64
+}
+
+@derive(std.Json)
+pub struct DenominatorManifest {
+    pub schema_version: str
+    pub gate_id: str
+    pub owner: str
+    pub artifact_sha256: str
+    pub sets: DenominatorSets
+    pub summary: DenominatorSummary
+}
+
+pub fn hwc_bin() -> str {
+    "../../engine/target/debug/hwc"
+}
+
+priv fn exit_to_code(exit: std.sys.Exit) -> u8 {
+    match exit {
+        .Code { code } => code
+        .Signal { number } => if number < 128 { 128 + number } else { 255 }
+        .Unknown => 255
+    }
+}
+
+pub fn run_hwc(move args: Vec<str>, stdin_text: Option<str>) -> RunResult needs { std.sys.Process } fails { std.sys.IoError } {
+    let base = std.sys.command(hwc_bin())
+    let cmd = std.sys.Command { args: move args, ..base }
+    if stdin_text is .Some(payload) {
+        let opts = std.sys.SpawnOptions {
+            stdin: .Pipe
+            stdout: .Capture
+            stderr: .Capture
+            own_group: false
+            reset_sigpipe: false
+            detached: false
+        }
+        let child = std.sys.spawn_io(cmd, opts)?
+        let wr = try child.write_all(payload)
+        let out = std.sys.IoChild.close(move child)?
+        if wr is .Err(e) {
+            if !(e.kind is .BrokenPipe) { fail e }
+        }
+        RunResult { exit_code: exit_to_code(out.status), stdout: out.stdout, stderr: out.stderr }
+    } else {
+        let out = std.sys.Process.run_status(cmd)?
+        RunResult { exit_code: exit_to_code(out.status), stdout: out.stdout, stderr: out.stderr }
+    }
+}
+
+pub fn is_manifest_gate_clean(text: str) -> bool fails { std.json.Bad } {
+    let m = std.json.decode<DenominatorManifest>(text)?
+    if m.sets.required.is_empty() || m.sets.checked.is_empty() { return false }
+    if !m.sets.failed.is_empty() || !m.sets.unknown.is_empty() { return false }
+    if m.summary.required_count != m.sets.required.len() { return false }
+    if m.summary.checked_count != m.sets.checked.len() { return false }
+    if m.summary.passed_count != m.sets.passed.len() { return false }
+    if m.summary.waived_count != m.sets.waived.len() { return false }
+    if m.summary.failed_count != 0 || m.summary.unknown_count != 0 { return false }
+    if m.sets.checked.len() != m.sets.required.len() { return false }
+    if m.sets.passed.len() + m.sets.waived.len() != m.sets.required.len() { return false }
+    if m.artifact_sha256.len() != 64 { return false }
+    true
+}
+
+pub fn is_silent_clean(stdout: str) -> bool fails { std.json.Bad } {
+    let c = std.json.Cursor.new(stdout)
+    let ok = c.field("ok")?.as_bool()?
+    let sf = c.field("strict_failed")?.as_bool()?
+    let no_tool = c.opt_field("tool")?.is_none()
+    let no_errs = c.opt_field("errors")?.is_none()
+    let no_warn = c.opt_field("warnings")?.is_none()
+    ok && !sf && no_tool && no_errs && no_warn
+}
+
+/// True when the report's `errors` array holds an entry with this canonical `code`.
+pub fn has_error_code(stdout: str, code: str) -> bool fails { std.json.Bad } {
+    let report = std.json.Cursor.new(stdout)
+    let .Some(found) = report.opt_field("errors")? else { return false }
+    let errs = found
+    while errs.next_elem()? is .Some(err) {
+        if err.opt_str("code")? == .Some(code.clone()) { return true }
+    }
+    false
+}
+
+/// The newline-delimited JSON-RPC response line carrying `id`.
+pub fn rpc_response(stdout: str, id: u64) -> Option<str> fails { std.json.Bad } {
+    for line in stdout.split("\n") {
+        if line.trim().is_empty() { continue }
+        let c = std.json.Cursor.new(line)
+        let .Some(found) = c.opt_field("id")? else { continue }
+        if found.as_u64()? == id { return .Some(line.clone()) }
+    }
+    .None
+}
+
+/// The JSON text inside `result.content[0].text` of a `tools/call` response.
+pub fn rpc_tool_text(line: str) -> Option<str> fails { std.json.Bad } {
+    let c = std.json.Cursor.new(line)
+    let .Some(result) = c.opt_field("result")? else { return .None }
+    let .Some(found) = result.opt_field("content")? else { return .None }
+    let content = found
+    let .Some(first) = content.next_elem()? else { return .None }
+    first.opt_str("text")?
+}
+
+/// A rejected call: a JSON-RPC error, or a tool result whose payload is not ok.
+pub fn rpc_call_failed(line: str) -> bool fails { std.json.Bad } {
+    let c = std.json.Cursor.new(line)
+    if c.opt_field("error")?.is_some() { return true }
+    let .Some(text) = rpc_tool_text(line)? else { return false }
+    let payload = std.json.Cursor.new(text)
+    let .Some(ok) = payload.opt_field("ok")? else { return false }
+    !ok.as_bool()?
+}

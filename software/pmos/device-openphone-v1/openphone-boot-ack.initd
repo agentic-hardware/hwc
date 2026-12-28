@@ -1,0 +1,13 @@
+#!/sbin/openrc-run
+# Send EC_OP_ACK_BOOT_OK (0x05) over AP_EC_I2C (0x38) after Phosh reaches ready state.
+description="OpenPhone EC A/B boot acknowledgement"
+
+depend() {
+	after local
+}
+
+start() {
+	ebegin "Acknowledging healthy boot slot to EC (0x38)"
+	i2cset -y "${EC_I2C_BUS:-3}" 0x38 0x05 >/dev/null 2>&1 || return 1
+	eend $?
+}
