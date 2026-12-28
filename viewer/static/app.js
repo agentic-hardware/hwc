@@ -1,6 +1,9 @@
 "use strict";
 /* Hardware design workbench. No dependencies. All page text is set as text nodes, never as HTML. */
 
+/* Set by static-meta.js in an exported site. Without it, this page talks to viewer/server.py. */
+const STATIC_META = window.HWC_STATIC || null;
+
 const PRODUCTS = [
   ["compare", "Compare Products"],
   ["openphone-track-b", "OpenPhone Track B"],
@@ -145,7 +148,7 @@ function choose(label, options, value, onchange) {
 const cache = new Map();
 async function request(url, options) {
   let response;
-  try { response = await fetch(url, options); } catch { throw new Error("The workbench server does not answer. Start it with `make serve`, then try again."); }
+  try { response = await fetch(url, options); } catch { throw new Error(STATIC_META ? "The file could not be downloaded. Check your connection, then try again." : "The workbench server does not answer. Start it with `make serve`, then try again."); }
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     throw new Error(body.error || `The server answered with status ${response.status}.`);
@@ -156,7 +159,17 @@ async function getJson(url) {
   if (!cache.has(url)) cache.set(url, request(url).then((r) => r.json()).catch((e) => { cache.delete(url); throw e; }));
   return cache.get(url);
 }
-const artifactUrl = (slug, path, extra = "") => `/api/design/${slug}/artifact/${path.split("/").map(encodeURIComponent).join("/")}${extra}`;
+/* All addresses are relative, so the page works at `/` and in a subfolder. */
+const apiJsonUrl = (path) => `api/${path}${STATIC_META ? ".json" : ""}`;
+const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/");
+const staticFilePath = (path) => path.split("/").map((p) => encodeURIComponent(p.startsWith(".") ? `_dot_${p.slice(1)}` : p)).join("/");
+function artifactUrl(slug, path, { isDesign = false, download = false } = {}) {
+  if (STATIC_META) return `files/${slug}/${isDesign ? "design" : "build"}/${staticFilePath(path)}`;
+  const query = [isDesign && "src=design", download && "download"].filter(Boolean).join("&");
+  return `api/design/${slug}/artifact/${encodePath(path)}${query && `?${query}`}`;
+}
+/** A link to another site. Anything but http(s) becomes plain text. */
+const webLink = (url, ...kids) => h(/^https?:\/\//.test(url) ? "a" : "span", { href: /^https?:\/\//.test(url) && url }, ...kids);
 
 /* Routing: #/<product>/<section>/<detail>?net=..&part=.. */
 function route() {
@@ -185,7 +198,7 @@ async function render() {
   const main = $("main");
   main.replaceChildren(h("div", { class: "skeleton", "aria-label": "Loading" }, [40, 72, 65, 80, 58, 76].map((w) => h("i", { style: { width: `${w}%` } }))));
   try {
-    const data = await getJson(r.view === "compare" ? "/api/designs" : `/api/design/${r.view}`);
+    const data = await getJson(apiJsonUrl(r.view === "compare" ? "designs" : `design/${r.view}`));
     if (turn !== drawing) return;
     const page = r.view === "compare" ? comparePage(data) : { overview, schematics, power, bom, firmware }[r.section](data, r);
     main.replaceChildren(...[page].flat(Infinity).filter(Boolean));
@@ -487,7 +500,7 @@ function schematics(d, r) {
     state.sheet = sheet; state.svg = null; bar.select(sheet);
     viewer.replaceChildren(h("p", { class: "empty" }, "Loading the page"));
     try {
-      const text = await (await request(`/api/design/${d.slug}/schematic/${encodeURIComponent(sheet)}.svg`)).text();
+      const text = await (await request(`api/design/${encodeURIComponent(d.slug)}/schematic/${encodeURIComponent(sheet)}.svg`)).text();
       if (state.sheet !== sheet) return false;
       const doc = new DOMParser().parseFromString(text, "image/svg+xml");
       if (doc.querySelector("parsererror")) throw new Error("The server sent a drawing that the browser cannot read.");
@@ -855,9 +868,10 @@ function solid(d) {
     return block("Board and keepouts", `${keepouts.length} reserved volumes on a ${bw} \u00d7 ${bh} mm board. This design has no enclosure model.`, boxViewer(boxes, {}));
   }
   const body = h("div", null, h("p", { class: "empty" }, "Loading the enclosure"));
-  const retry = () => h("button", { class: "button", type: "button", onclick: () => { cache.delete("/api/mcad/pocket"); render(); } }, icon("reset"), "Try again");
-  getJson("/api/mcad/pocket").then((m) => {
-    if (!m.ok || !m.parts.length) cache.delete("/api/mcad/pocket");
+  const mcadUrl = apiJsonUrl("mcad/pocket");
+  const retry = () => h("button", { class: "button", type: "button", onclick: () => { cache.delete(mcadUrl); render(); } }, icon("reset"), "Try again");
+  getJson(mcadUrl).then((m) => {
+    if (!m.ok || !m.parts.length) cache.delete(mcadUrl);
     if (!m.parts.length) throw new Error(m.error || "sculta did not return any parts.");
     const shell = /cover|frame|oled|glass/;
     const colour = (n) => (/pcb/.test(n) ? "#4F7A5E" : /battery/.test(n) ? "#5B626E" : /switch/.test(n) ? "#A8483C" : shell.test(n) ? "#B9B4A6" : "#7C8BA5");
@@ -984,25 +998,26 @@ function boxViewer(boxes, { keepouts }) {
     h("label", { class: "field" }, "Separate layers", spread), h("button", { class: "button", type: "button", onclick: () => { Object.assign(view, START, { spread: 0 }); spread.value = 0; pick(""); } }, icon("reset"), "Reset view"), label), h("div", { class: "scroll" }, canvas));
 }
 function files(d) {
-  const lists = [["Generated files", d.artifacts, "", `build/${d.slug}`], ["Design files", d.sources, "?src=design", `designs/${d.slug}`]];
+  const lists = [["Generated files", d.artifacts, false, `build/${d.slug}`], ["Design files", d.sources, true, `designs/${d.slug}`]];
   const preview = h("div", null, h("p", { class: "empty" }, "Choose a file to preview it."));
   const size = (n) => (n < 1024 ? `${n} B` : `${fmt(n / 1024, 1)} KB`);
-  const show = async (path, src, button) => {
+  const show = async (path, isDesign, button) => {
     document.querySelectorAll(".files tr[aria-selected]").forEach((x) => x.removeAttribute("aria-selected"));
     button.closest("tr").setAttribute("aria-selected", "true");
     preview.replaceChildren(h("p", { class: "empty" }, "Loading the file"));
     try {
-      const text = await (await request(artifactUrl(d.slug, path, src))).text();
+      const text = await (await request(artifactUrl(d.slug, path, { isDesign }))).text();
       const LIMIT = 4000;
       const lines = text.split("\n");
       preview.replaceChildren(h("div", { class: "head", style: { "margin-bottom": "8px" } }, h("h3", { class: "mono" }, path),
-        h("a", { href: artifactUrl(d.slug, path, src ? `${src}&download` : "?download") }, "Download")),
+        h("a", { href: artifactUrl(d.slug, path, { isDesign, download: true }), download: STATIC_META && path.split("/").pop() }, "Download"),
+        STATIC_META && isDesign && webLink(`${STATIC_META.repo_url}/blob/main/designs/${d.slug}/${encodePath(path)}`, "View on GitHub")),
         lines.length > LIMIT && h("p", { class: "muted" }, `Showing the first ${fmt(LIMIT)} of ${fmt(lines.length)} lines.`) || "",
         h("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": path }, codeView(lines.slice(0, LIMIT).join("\n"), path.endsWith(".cir"))));
     } catch (e) { preview.replaceChildren(notice("fault", e.message)); }
   };
-  return block("Files", null, h("div", { class: "files" }, h("div", null, lists.map(([name, list, src, where]) => h("div", { style: { "margin-bottom": "20px" } }, h("h3", null, name), h("p", { class: "muted mono", style: { "margin-bottom": "6px" } }, where),
-    list.length ? table([{ label: "File", cell: (f) => h("button", { class: "link mono", type: "button", onclick: (e) => show(f.path, src, e.currentTarget) }, f.path) }, { label: "Size", num: true, sort: (f) => f.size, cell: (f) => size(f.size) }], list, { caption: name })
+  return block("Files", null, h("div", { class: "files" }, h("div", null, lists.map(([name, list, isDesign, where]) => h("div", { style: { "margin-bottom": "20px" } }, h("h3", null, name), h("p", { class: "muted mono", style: { "margin-bottom": "6px" } }, where),
+    list.length ? table([{ label: "File", cell: (f) => h("button", { class: "link mono", type: "button", onclick: (e) => show(f.path, isDesign, e.currentTarget) }, f.path) }, { label: "Size", num: true, sort: (f) => f.size, cell: (f) => size(f.size) }], list, { caption: name })
       : h("p", { class: "muted" }, d.manifest.mode === "envelope" ? "An envelope design has no generated files." : "No files yet. Run make emit.")))), preview));
 }
 
@@ -1015,6 +1030,7 @@ function showChip(view) {
   const run = $("run");
   const wanted = targets(view);
   const found = wanted.map((x) => verdicts.get(x)).filter(Boolean);
+  if (STATIC_META) return showSnapshot(wanted, found);
   run.disabled = running;
   run.setAttribute("aria-busy", String(running));
   run.replaceChildren(...(running ? [icon("busy"), "Running evaluation"] : ["Run Live ", h("code", null, "hwc"), " Evaluation"]));
@@ -1042,7 +1058,56 @@ function verdictView(v) {
   problems.length > 0 && h("div", { style: { "margin-top": "10px" } }, table([
     { label: "Step", cell: (x) => x[1] }, { label: "Level", cell: (x) => (x[0] === "fault" ? mark("fault", "Error") : mark("warn", "Warning")) }, { label: "Code", mono: true, cell: (x) => [x[2].code, x[2].subcode].filter(Boolean).join(" / ") }, { label: "Message", cell: (x) => [x[2].part, x[2].message].filter(Boolean).join(": ") },
   ], problems, { caption: "Errors and warnings" })),
-  h("p", { class: "lead", style: { "margin-top": "8px" } }, "This run does not include SPICE simulation, mutation tests, or firmware tests. Run ", h("code", null, "make all"), " for the full set."));
+  !STATIC_META && h("p", { class: "lead", style: { "margin-top": "8px" } }, "This run does not include SPICE simulation, mutation tests, or firmware tests. Run ", h("code", null, "make all"), " for the full set."));
+}
+/* Exported site: the same results panel, filled from a file that the exporter wrote. */
+let snapshotError = "";
+function showSnapshot(wanted, found) {
+  const [chip, run, panel] = [$("chip"), $("run"), $("results")];
+  const failed = found.filter((x) => !x.ok);
+  run.replaceChildren("Inspect G0 Evaluation Report");
+  run.setAttribute("aria-controls", "results");
+  for (const button of [chip, run]) button.setAttribute("aria-expanded", String(!panel.hidden));
+  chip.disabled = false;
+  chip.replaceChildren(failed.length ? mark("fault", `Failed, ${failed.reduce((t, x) => t + (x.errors || 0), 0)} errors`)
+    : found.length < wanted.length ? mark("none", "Not evaluated")
+      : mark("pass", `Verified G0 (${STATIC_META.short_commit})`), icon(panel.hidden ? "down" : "up"));
+  if (!panel.hidden) panel.replaceChildren(snapshotIntro(), ...found.map(verdictView), fullSuiteBlock());
+}
+function snapshotIntro() {
+  const g = STATIC_META.gate_summary;
+  return h("div", { style: { "margin-bottom": "18px" } }, h("h2", null, "G0 evaluation snapshot"),
+    h("p", { class: "lead" }, "These results were computed before this site was published. They come from commit ",
+      webLink(`${STATIC_META.repo_url}/commit/${STATIC_META.commit}`, h("code", null, STATIC_META.short_commit)),
+      `, exported on ${STATIC_META.exported_at_utc.slice(0, 16).replace("T", " at ")} UTC. Nothing runs in your browser.`),
+    snapshotError && notice("fault", `The results could not be loaded. ${snapshotError}`),
+    h("div", { style: { "margin-top": "10px" } }, table([
+      { label: "Ran for this snapshot", cell: (x) => x.label }, { label: "Tool", mono: true, cell: (x) => x.tool },
+      { label: "Passed", num: true, cell: (x) => `${x.passed} of ${x.runs}` },
+      { label: "Result", cell: (x) => (x.passed === x.runs ? mark("pass", "Passed") : mark("fault", "Failed")) },
+    ], g.snapshot_steps, { caption: `Steps in this snapshot, for all ${g.design_count} designs` })));
+}
+function fullSuiteBlock() {
+  const g = STATIC_META.gate_summary;
+  return h("div", null, h("h2", null, "Full G0 gate"),
+    h("p", { class: "lead" }, g.full_suite_note.split("`").map((text, i) => (i % 2 ? h("code", null, text) : text))),
+    h("div", { style: { "margin-top": "10px" } }, table([
+      { label: "Not in this snapshot", cell: (x) => x.covers }, { label: "Command", mono: true, cell: (x) => x.command },
+    ], g.full_suite_steps, { caption: "Steps that this snapshot does not include" })));
+}
+async function loadSnapshot() {
+  try {
+    Object.entries(await getJson(apiJsonUrl("evaluations"))).forEach(([slug, verdict]) => verdicts.set(slug, verdict));
+    snapshotError = "";
+  } catch (error) { snapshotError = error.message; }
+  showChip(route().view);
+}
+function toggleResults() {
+  const open = $("results").hidden;
+  $("results").hidden = !open;
+  $("chip").setAttribute("aria-expanded", String(open));
+  showChip(route().view);
+  if (open && snapshotError) loadSnapshot();
 }
 async function evaluate() {
   if (running) return;
@@ -1051,7 +1116,7 @@ async function evaluate() {
   say("Evaluation started");
   const wanted = targets(route().view);
   await Promise.all(wanted.map(async (slug) => {
-    try { verdicts.set(slug, await (await request(`/api/design/${slug}/evaluate`, { method: "POST" })).json()); } catch (e) { verdicts.set(slug, { slug, ok: false, error: e.message, errors: 1 }); }
+    try { verdicts.set(slug, await (await request(`api/design/${slug}/evaluate`, { method: "POST" })).json()); } catch (e) { verdicts.set(slug, { slug, ok: false, error: e.message, errors: 1 }); }
   }));
   running = false;
   cache.clear();
@@ -1062,13 +1127,13 @@ async function evaluate() {
   showChip(route().view);
   say(failed ? `Evaluation finished. ${failed} designs failed.` : "Evaluation finished. Everything passed.");
 }
-$("run").addEventListener("click", evaluate);
-$("chip").addEventListener("click", () => {
-  const open = $("results").hidden;
-  $("results").hidden = !open;
-  $("chip").setAttribute("aria-expanded", String(open));
-  showChip(route().view);
-});
+$("run").addEventListener("click", STATIC_META ? toggleResults : evaluate);
+$("chip").addEventListener("click", toggleResults);
 document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); $("main").focus(); });
 window.addEventListener("hashchange", render);
+if (STATIC_META) {
+  $("ext-links").hidden = false;
+  $("ext-links").append(webLink(STATIC_META.org_url, "agentic-hardware"), webLink(STATIC_META.repo_url, "GitHub Source"));
+  loadSnapshot();
+}
 render();

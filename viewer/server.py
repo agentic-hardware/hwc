@@ -225,7 +225,7 @@ def mechanics_view(mech: dict, budget: dict) -> dict | None:
 
 
 def file_list(base: Path) -> list[dict]:
-    files = sorted(p for p in base.rglob("*") if p.is_file())
+    files = sorted(p for p in base.rglob("*") if p.is_file() and p.name != ".DS_Store")
     return [{"path": p.relative_to(base).as_posix(), "size": p.stat().st_size} for p in files]
 
 

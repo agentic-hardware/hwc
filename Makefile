@@ -1,4 +1,4 @@
-.PHONY: all build test emit check spice cad ec-test sw-test oracle hygiene serve
+.PHONY: all build test emit check spice cad ec-test sw-test oracle hygiene serve pages
 
 HWC := ./engine/target/debug/hwc
 BLOOD := $(HOME)/.blood/bin/blood
@@ -67,3 +67,6 @@ hygiene: emit
 
 serve: emit
 	python3 viewer/server.py --host 127.0.0.1 --port 8765
+
+pages: emit
+	python3 viewer/export_static.py --out build/site

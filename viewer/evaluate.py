@@ -179,7 +179,7 @@ def mcad_payload() -> dict:
             "geometry_errors": errors, "source": POCKET_SOURCE,
             "boolean_approximate": data.get("boolean_approximate"), "parts": parts, "clearances": clearances,
             "clearance_min_mm": CLEARANCE_MIN_MM, "keepouts": keepouts, "lint_findings": lint.get("findings", []),
-            "assets": {n: f"/api/mcad/pocket/{n}" for n in MCAD_ASSETS if (MCAD_DIR / n).is_file()}}
+            "assets": {n: f"api/mcad/pocket/{n}" for n in MCAD_ASSETS if (MCAD_DIR / n).is_file()}}
 
 
 def step(name: str, cmd: list[str]) -> dict:

@@ -65,12 +65,15 @@ input[type=checkbox] { width: 16px; height: 16px; margin: 0; }
 .products, .sections { display: flex; gap: 2px; }
 .products { align-self: stretch; overflow-x: auto; }
 .products a, .sections a { color: var(--ink-2); text-decoration: none; border-radius: 4px; display: flex; align-items: center; white-space: nowrap; }
-.products a { padding: 0 12px; margin: 8px 0; }
+.products a { padding: 0 12px; margin: 8px 0; min-height: 32px; }
 .products a:hover, .sections a:hover { color: var(--ink); background: #E3DFD6; }
 .products a:active, .sections a:active { background: var(--line); }
 .products a:focus-visible, .sections a:focus-visible { outline-offset: -2px; }
 .products a[aria-current], .sections a[aria-current] { background: var(--surface); color: var(--select); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
 .run { display: flex; gap: 8px; flex: none; }
+.ext-links { display: flex; gap: 16px; flex: none; margin-left: auto; font-size: 13px; }
+.ext-links > * { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink-2); white-space: nowrap; }
+.ext-links a:hover { color: var(--ink); }
 .shell { flex: 1; min-height: 0; display: flex; }
 .sections { flex-direction: column; flex: none; width: 244px; padding: 12px 8px; background: var(--bar); border-right: 1px solid var(--line); overflow: auto; }
 .sections a { padding: 7px 10px; gap: 8px; }
@@ -185,6 +188,12 @@ figcaption { color: var(--ink-2); margin-top: 6px; }
 .skeleton i { display: block; height: 14px; border-radius: 3px; background: var(--bar); animation: pulse 1.4s ease-in-out infinite alternate; }
 @keyframes pulse { to { background: var(--line); } }
 
+/* The links of an exported site need a second row before the plain top bar does. */
+@media (max-width: 1440px) {
+  .topbar:has(> .ext-links:not([hidden])) { flex-wrap: wrap; gap: 0 12px; padding-bottom: 8px; }
+  .ext-links:not([hidden]) { margin-left: 12px; }
+  .topbar:has(> .ext-links:not([hidden])) .products { flex: 1 1 100%; }
+}
 @media (max-width: 1100px) {
   .split.open { grid-template-columns: minmax(0, 1fr); }
   .topbar { flex-wrap: wrap; padding: 0 12px 8px; }
@@ -192,6 +201,8 @@ figcaption { color: var(--ink-2); margin-top: 6px; }
 @media (max-width: 860px) {
   .shell { flex-direction: column; }
   .sections { flex-direction: row; width: auto; overflow-x: auto; padding: 6px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .run { flex: 0 1 auto; flex-wrap: wrap; }
+  .ext-links:not([hidden]) { margin-left: 0; } .ext-links > * { min-height: 40px; }
   main { padding: 16px 14px 40px; }
   .gates { grid-template-columns: 1fr; }
   .gates li { border-left: 0; border-top: 1px solid var(--line); }
