@@ -3,7 +3,7 @@
 #define HWC_HUB_BOARD_PINS_H_
 
 #define HUB_DESIGN_ID "reference-usb-pd-sensor-hub"
-#define HUB_DESIGN_SHA256 "29a75cd280a8636289e6b67ca5cdfb804967a7ed10ec18893b02fdbc5325bedd"
+#define HUB_DESIGN_SHA256 "0bd6fe8f2ce33bf734ea1da0db6c1a1b4b029483b3bb134a1cf9c9ac01331985"
 #define HUB_MCU_MPN "STM32U575RIT6"
 #define HUB_HOST_I2C_BUS "i2c3"
 #define HUB_LOW_POWER_MODE "STOP2"

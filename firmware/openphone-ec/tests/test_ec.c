@@ -27,19 +27,28 @@ typedef struct mock_ctx {
     bool nor_tb_bottom;
     bool nor_srp_lock;
     bool fail_clk;
+    bool fail_ce;
     bool fail_reg04;
     bool fail_reg06;
     bool npor_released;
     uint8_t nor_bp;
     uint32_t deadtime_us;
+    uint32_t chg_wr_calls;
+    uint32_t iwdg_kicks;
 } mock_ctx_t;
 
 static void push_evt(mock_ctx_t *m, int evt) {
     if (m->seq_len < 16U) { m->seq[m->seq_len++] = evt; }
 }
-static int m_chg_ce(void *c, bool inh) { ((mock_ctx_t *)c)->ce_n = inh; return 0; }
+static int m_chg_ce(void *c, bool inh) {
+    mock_ctx_t *m = c;
+    if (m->fail_ce) { return -1; }
+    m->ce_n = inh;
+    return 0;
+}
 static int m_chg_wr(void *c, uint8_t r, uint8_t v) {
     mock_ctx_t *m = c;
+    m->chg_wr_calls++;
     if (m->fail_reg04 && r == EC_BQ25890_REG04_ICHG) { return -1; }
     if (m->fail_reg06 && r == EC_BQ25890_REG06_VREG) { return -1; }
     m->regs[r] = v;
@@ -71,7 +80,58 @@ static int m_nor_wp(void *c, uint8_t bp, bool tb_bottom, bool srp_lock, bool wp)
     m->nor_wp_low = wp;
     return 0;
 }
+static int m_iwdg(void *c) { ((mock_ctx_t *)c)->iwdg_kicks++; return 0; }
 static void m_delay(void *c, uint32_t us) { ((mock_ctx_t *)c)->deadtime_us = us; }
+
+/* A CE_N drive that fails must be reported, never recorded as a successful inhibit. */
+static void assert_ce_fault(const ec_safety_state_t *st, int rc) {
+    assert(rc == EC_RC_ERR_IO);
+    assert(!st->chg_regs_verified && !st->chg_ce_n);
+    assert((st->chg_faults & EC_CHG_FAULT_CE_ACTUATOR) != 0U);
+}
+
+static void test_ce_actuator_failure(const ec_hal_t *base, mock_ctx_t *m) {
+    ec_hal_t hal = *base;
+    hal.iwdg_kick = m_iwdg;
+    ec_safety_state_t st;
+    ec_safety_init(&st, &hal);
+    uint8_t before[sizeof(m->regs)];
+
+    /* configure: no charger register is written while CE_N is unconfirmed. */
+    m->fail_ce = true;
+    m->chg_wr_calls = 0U;
+    memcpy(before, m->regs, sizeof(before));
+    assert_ce_fault(&st, ec_charger_configure_4160_and_nowdog(&st));
+    assert(m->chg_wr_calls == 0U && memcmp(before, m->regs, sizeof(before)) == 0);
+
+    /* Recovery: a working actuator clears the fault and allows charging again. */
+    m->fail_ce = false;
+    assert(ec_charger_configure_4160_and_nowdog(&st) == EC_RC_OK);
+    assert(st.chg_ce_n && st.chg_regs_verified);
+    assert((st.chg_faults & EC_CHG_FAULT_CE_ACTUATOR) == 0U);
+    assert(ec_charger_eval(&st, true, 250, false, 9000U, false) == EC_RC_OK);
+    assert(!st.chg_ce_n && st.chg_faults == 0U && m->iwdg_kicks == 1U);
+
+    /* eval: failing to inhibit keeps the cause, adds the actuator fault, skips the watchdog. */
+    m->fail_ce = true;
+    assert_ce_fault(&st, ec_charger_eval(&st, true, 450, false, 9000U, false));
+    assert((st.chg_faults & EC_CHG_FAULT_OVERTEMP) != 0U && m->iwdg_kicks == 1U);
+
+    /* eval: failing to enable is reported the same way. */
+    m->fail_ce = false;
+    assert(ec_charger_configure_4160_and_nowdog(&st) == EC_RC_OK);
+    m->fail_ce = true;
+    assert_ce_fault(&st, ec_charger_eval(&st, true, 250, false, 9000U, false));
+
+    /* limit update: a register error whose fail-closed inhibit also fails. */
+    m->fail_ce = false;
+    assert(ec_charger_configure_4160_and_nowdog(&st) == EC_RC_OK);
+    m->fail_ce = true;
+    m->fail_reg04 = true;
+    assert_ce_fault(&st, ec_charger_apply_conservative_limit(&st, 4000U, 1024U));
+    m->fail_reg04 = false;
+    m->fail_ce = false;
+}
 
 int main(void) {
     /* Verify single-source generated pin header binding. */
@@ -109,7 +169,8 @@ int main(void) {
     assert(st.chg_ce_n && st.dpr_reduced_power && !st.usb_data_enabled);
 
     /* 1. I2C1 TIMINGR SDA hold >= 100 ns check. */
-    assert(ec_i2c1_verify_timingr(&st, 0x30962939U, 160000000U) == EC_RC_OK);
+    assert(ec_i2c1_verify_timingr(&st, EC_I2C1_TIMINGR, 160000000U) == EC_RC_OK);
+    assert(st.sda_hold_ns == 150U && st.sda_hold_ns >= EC_I2C1_MIN_SDA_HOLD_NS);
     assert(ec_i2c1_verify_timingr(&st, 0x00000000U, 160000000U) == EC_RC_ERR_I2C_HOLD);
 
     /* 2. Charger 4.160 V + WATCHDOG=00 preserving EN_TERM/EN_TIMER/BATLOWV + 45 C cutoff. */
@@ -124,6 +185,8 @@ int main(void) {
     assert(st.chg_ce_n && (st.chg_faults & EC_CHG_FAULT_OVERTEMP));
     assert(ec_charger_eval(&st, true, 250, false, 9000U, true) == EC_RC_OK);
     assert(st.chg_ce_n && (st.chg_faults & EC_CHG_FAULT_POR_UNVERIF));
+
+    test_ce_actuator_failure(&hal, &m);
 
     /* 3. Modem U84 SW1 AND PD5 + DPR* < 3.70 V throttling. */
     m.seq_len = 0;

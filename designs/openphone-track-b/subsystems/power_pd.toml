@@ -1915,7 +1915,7 @@ pins = { "1" = "1V8_AON", "2" = "EC_NTC_ADC" }
 
 [[instances]]
 refdes = "R229"
-mpn = "CRCW0402560KFKED"
+mpn = "CRCW040256K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
@@ -1924,7 +1924,7 @@ pins = { "1" = "VDD_3V3_PERIPH_RAW", "2" = "U52_FB" }
 
 [[instances]]
 refdes = "R230"
-mpn = "CRCW0402100KFKED"
+mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
@@ -2020,7 +2020,7 @@ pins = { "1" = "1V8_AON", "2" = "U9_CC" }
 
 [[instances]]
 refdes = "R240"
-mpn = "CRCW0402100KFKED"
+mpn = "ERA2AEB104X"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
@@ -2483,8 +2483,8 @@ nc_pins = ["16", "17"]
 "3" = "U14_VBIAS"
 "4" = "USBC_CC1"
 "5" = "USBC_CC2"
-"6" = "PD_CC2"
-"7" = "PD_CC1"
+"6" = "USBC_CC2"
+"7" = "USBC_CC1"
 "8" = "GND"
 "9" = "U14_FLT_N"
 "10" = "3V3_PD"

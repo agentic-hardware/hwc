@@ -57,6 +57,15 @@ class AbImageTests(unittest.TestCase):
         self.assertEqual(st["tries_remaining"], 3)
         self.assertEqual(st["sequence"], 10)
 
+    def test_opem_rejects_invalid_boot_ok(self) -> None:
+        for good in (0, 1):
+            dec = ab_image.decode_opem(ab_image.encode_opem(7, 0, 3, good, 2, 1))
+            assert dec is not None
+            self.assertEqual(dec["boot_ok"], good)
+        for bad in (2, -1, 0xFFFFFFFF, True, False, None, "1"):
+            with self.subTest(boot_ok=bad), self.assertRaises(ValueError):
+                ab_image.encode_opem(7, 0, 3, bad, 2, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

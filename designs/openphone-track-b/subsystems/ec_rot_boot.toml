@@ -29,12 +29,30 @@ pins = { "1" = "U54_CT", "2" = "GND" }
 
 [[instances]]
 refdes = "C222"
-mpn = "GRM188R61A106KAALD"
+mpn = "GRM155R61A475MEAAD"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_VCAP", "2" = "GND" }
+
+[[instances]]
+refdes = "C235"
+mpn = "GRM1555C1H120JA01D"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_OSC32_IN", "2" = "GND" }
+
+[[instances]]
+refdes = "C236"
+mpn = "GRM1555C1H120JA01D"
+role = "passive"
+domain = "dom_ec"
+sheet = "ec_rot"
+unit_cost_usd = 0.02
+pins = { "1" = "EC_OSC32_OUT", "2" = "GND" }
 
 [[instances]]
 refdes = "D3"

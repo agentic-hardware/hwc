@@ -1,5 +1,11 @@
 .title Track B: 20 V fault at J1 through U13 TPS259470A OVP and U14 TPD6S300A CC protection
 * @hwc-fault-override: r11_val=95k
+* @hwc-bind: r10_val=R10.r_ohm
+* @hwc-bind: r11_val=R11.r_ohm
+* @hwc-bind: r12_val=R12.r_ohm
+* @hwc-bind: r13_val=R13.r_ohm
+* @hwc-bind: r16_val=R16.r_ohm
+* @hwc-unresolved-g1: unclamped_1ohm_cc_fault_7.76v_pending_bench_qual
 * ==============================================================================
 * Limits  : U13 EN/UVLO and OVLO pins < 6.5 V up to 28 V DC; V_UVLO 4.333 V and V_OVLO 11.635 V nom;
 *           VBUS_PROT < 14 V; VBIAS < 24 V; U7 FUSB302B CC pins < 6.0 V with a 100 mA-clamped short.

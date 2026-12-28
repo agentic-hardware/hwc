@@ -127,7 +127,7 @@ mpn = "STM32U585VIT6"
 role = "embedded_controller"
 domain = "dom_ec"
 unit_cost_usd = 7.8
-props = { openness_tier = "O0" }
+props = { openness_tier = "O1" }
 
 [[instances]]
 refdes = "U4"

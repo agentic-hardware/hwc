@@ -1,7 +1,14 @@
 .title Sensor hub: 20 V VBUS fault through U1 TPS259470A, then U12 TPS552882 and U5 TPS63802 regulation
 * @hwc-fault-override: r_ovlo_bot=3.0k
-* Limits  : VBUS_PROT < 14 V and U1 EN/UVLO < 6.0 V while J1 is driven to 20 V (28 V ramp for the
-*           dividers); U5 VIN < 5.5 V (6.0 V abs max); VDD_3V3 settled within 3.3 V +/-3% at every
+* @hwc-bind: r_uvlo_top=R1.r_ohm
+* @hwc-bind: r_uvlo_bot=R2.r_ohm
+* @hwc-bind: r_ovlo_top=R3.r_ohm
+* @hwc-bind: r_ovlo_bot=R4.r_ohm
+* @hwc-bind: r_ilm=R5.r_ohm
+* @hwc-bind: r_fb_top=R6.r_ohm
+* @hwc-bind: r_fb_bot=R7.r_ohm
+* Limits  : VBUS_PROT < 14 V and U1 EN/UVLO < 6.0 V while J1 is driven to 20 V (at 28 V for the
+*           static dividers); U5 VIN < 5.5 V (6.0 V abs max); VDD_3V3 settled within 3.3 V +/-3% at every
 *           corner, and within +/-5% during the load steps.
 * Topology: matches design.toml. J1 with D1 on VBUS_RAW -> F1 -> VBUS_IN: C1, U1 (R1/R2 + D2 on
 *           EN/UVLO, R3/R4 on OVLO, R5 on ILM) -> VBUS_PROT: C3, C13, C14 -> U12 -> VSYS_4V8 -> U5.
@@ -9,7 +16,8 @@
 * Models  : U12 and U5 are cycle-averaged behavioural models; U1 is behavioural with 1.2 us turn-off.
 * Timeline: 5 V attach; 170 -> 500 mA load step at 0.4 ms, back at 0.9 ms; VBUS 5 -> 9 V at 1.2 ms;
 *           load step at 1.6 ms; faulty source drives 20 V at 2.2 ms.
-* Corners : nominal, and both references and dividers at their +/-1% extremes.
+* Corners : nominal, and both references and dividers at their +/-1% extremes, always with the
+*           100 nA worst-case U5 FB bias current.
 * The fault override raises V_OVLO to 41 V, so U1 passes 20 V downstream.
 
 .param r_uvlo_top=100k
@@ -17,6 +25,8 @@
 .param r_ovlo_top=100k
 .param r_ovlo_bot=11.5k
 .param r_ilm=1.00k
+.param r_fb_top=56k
+.param r_fb_bot=10k
 .param t_ovlo_off=1.20u
 .param tol=0
 .param i_lo=170m
@@ -42,8 +52,9 @@ D2_zener  0         en_uvlo   D_ZENER_5V1
 R3_ovlo   vbus_in   ovlo_pin  {r_ovlo_top}
 R4_ovlo   ovlo_pin  0         {r_ovlo_bot}
 
-* --- Same dividers on a 0 -> 28 V ramp: static trip points and the EN/UVLO clamp at 28 V ---
-V_ramp    ramp      0         PWL(0 0 2.6m 28)
+* --- Same dividers on a 0 -> 56 V ramp: static trip points and the EN/UVLO clamp at 28 V ---
+* The ramp passes 28 V so that the 41 V trip of the faulted divider is measured, not missed.
+V_ramp    ramp      0         PWL(0 0 2.6m 56)
 R1_s      ramp      en_s      {r_uvlo_top}
 R2_s      en_s      0         {r_uvlo_bot}
 D2_s      0         en_s      D_ZENER_5V1
@@ -79,8 +90,10 @@ C_vsys    vsys      cvsys_n   36u IC=4.8
 R_vsys    cvsys_n   0         4m
 
 * --- U5 TPS63802: V_REF 0.5 V, R6/R7 divider, 4 A switch limit; runs only for 2.3 V < VIN ---
-R6_fb     vdd33     fb5       {560k*(1+tol*0.01)}
-R7_fb     fb5       0         {100k*(1-tol*0.01)}
+* I_fb_bias is the 100 nA maximum FB pin bias. Drawn through R6 it adds 5.6 mV to VDD_3V3.
+R6_fb     vdd33     fb5       {r_fb_top*(1+tol*0.01)}
+R7_fb     fb5       0         {r_fb_bot*(1-tol*0.01)}
+I_fb_bias fb5       0         DC 100n
 C_fb5     fb5       0         1p
 B_ea5     0         comp5     I={ 100u*tanh(2*(0.5*(1+tol*0.01)-V(fb5))) }
 R_ea5     comp5     0         20Meg
@@ -121,7 +134,7 @@ V_iload   iload     0         PWL(0 {i_lo} 0.4m {i_lo} 0.401m {i_hi} 0.9m {i_hi}
     meas tran v33_9v   AVG v(vdd33) from=2.0m to=2.19m
     meas tran uvlo_trip FIND v(ramp) WHEN v(en_s)=1.2 RISE=1
     meas tran ovlo_trip FIND v(ramp) WHEN v(ov_s)=1.2 RISE=1
-    meas tran en_28v    MAX v(en_s)  from=0 to=2.6m
+    meas tran en_28v    FIND v(en_s) WHEN v(ramp)=28 RISE=1
     let ok_t = 0
     if ( uvlo_trip > 4.15 ) & ( uvlo_trip < 4.55 ) & ( ovlo_trip > 11.1 ) & ( ovlo_trip < 12.15 ) & ( en_28v < 6.0 )
       let ok_t = 1

@@ -64,7 +64,7 @@ _cut_rf_slits = [
 ]
 
 # Bottom (-Y) USB-C & acoustic apertures
-_cut_usbc = box(9.4, 4.0, 3.6, at=(0.0, -76.0, -2.55))
+_cut_usbc = box(9.4, 4.0, 3.6, at=(0.0, -76.0, -2.15))
 _cut_mic_bot = cyl(0.9, 4.0, segs=20, axis=y, at=(-16.0, -76.0, -2.00))
 _cut_spk_bot = box(12.0, 4.0, 2.2, at=(17.0, -76.0, -2.00))
 
@@ -122,8 +122,9 @@ oled_display = extrude2d(rrect(68.4, 147.6, 5.2, 8), z_oled_bot, z_oled_top)
   | mat("oled_panel", color=(0.05, 0.08, 0.13), metallic=0.05, roughness=0.22)
 
 # --- 5. Upper 10L 2+6+2 HDI Mainboard (66.0 x 54.0 x 0.90 mm, y = +16..+70) ---
+# The lower-left hole sits at x = +13: x = -30 would be buried under baseband_lga_5g.
 _mh_cut = [
-  cyl(0.8, pcb_t + 0.6, segs=20, at=(-30.0, 19.0, -pcb_t / 2)),
+  cyl(0.8, pcb_t + 0.6, segs=20, at=(13.0, 19.0, -pcb_t / 2)),
   cyl(0.8, pcb_t + 0.6, segs=20, at=(30.0, 19.0, -pcb_t / 2)),
   cyl(0.8, pcb_t + 0.6, segs=20, at=(-30.0, 67.0, -pcb_t / 2)),
   cyl(0.8, pcb_t + 0.6, segs=20, at=(30.0, 67.0, -pcb_t / 2))
@@ -171,8 +172,8 @@ side_buttons = union([
 battery_pack = box(65.0, 72.0, 5.65, at=(0.0, -22.0, -1.875))
   | mat("lipo_pouch", color=(0.24, 0.27, 0.32), metallic=0.35, roughness=0.42)
 
-# --- 11. USB-C Receptacle ---
-usb_c_receptacle = box(8.8, 8.0, 2.50, at=(0.0, -70.0, -2.55))
+# --- 11. USB-C Receptacle (top face flush on the sub-PCB underside, z = -0.90) ---
+usb_c_receptacle = box(8.8, 8.0, 2.50, at=(0.0, -70.0, -2.15))
   | mat("usbc_shell", color=(0.70, 0.72, 0.76), metallic=0.92, roughness=0.25)
 
 # --- 12. Removable RF-Transparent Rear Cover (0.80 mm) ---

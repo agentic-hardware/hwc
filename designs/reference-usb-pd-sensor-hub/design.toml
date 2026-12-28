@@ -45,6 +45,7 @@ required_boot_order = []
 [[controller_config.signals]]
 signal = "cc_flt_n"
 pin = "PB2"
+net = "HUB_CC_FLT_N"
 io_voltage_v = 1.8
 exti = true
 active_low = true
@@ -52,6 +53,7 @@ active_low = true
 [[controller_config.signals]]
 signal = "fusb_int_n"
 pin = "PC4"
+net = "HUB_FUSB_INT_N"
 io_voltage_v = 1.8
 exti = true
 active_low = true
@@ -59,30 +61,35 @@ active_low = true
 [[controller_config.signals]]
 signal = "i2c1_scl"
 pin = "PB6"
+net = "HUB_I2C1_SCL"
 af = "AF4:I2C1_SCL"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "i2c1_sda"
 pin = "PB7"
+net = "HUB_I2C1_SDA"
 af = "AF4:I2C1_SDA"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "i2c2_scl"
 pin = "PB13"
+net = "HUB_I2C2_SCL"
 af = "AF4:I2C2_SCL"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "i2c2_sda"
 pin = "PB14"
+net = "HUB_I2C2_SDA"
 af = "AF4:I2C2_SDA"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "i2c3_scl"
 pin = "PC0"
+net = "HUB_I2C3_SCL"
 af = "AF4:I2C3_SCL"
 io_voltage_v = 1.8
 requires_lp_wake = true
@@ -90,6 +97,7 @@ requires_lp_wake = true
 [[controller_config.signals]]
 signal = "i2c3_sda"
 pin = "PC1"
+net = "HUB_I2C3_SDA"
 af = "AF4:I2C3_SDA"
 io_voltage_v = 1.8
 requires_lp_wake = true
@@ -97,6 +105,7 @@ requires_lp_wake = true
 [[controller_config.signals]]
 signal = "ina_alert_n"
 pin = "PC5"
+net = "HUB_INA_ALERT_N"
 io_voltage_v = 1.8
 exti = true
 active_low = true
@@ -104,51 +113,60 @@ active_low = true
 [[controller_config.signals]]
 signal = "kill_sw_sense"
 pin = "PC9"
+net = "HUB_KILL_SW_SENSE"
 io_voltage_v = 1.8
 exti = true
 
 [[controller_config.signals]]
 signal = "pg_3v3"
 pin = "PC6"
+net = "HUB_3V3_PG"
 io_voltage_v = 1.8
 exti = true
 
 [[controller_config.signals]]
 signal = "pg_vsys"
 pin = "PC7"
+net = "HUB_VSYS_PG"
 io_voltage_v = 1.8
 exti = true
 
 [[controller_config.signals]]
 signal = "sensor_pwr_en"
 pin = "PB0"
+net = "HUB_SENSOR_PWR_EN"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "usart1_rx"
 pin = "PA10"
+net = "HUB_UART_RX"
 af = "AF7:USART1_RX"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "usart1_tx"
 pin = "PA9"
+net = "HUB_UART_TX"
 af = "AF7:USART1_TX"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "usb_data_en"
 pin = "PA8"
+net = "HUB_USB_DATA_EN"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "usb_phy_en"
 pin = "PB1"
+net = "HUB_USB_PHY_EN"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "vbus_flt_n"
 pin = "PA3"
+net = "HUB_VBUS_FLT_N"
 io_voltage_v = 1.8
 exti = true
 active_low = true
@@ -512,8 +530,8 @@ nc_pins = ["16", "17"]
 "3" = "U2_VBIAS"
 "4" = "USBC_CC1"
 "5" = "USBC_CC2"
-"6" = "PD_CC2"
-"7" = "PD_CC1"
+"6" = "USBC_CC2"
+"7" = "USBC_CC1"
 "8" = "GND"
 "9" = "HUB_CC_FLT_N"
 "10" = "VDD_3V3_SYS"
@@ -1056,17 +1074,17 @@ pins = { "1" = "U5_L1", "2" = "U5_L2" }
 
 [[instances]]
 refdes = "R6"
-mpn = "CRCW0402560KFKED"
+mpn = "CRCW040256K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
-description = "U5 FB top; V_OUT = 0.5 * (1 + 560/100) = 3.300 V"
+description = "U5 FB top; V_OUT = 0.5 * (1 + 56.0/10.0) = 3.300 V"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_RAW", "2" = "U5_FB" }
 
 [[instances]]
 refdes = "R7"
-mpn = "CRCW0402100KFKED"
+mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"

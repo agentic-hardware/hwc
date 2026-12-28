@@ -1,5 +1,15 @@
 .title Track B: 45 C hardware charge cutoff, U15 TLV1702 window comparator and Q13/Q11 cascode
-* @hwc-fault-override: r3_val=10k
+* @hwc-fault-override: r3_val=13k
+* @hwc-bind: r_pu_ntc=RN1.r_ohm
+* @hwc-bind: r1_val=RN2.r_ohm
+* @hwc-bind: r2_val=RN3.r_ohm
+* @hwc-bind: r3_val=RN4.r_ohm
+* @hwc-bind: r_s_val=RN5.r_ohm
+* @hwc-bind: r_hys_val=RN6.r_ohm
+* @hwc-bind: r_pu_out=RN7.r_ohm
+* @hwc-bind: r_ser_val=RN8.r_ohm
+* @hwc-bind: r_pd_val=RN9.r_ohm
+* @hwc-bind: r_ce_pu=RN10.r_ohm
 * ==============================================================================
 * Limits  : charging inhibited at or below 45.0 C, recovery hysteresis >= 0.8 C, exactly one
 *           crossing per ramp direction, inhibit within 1 us of EC_CHG_CE_N (PC3) going low.

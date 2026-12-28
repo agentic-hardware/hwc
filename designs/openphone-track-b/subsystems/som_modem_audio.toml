@@ -449,7 +449,7 @@ role = "power_switch"
 domain = "dom_ec"
 sheet = "som_modem_audio"
 unit_cost_usd = 0.1015
-pins = { "1" = "EC_KILL_SW_WIFI", "2" = "GND", "3" = "LED_WIFI_N" }
+pins = { "1" = "SW2_WIFI_EN", "2" = "GND", "3" = "LED_WIFI_N" }
 
 [[instances]]
 refdes = "Q9"
@@ -458,7 +458,7 @@ role = "power_switch"
 domain = "dom_ec"
 sheet = "som_modem_audio"
 unit_cost_usd = 0.1015
-pins = { "1" = "EC_KILL_SW_CAM", "2" = "GND", "3" = "LED_CAM_N" }
+pins = { "1" = "SW4_CAM_EN", "2" = "GND", "3" = "LED_CAM_N" }
 
 [[instances]]
 refdes = "Q10"
@@ -645,6 +645,66 @@ unit_cost_usd = 0.02
 pins = { "1" = "VCC_1V8_S0", "2" = "AP_CAM_SDA" }
 
 [[instances]]
+refdes = "R295"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+description = "Holds the SW2 pole low during break-before-make travel"
+unit_cost_usd = 0.02
+pins = { "1" = "SW2_WIFI_EN", "2" = "GND" }
+
+[[instances]]
+refdes = "R296"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+description = "MCU sense only: the controller cannot override SW2"
+unit_cost_usd = 0.02
+pins = { "1" = "SW2_WIFI_EN", "2" = "EC_KILL_SW_WIFI" }
+
+[[instances]]
+refdes = "R297"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+description = "10 kOhm so the SW4 pole beats the 150 kOhm pull-up inside U98.EN (0.11 V) during break-before-make travel"
+unit_cost_usd = 0.02
+pins = { "1" = "SW4_CAM_EN", "2" = "GND" }
+
+[[instances]]
+refdes = "R298"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+description = "MCU sense only: the controller cannot override SW4"
+unit_cost_usd = 0.02
+pins = { "1" = "SW4_CAM_EN", "2" = "EC_KILL_SW_CAM" }
+
+[[instances]]
+refdes = "R299"
+mpn = "CRCW0402100KFKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+description = "Holds the SW5 pole low during break-before-make travel"
+unit_cost_usd = 0.02
+pins = { "1" = "SW5_GNSS_EN", "2" = "GND" }
+
+[[instances]]
+refdes = "R300"
+mpn = "CRCW040210K0FKED"
+role = "passive"
+domain = "dom_ec"
+sheet = "som_modem_audio"
+description = "MCU sense only: the controller cannot override SW5"
+unit_cost_usd = 0.02
+pins = { "1" = "SW5_GNSS_EN", "2" = "EC_KILL_SW_GNSS" }
+
+[[instances]]
 refdes = "R_MIC_BIAS"
 mpn = "CRCW04022K20FKED"
 role = "passive"
@@ -714,7 +774,7 @@ sheet = "som_modem_audio"
 unit_cost_usd = 1.0589
 [instances.pins]
 "1" = "GND"
-"2" = "EC_KILL_SW_WIFI"
+"2" = "SW2_WIFI_EN"
 "3" = "1V8_AON"
 S1 = "GND"
 S2 = "GND"
@@ -746,7 +806,7 @@ sheet = "som_modem_audio"
 unit_cost_usd = 1.0589
 [instances.pins]
 "1" = "GND"
-"2" = "EC_KILL_SW_CAM"
+"2" = "SW4_CAM_EN"
 "3" = "1V8_AON"
 S1 = "GND"
 S2 = "GND"
@@ -762,7 +822,7 @@ sheet = "som_modem_audio"
 unit_cost_usd = 1.0589
 [instances.pins]
 "1" = "GND"
-"2" = "EC_KILL_SW_GNSS"
+"2" = "SW5_GNSS_EN"
 "3" = "1V8_AON"
 S1 = "GND"
 S2 = "GND"
@@ -1012,7 +1072,7 @@ props = { leakage_ua = 2.0 }
 [instances.pins]
 "1" = "VDD_3V3_PERIPH"
 "2" = "GND"
-"3" = "EC_KILL_SW_WIFI"
+"3" = "SW2_WIFI_EN"
 "4" = "U72_CT"
 "5" = "VDD_WIFI_3V3_RAW"
 "6" = "VDD_WIFI_3V3_RAW"
@@ -1028,7 +1088,7 @@ props = { leakage_ua = 2.0 }
 [instances.pins]
 "1" = "VDD_3V3_PERIPH"
 "2" = "GND"
-"3" = "EC_KILL_SW_CAM"
+"3" = "SW4_CAM_EN"
 "4" = "U73_CT"
 "5" = "VDD_CAM_3V3_RAW"
 "6" = "VDD_CAM_3V3_RAW"
@@ -1044,7 +1104,7 @@ props = { leakage_ua = 2.0 }
 [instances.pins]
 "1" = "VDD_3V3_PERIPH"
 "2" = "GND"
-"3" = "EC_KILL_SW_GNSS"
+"3" = "SW5_GNSS_EN"
 "4" = "U74_CT"
 "5" = "VDD_GNSS_3V3_RAW"
 "6" = "VDD_GNSS_3V3_RAW"
@@ -1156,7 +1216,7 @@ props = { leakage_ua = 4.0 }
 [instances.pins]
 "1" = "1V8_AON"
 "2" = "GND"
-"3" = "EC_KILL_SW_GNSS"
+"3" = "SW5_GNSS_EN"
 "4" = "GNSS_LNA_EN_ISO"
 "5" = "1V8_AON"
 "6" = "VDD_GNSS_3V3"
@@ -1257,7 +1317,7 @@ props = { leakage_ua = 5.0 }
 "2" = "AP_CAM_SCL"
 "3" = "AP_CAM_SDA"
 "4" = "GND"
-"5" = "EC_KILL_SW_CAM"
+"5" = "SW4_CAM_EN"
 "6" = "CAM_I2C_SDA_ISO"
 "7" = "CAM_I2C_SCL_ISO"
 "8" = "VDD_CAM_3V3"

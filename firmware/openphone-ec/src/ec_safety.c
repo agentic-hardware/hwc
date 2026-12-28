@@ -27,6 +27,34 @@ void ec_safety_bind_opem(ec_safety_state_t *st, struct ec_opem_record *opem) {
     }
 }
 
+/*
+ * Record that CE_N could not be driven. The pin state is unknown, so chg_ce_n must not claim
+ * that charging is inhibited. Hardware barriers (RN10 pull-up, Q13/NTC) remain in force.
+ */
+static int chg_actuator_fault(ec_safety_state_t *st) {
+    st->chg_regs_verified = false;
+    st->chg_faults |= EC_CHG_FAULT_CE_ACTUATOR;
+    st->chg_ce_n = false;
+    return EC_RC_ERR_IO;
+}
+
+/* Inhibit charging; EC_RC_OK only when the HAL confirms the pin was driven. */
+static int chg_inhibit(ec_safety_state_t *st) {
+    if (st->hal->charger_set_ce_n == NULL ||
+        st->hal->charger_set_ce_n(st->hal->ctx, true) != 0) {
+        return chg_actuator_fault(st);
+    }
+    st->chg_ce_n = true;
+    st->chg_faults &= ~EC_CHG_FAULT_CE_ACTUATOR;
+    return EC_RC_OK;
+}
+
+/* Drop register trust and inhibit; a failed inhibit outranks the original error. */
+static int chg_fail_closed(ec_safety_state_t *st, int rc) {
+    st->chg_regs_verified = false;
+    return (chg_inhibit(st) != EC_RC_OK) ? EC_RC_ERR_IO : rc;
+}
+
 int ec_charger_configure_4160_and_nowdog(ec_safety_state_t *st) {
     if (st == NULL || st->hal == NULL ||
         st->hal->charger_set_ce_n == NULL ||
@@ -35,8 +63,10 @@ int ec_charger_configure_4160_and_nowdog(ec_safety_state_t *st) {
         return EC_RC_ERR_ARG;
     }
     st->chg_regs_verified = false;
-    st->chg_ce_n = true;
-    (void)st->hal->charger_set_ce_n(st->hal->ctx, true);
+    /* Never touch a charger register unless charging is confirmed inhibited. */
+    if (chg_inhibit(st) != EC_RC_OK) {
+        return EC_RC_ERR_IO;
+    }
 
     uint8_t r6 = 0U, r7 = 0U;
     if (st->hal->charger_read_reg(st->hal->ctx, EC_BQ25890_REG06_VREG, &r6) != 0 ||
@@ -102,39 +132,19 @@ int ec_charger_apply_conservative_limit(ec_safety_state_t *st, uint16_t mv, uint
     uint8_t ichg_code = (uint8_t)((ma / 64U) & 0x7FU);
     if (st->hal->charger_write_reg(st->hal->ctx, EC_BQ25890_REG06_VREG, new_r6) != 0) {
         /* P3-3: Fail closed even if REG06 write may have landed before returning error. */
-        st->chg_regs_verified = false;
-        st->chg_ce_n = true;
-        if (st->hal->charger_set_ce_n != NULL) {
-            (void)st->hal->charger_set_ce_n(st->hal->ctx, true);
-        }
-        return EC_RC_ERR_IO;
+        return chg_fail_closed(st, EC_RC_ERR_IO);
     }
     /* REG06 is now modified; any subsequent failure must fail closed so HW/state never diverge. */
     if (st->hal->charger_write_reg(st->hal->ctx, EC_BQ25890_REG04_ICHG, ichg_code) != 0) {
-        st->chg_regs_verified = false;
-        st->chg_ce_n = true;
-        if (st->hal->charger_set_ce_n != NULL) {
-            (void)st->hal->charger_set_ce_n(st->hal->ctx, true);
-        }
-        return EC_RC_ERR_IO;
+        return chg_fail_closed(st, EC_RC_ERR_IO);
     }
     uint8_t rb6 = 0U, rb4 = 0U;
     if (st->hal->charger_read_reg(st->hal->ctx, EC_BQ25890_REG06_VREG, &rb6) != 0 ||
         st->hal->charger_read_reg(st->hal->ctx, EC_BQ25890_REG04_ICHG, &rb4) != 0) {
-        st->chg_regs_verified = false;
-        st->chg_ce_n = true;
-        if (st->hal->charger_set_ce_n != NULL) {
-            (void)st->hal->charger_set_ce_n(st->hal->ctx, true);
-        }
-        return EC_RC_ERR_IO;
+        return chg_fail_closed(st, EC_RC_ERR_IO);
     }
     if (rb6 != new_r6 || rb4 != ichg_code) {
-        st->chg_regs_verified = false;
-        st->chg_ce_n = true;
-        if (st->hal->charger_set_ce_n != NULL) {
-            (void)st->hal->charger_set_ce_n(st->hal->ctx, true);
-        }
-        return EC_RC_ERR_BAD_STATE;
+        return chg_fail_closed(st, EC_RC_ERR_BAD_STATE);
     }
     st->charge_cap_mv = mv;
     st->charge_cap_ma = ma;
@@ -171,11 +181,11 @@ int ec_charger_eval(ec_safety_state_t *st,
     }
     bool inhibit = (!enable_req) || (faults != 0U);
     st->chg_faults = faults;
-    st->chg_ce_n = inhibit;
     if (st->hal->charger_set_ce_n(st->hal->ctx, inhibit) != 0) {
-        st->chg_ce_n = true;
-        return EC_RC_ERR_IO;
+        /* No watchdog kick: a stuck actuator must end in a hardware reset. */
+        return chg_actuator_fault(st);
     }
+    st->chg_ce_n = inhibit;
     if (st->hal->iwdg_kick != NULL) {
         (void)st->hal->iwdg_kick(st->hal->ctx);
     }

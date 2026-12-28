@@ -100,66 +100,78 @@ required_boot_order = ["verify_nor", "clock_rst_latch", "release_pb0_npor"]
 [[controller_config.signals]]
 signal = "ap_int_n"
 pin = "PB12"
+net = "EC_AP_INT_N"
 io_voltage_v = 1.8
 active_low = false
 
 [[controller_config.signals]]
 signal = "ap_pwron_l"
 pin = "PD0"
+net = "EC_AP_PWRON_L"
 io_voltage_v = 1.8
 active_low = false
 
 [[controller_config.signals]]
 signal = "ap_reset_sense"
 pin = "PC4"
+net = "EC_AP_RESET_SENSE"
 io_voltage_v = 1.8
 exti = true
 
 [[controller_config.signals]]
 signal = "ap_rst_rel"
 pin = "PB0"
+net = "EC_AP_RST_REL"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "ap_s0_pwr_good"
 pin = "PD6"
+net = "EC_AP_S0_PWR_GOOD"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "audio_mux_sel"
 pin = "PB5"
+net = "EC_AUD_MUX_SEL"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "bb_dpr_n"
 pin = "PA2"
+net = "EC_BB_DPR_N"
 io_voltage_v = 1.8
 active_low = true
 
 [[controller_config.signals]]
 signal = "bb_full_card_pwr_off"
 pin = "PB15"
+net = "EC_BB_PWR_OFF_DRV"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "bb_pwr_good_sw"
 pin = "PA12"
+net = "BB_PWR_GOOD_SW"
 io_voltage_v = 1.8
 exti = true
 
 [[controller_config.signals]]
 signal = "bb_reset_drv"
 pin = "PA1"
+net = "EC_BB_RESET_DRV"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "bb_w_disable1_drv"
 pin = "PB10"
+net = "EC_BB_WDIS1_DRV"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "btn_power_n"
 pin = "PA3"
+net = "EC_BTN_POWER_N"
 io_voltage_v = 1.8
 exti = true
 active_low = true
@@ -167,6 +179,7 @@ active_low = true
 [[controller_config.signals]]
 signal = "btn_volume_n"
 pin = "PA0"
+net = "EC_BTN_VOL_N"
 io_voltage_v = 1.8
 exti = true
 active_low = true
@@ -174,6 +187,7 @@ active_low = true
 [[controller_config.signals]]
 signal = "case_tamper_in"
 pin = "PC13"
+net = "EC_CASE_TAMPER_IN"
 io_voltage_v = 1.8
 exti = true
 is_tamper = true
@@ -181,12 +195,14 @@ is_tamper = true
 [[controller_config.signals]]
 signal = "chg_ce_n"
 pin = "PC3"
+net = "EC_CHG_CE_N"
 io_voltage_v = 1.8
 active_low = false
 
 [[controller_config.signals]]
 signal = "chg_int_n"
 pin = "PD10"
+net = "EC_CHG_INT_N"
 io_voltage_v = 1.8
 exti = true
 active_low = true
@@ -194,11 +210,13 @@ active_low = true
 [[controller_config.signals]]
 signal = "ec_ap_rst_latch_clk"
 pin = "PB9"
+net = "EC_AP_RST_LATCH_CLK"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "fusb_int_n"
 pin = "PD14"
+net = "EC_FUSB_INT_N"
 io_voltage_v = 1.8
 exti = true
 active_low = true
@@ -206,30 +224,35 @@ active_low = true
 [[controller_config.signals]]
 signal = "i2c1_scl"
 pin = "PB6"
+net = "EC_I2C1_SCL"
 af = "AF4:I2C1_SCL"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "i2c1_sda"
 pin = "PB7"
+net = "EC_I2C1_SDA"
 af = "AF4:I2C1_SDA"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "i2c2_scl"
 pin = "PB13"
+net = "EC_I2C2_SCL"
 af = "AF4:I2C2_SCL"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "i2c2_sda"
 pin = "PB14"
+net = "EC_I2C2_SDA"
 af = "AF4:I2C2_SDA"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "i2c3_scl"
 pin = "PC0"
+net = "EC_I2C3_SCL"
 af = "AF4:I2C3_SCL"
 io_voltage_v = 1.8
 requires_lp_wake = true
@@ -237,6 +260,7 @@ requires_lp_wake = true
 [[controller_config.signals]]
 signal = "i2c3_sda"
 pin = "PC1"
+net = "EC_I2C3_SDA"
 af = "AF4:I2C3_SDA"
 io_voltage_v = 1.8
 requires_lp_wake = true
@@ -244,29 +268,34 @@ requires_lp_wake = true
 [[controller_config.signals]]
 signal = "i2c_iso_en"
 pin = "PD3"
+net = "EC_I2C_ISO_EN"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "kill_sw_cam"
 pin = "PC9"
+net = "EC_KILL_SW_CAM"
 io_voltage_v = 1.8
 exti = true
 
 [[controller_config.signals]]
 signal = "kill_sw_cell"
 pin = "PC6"
+net = "EC_KILL_SW_CELL"
 io_voltage_v = 1.8
 exti = true
 
 [[controller_config.signals]]
 signal = "kill_sw_gnss"
 pin = "PE11"
+net = "EC_KILL_SW_GNSS"
 io_voltage_v = 1.8
 exti = true
 
 [[controller_config.signals]]
 signal = "kill_sw_mic_n"
 pin = "PC8"
+net = "EC_KILL_SW_MIC_N"
 io_voltage_v = 1.8
 exti = true
 active_low = true
@@ -274,130 +303,153 @@ active_low = true
 [[controller_config.signals]]
 signal = "kill_sw_wifi"
 pin = "PC7"
+net = "EC_KILL_SW_WIFI"
 io_voltage_v = 1.8
 exti = true
 
 [[controller_config.signals]]
 signal = "modem_bb_en"
 pin = "PD5"
+net = "EC_MODEM_BB_EN"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "modem_ri_wake"
 pin = "PC5"
+net = "EC_MODEM_RI_WAKE"
 io_voltage_v = 1.8
 exti = true
 
 [[controller_config.signals]]
 signal = "nor_mux_en_n"
 pin = "PB4"
+net = "EC_NOR_MUX_EN_N"
 io_voltage_v = 1.8
 active_low = true
 
 [[controller_config.signals]]
 signal = "nor_mux_sel"
 pin = "PB3"
+net = "EC_NOR_MUX_SEL"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "osc_12m288_en"
 pin = "PB8"
+net = "EC_OSC_12M288_EN"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "rot_ap_oe"
 pin = "PB2"
+net = "EC_ROT_AP_OE"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "rot_ec_oe"
 pin = "PB1"
+net = "EC_ROT_EC_OE"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "rot_pwr_en"
 pin = "PD1"
+net = "EC_ROT_PWR_EN"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "rt1_ntc_adc"
 pin = "PD11"
+net = "EC_NTC_ADC"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "spi1_miso"
 pin = "PA6"
+net = "EC_SPI1_MISO"
 af = "AF5:SPI1_MISO"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "spi1_mosi"
 pin = "PA7"
+net = "EC_SPI1_MOSI"
 af = "AF5:SPI1_MOSI"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "spi1_nss"
 pin = "PA4"
+net = "EC_SPI1_NSS"
 af = "AF5:SPI1_NSS"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "spi1_sck"
 pin = "PA5"
+net = "EC_SPI1_SCK"
 af = "AF5:SPI1_SCK"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "spi3_cs_n"
 pin = "PA15"
+net = "EC_SPI3_CS_N"
 io_voltage_v = 1.8
 active_low = true
 
 [[controller_config.signals]]
 signal = "spi3_miso"
 pin = "PC11"
+net = "EC_SPI3_MISO"
 af = "AF6:SPI3_MISO"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "spi3_mosi"
 pin = "PC12"
+net = "EC_SPI3_MOSI"
 af = "AF6:SPI3_MOSI"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "spi3_sck"
 pin = "PC10"
+net = "EC_SPI3_SCK"
 af = "AF6:SPI3_SCK"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "sysin_en"
 pin = "PD4"
+net = "EC_SYSIN_EN"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "u24_wp_n"
 pin = "PC2"
+net = "EC_U24_WP_N"
 io_voltage_v = 1.8
 active_low = true
 
 [[controller_config.signals]]
 signal = "usart1_rx"
 pin = "PA10"
+net = "EC_USART1_RX"
 af = "AF7:USART1_RX"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "usart1_tx"
 pin = "PA9"
+net = "EC_USART1_TX"
 af = "AF7:USART1_TX"
 io_voltage_v = 1.8
 
 [[controller_config.signals]]
 signal = "usb_data_gate_en"
 pin = "PA8"
+net = "EC_USB_DATA_GATE_EN"
 io_voltage_v = 1.8
 
 [[i2c_buses]]

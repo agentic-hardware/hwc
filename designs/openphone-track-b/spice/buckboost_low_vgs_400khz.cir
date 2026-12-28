@@ -1,5 +1,17 @@
 .title Track B: U9 (3.786 V) and U10 (4.044 V) TPS552882 buck-boost at 400 kHz, corners C0-C6
 * @hwc-fault-override: c_hf_val=100p
+* @hwc-bind: r_comp_val=R237.r_ohm
+* @hwc-bind: r_comp_val=R245.r_ohm
+* @hwc-bind: c_comp_val=C231.c_uf
+* @hwc-bind: c_comp_val=C233.c_uf
+* @hwc-bind: c_hf_val=C232.c_uf
+* @hwc-bind: c_hf_val=C234.c_uf
+* @hwc-bind: r232_val=R232.r_ohm
+* @hwc-bind: r233_val=R233.r_ohm
+* @hwc-bind: r240_val=R240.r_ohm
+* @hwc-bind: r241_val=R241.r_ohm
+* @hwc-bind: r_ilim_val=R236.r_ohm
+* @hwc-bind: r_ilim_val=R244.r_ohm
 * Limits  : both rails within +/-3% loaded; U9 dynamic minimum >= 3.55 V; U10 dynamic minimum
 *           >= 3.82 V (SoM floor 3.80 V); I_L < 12 A; PM >= 55 deg and GM >= 10 dB in every mode.
 * Silicon : G_EA = 190 uA/V clamped +/-350 uA, R_SENSE = 55 mOhm (G_cs = 18.18 A/V).
@@ -8,7 +20,7 @@
 *   COMP R237/R245 = 33.2k, C231/C233 = 6.8 nF, C232/C234 = 390 pF C0G; ILIM R236/R244 = 33.2k
 *   Each output bank: 6x GRM32ER71H106KA12L (7.4 uF effective) + 1x GRM188R61A106KAALD -> 48 uF
 *   Bulk: C164 / C165 = 470 uF upstream of JP3 / JP4 and C71 = 470 uF at the modem
-*   R234/R242 = 51.1k set 391 kHz, 2% below the 400 kHz modelled here.
+*   R234/R242 = 49.9k set 400.8 kHz, within 0.2% of the 400 kHz modelled here.
 * Corners : C0 0 V soft-start; C1-C3 U9 load steps; C4 U10 step at nominal; C4B U10 step at the
 *           worst-case low setpoint for ESR 15/45/60 mOhm; C5 open-link 1.5 A; C6 loop gain.
 * The fault override cuts C_HF, which drops the C6 gain margin below 10 dB.
@@ -118,14 +130,11 @@ V_chi      comp_hi   gnd_p     DC 2.50
 V_clo      comp_lo   gnd_p     DC 0.20
 D_chi      comp_nd   comp_hi   D_CLMP
 D_clo      comp_lo   comp_nd   D_CLMP
-
 * R_ILIM resistor (33.2k -> I_avg_lim = 330,000 / 33,200 = 9.94 A)
 R_ilim_p   ilim_nd   gnd_p     {r_ilim}
 I_ilim_ref gnd_p     ilim_nd   DC 100u
-
 * TI SLVSFC5 Inner current command: R_SENSE = 55 mOhm -> G_cs = 18.1818 A/V, clamped [0, I_avg_lim]
 B_icmd     icmd_nd   gnd_p     V={ (g_cs_val * (V(comp_nd, gnd_p) - 0.50)) < 0.0 ? 0.0 : ((g_cs_val * (V(comp_nd, gnd_p) - 0.50)) > (330000.0 / r_ilim) ? (330000.0 / r_ilim) : (g_cs_val * (V(comp_nd, gnd_p) - 0.50))) }
-
 * Filtered inductor current sense (723 kHz anti-spike filter)
 B_isns_raw isns_raw  gnd_p     V={ I(V_il_sens) }
 R_isns_f   isns_raw  isns_f    1k
@@ -190,7 +199,7 @@ R_up_cer   cup_ce    gnd_p     {r_cer}
 C_up_elec  vout_up   cup_ee    {c_up_e} IC={v_cap_ic}
 R_up_elec  cup_ee    gnd_p     {r_elec}
 
-* Isolation link & shunt impedance (JP4/R103/JP8 on U9; JP3/R105 on U10; 10Meg when open)
+* Isolation link & shunt impedance (JP4/R103/JP8 on U9; JP3 on U10; 10Meg when open)
 R_link_s   vout_up   vout_ld   {r_link}
 
 * Downstream load bank (U9 at U4: 48 uF cer + 470 uF elec; U10 at J2: 48 uF cer)

@@ -58,6 +58,9 @@ def verify_opbn(region: bytes, expected_slot: int, expected_flag: int, floor: in
 def encode_opem(sequence: int, active_slot: int, tries: int, boot_ok: int, floor: int, last_good: int) -> bytes:
     if active_slot not in (0, 1) or last_good not in (0, 1) or not (0 <= tries <= MAX_TRIES) or floor < 1:
         raise ValueError("invalid OPEM arguments")
+    # bool is a subclass of int, so `True` would otherwise be packed as a valid flag.
+    if isinstance(boot_ok, bool) or boot_ok not in (0, 1):
+        raise ValueError("OPEM boot_ok must be the integer 0 or 1")
     body = struct.pack("<4sIIIIII", OPEM_MAGIC, sequence, active_slot, tries, boot_ok, floor, last_good)
     crc = zlib.crc32(body) & 0xFFFFFFFF
     body_crc = body + struct.pack("<I", crc)

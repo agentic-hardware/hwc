@@ -33,19 +33,19 @@ int main(void) {
     assert(popcount32(HUB_EXTI_MASK) == HUB_EXTI_COUNT);
 
     hub_gate_outputs_t out = hub_gate_eval(NULL);
-    assert(!out.port_power_on && !out.i2c_iso_on);
+    assert(!out.sens_port_en && !out.i2c_iso_on);
 
-    /* Exhaustive truth table: switch x MCU enable x sensed rail. */
+    /* Exhaustive truth table: switch x MCU enable x U11 VCCB supply. */
     for (unsigned bits = 0U; bits < 8U; bits++) {
         hub_gate_inputs_t in = {
             .kill_sw_on = (bits & 1U) != 0U,
             .mcu_enable = (bits & 2U) != 0U,
-            .port_powered = (bits & 4U) != 0U,
+            .vccb_sens_ok = (bits & 4U) != 0U,
         };
         out = hub_gate_eval(&in);
-        /* Port powers only with switch AND enable (bits 0 and 1). */
-        assert(out.port_power_on == ((bits & 3U) == 3U));
-        /* Isolator closes only when all three hold; otherwise it stays open. */
+        /* U13 drives U10.ON and U11.EN only with switch AND enable (bits 0 and 1). */
+        assert(out.sens_port_en == ((bits & 3U) == 3U));
+        /* U11 connects the bus only once its VCCB supply is also up (I_off otherwise). */
         assert(out.i2c_iso_on == (bits == 7U));
     }
 

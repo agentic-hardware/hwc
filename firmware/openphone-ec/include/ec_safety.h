@@ -31,13 +31,14 @@
 #define EC_CHG_FAULT_NTC_OPEN      (1U << 2)
 #define EC_CHG_FAULT_VBUS_OVP      (1U << 3)
 #define EC_CHG_FAULT_POR_UNVERIF   (1U << 4)
+#define EC_CHG_FAULT_CE_ACTUATOR   (1U << 5) /* CE_N drive failed; physical state unknown */
 
 struct ec_opem_record;
 
 typedef struct ec_safety_state {
     const ec_hal_t *hal;
     struct ec_opem_record *opem;
-    bool chg_ce_n;
+    bool chg_ce_n; /* true only when the HAL confirmed that charging is inhibited */
     bool chg_regs_verified;
     bool dpr_reduced_power;
     bool u9_enabled;
