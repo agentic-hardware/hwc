@@ -1834,8 +1834,10 @@ function showChip(view) {
   const chip = $("chip"); const run = $("run"); const wanted = targets(view);
   const found = wanted.map((x) => verdicts.get(x)).filter(Boolean);
   if (IS_STATIC) return showSnapshot(wanted, found);
-  run.hidden = false; run.disabled = running; run.setAttribute("aria-busy", String(running));
-  run.replaceChildren(...(running ? [icon("busy"), "Running evaluation"] : ["Run Live ", h("code", null, "hwc"), " Check"]));
+  if (run) {
+    run.hidden = false; run.disabled = running; run.setAttribute("aria-busy", String(running));
+    run.replaceChildren(...(running ? [icon("busy"), "Running evaluation"] : ["Run Live ", h("code", null, "hwc"), " Check"]));
+  }
   chip.disabled = !found.length; chip.className = "chip is-idle";
   if (!found.length) { chip.replaceChildren("Not evaluated yet"); $("results").hidden = true; chip.setAttribute("aria-expanded", "false"); return; }
   const failed = found.filter((x) => !x.ok).length;
@@ -1858,7 +1860,7 @@ function showSnapshot(wanted, found) {
   const [chip, run, panel] = [$("chip"), $("run"), $("results")];
   const failed = found.filter((x) => !x.ok);
   const verified = STATIC_META && STATIC_META.provenance_verified !== false;
-  run.hidden = true; chip.setAttribute("aria-expanded", String(!panel.hidden)); chip.disabled = false;
+  if (run) run.hidden = true; chip.setAttribute("aria-expanded", String(!panel.hidden)); chip.disabled = false;
   chip.className = `chip ${!STATIC_META || !verified ? "is-warn" : snapshotError || failed.length ? "is-fault" : found.length < wanted.length ? "is-idle" : ""}`;
   chip.replaceChildren(!STATIC_META ? mark("warn", "Report unavailable") : snapshotError ? mark("fault", "Snapshot failed") : failed.length ? mark("fault", `Failed (${failed.length})`) : found.length < wanted.length ? mark("none", "Loading report") : verified ? mark("pass", `G0 passed (${STATIC_META.short_commit})`) : mark("warn", `Unverified (${STATIC_META.short_commit})`), icon(panel.hidden ? "down" : "up"));
   if (!panel.hidden) {
@@ -1922,7 +1924,7 @@ async function evaluate() {
   $("results").hidden = false; $("chip").setAttribute("aria-expanded", "true"); showChip(route().view); refreshEvidenceSlots();
   $("results").querySelector(".results-head button")?.focus();
 }
-$("run").addEventListener("click", (e) => { if (IS_STATIC) toggleResults(e.currentTarget); else { reportInvoker = e.currentTarget; evaluate(); } });
+$("run")?.addEventListener("click", (e) => { if (IS_STATIC) toggleResults(e.currentTarget); else { reportInvoker = e.currentTarget; evaluate(); } });
 $("chip").addEventListener("click", (e) => toggleResults(e.currentTarget));
 document.addEventListener("keydown", (e) => { if (!e.defaultPrevented && e.key === "Escape" && !$("results").hidden) closeResults(); });
 document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); $("main").focus(); });

@@ -43,7 +43,7 @@ def make_complete_site(
     site.mkdir(parents=True, exist_ok=True)
     (site / vp.MARKER_FILE).write_text("HWC_STATIC_EXPORT_V1\n", encoding="utf-8")
     (site / ".nojekyll").write_text("", encoding="utf-8")
-    (site / "index.html").write_text("<!doctype html><html><body>hwc</body></html>\n", encoding="utf-8")
+    (site / "index.html").write_text('<!doctype html><html lang="en" data-hwc-mode="static"><body>hwc</body></html>\n', encoding="utf-8")
     (site / "static").mkdir(exist_ok=True)
     (site / "static/styles.css").write_text("body { margin: 0; }\n", encoding="utf-8")
     (site / "static/app.js").write_text("console.log('hwc');\n", encoding="utf-8")
@@ -333,6 +333,19 @@ class ValidatePagesTests(unittest.TestCase):
                 ROOT / "build/openphone-track-b",
             ):
                 self.assertNotEqual(run_cli("--site", str(good), "--stage-out", str(bad_stage)).returncode, 0)
+
+    def test_rejects_live_controls_in_static_index(self) -> None:
+        cases = (
+            ("missing_static_mode", '<!doctype html><html lang="en"><body>hwc</body></html>\n'),
+            ("run_button_id", '<!doctype html><html lang="en" data-hwc-mode="static"><button id="run">Check</button></html>\n'),
+            ("run_live_text", '<!doctype html><html lang="en" data-hwc-mode="static"><button>Run Live hwc Check</button></html>\n'),
+        )
+        for name, html in cases:
+            with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp_raw:
+                site = make_complete_site(Path(tmp_raw) / "site")
+                (site / "index.html").write_text(html, encoding="utf-8")
+                res = run_cli("--site", str(site))
+                self.assertNotEqual(res.returncode, 0, f"expected failure for {name}")
 
     def test_toolchain_summary_is_live_and_leak_free(self) -> None:
         info = viewer_helpers.toolchain_summary()

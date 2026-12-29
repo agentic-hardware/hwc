@@ -247,6 +247,12 @@ def validate_site(
         _require_regular(site, rel, allow_empty=(rel == ".nojekyll"))
     _scan_all_leaks(files)
 
+    index_html = (site / "index.html").read_text(encoding="utf-8")
+    if 'data-hwc-mode="static"' not in index_html:
+        raise ValidationError('index.html must declare data-hwc-mode="static"')
+    if 'id="run"' in index_html or "Run Live" in index_html:
+        raise ValidationError("index.html must not expose live-execution controls in static mode")
+
     meta = _parse_static_meta((site / META_FILE).read_text(encoding="utf-8"))
     if meta.get("mode") != "static":
         raise ValidationError(f"{META_FILE} mode must be 'static', got {meta.get('mode')!r}")

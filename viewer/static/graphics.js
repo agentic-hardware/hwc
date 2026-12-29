@@ -189,7 +189,7 @@ window.HWC_GRAPHICS = (() => {
           el("strong", { style: { color: ctrl.caught ? "var(--pass)" : "var(--fault)" } }, ctrl.caught ? "caught" : "missed")));
     });
     return el("section", { class: "block" },
-      el("h2", null, "Live SPICE decks & fault controls"),
+      el("h2", null, "SPICE simulation results & fault controls"),
       el("div", { class: "spice-margins" }, cards));
   }
 

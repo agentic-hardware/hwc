@@ -206,6 +206,7 @@ input[type=checkbox] { width: 16px; height: 16px; margin: 0; }
 .ext-links a { color: var(--ink-2); text-decoration: none; white-space: nowrap; }
 .ext-links a:hover { color: var(--ink); text-decoration: underline; }
 .run { display: flex; align-items: center; gap: 10px; flex: none; }
+html[data-hwc-mode="static"] #run { display: none; }
 
 .shell { flex: 1; min-height: 0; display: flex; }
 .sections {

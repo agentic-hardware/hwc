@@ -36,6 +36,7 @@ MARKER_TEXT = "HWC_STATIC_EXPORT_V1\n"
 ALLOWED_TOP = frozenset({MARKER_FILE, ".nojekyll", "index.html", "static", "api", "files"})
 HTML_TAG = '<html lang="en">'
 APP_TAG = '<script src="static/app.js" defer></script>'
+RUN_BTN_LINE = '    <button id="run" class="button primary" type="button" hidden>Run Live <code>hwc</code> Check</button>\n'
 PROVENANCE_PATHS = ("catalog", "designs", "engine", "viewer", "Makefile", "CONTRACT.md", "schemas")
 # The parts of `make all` that this export does not run. No counts here, because nothing in this run proves them.
 FULL_SUITE = (
@@ -197,8 +198,9 @@ def write_site(site: Path, meta: dict, evaluations: dict[str, dict]) -> int:
     write(site / MARKER_FILE, MARKER_TEXT)
     write(site / ".nojekyll", "")
     page = (STATIC / "index.html").read_text(encoding="utf-8")
-    if page.count(HTML_TAG) != 1 or page.count(APP_TAG) != 1:
-        raise ExportError("index.html does not have the expected <html> or static/app.js tags")
+    if page.count(HTML_TAG) != 1 or page.count(APP_TAG) != 1 or page.count(RUN_BTN_LINE) != 1:
+        raise ExportError("index.html does not have the expected <html>, static/app.js, or #run button tags")
+    page = page.replace(RUN_BTN_LINE, "")
     page = page.replace(HTML_TAG, '<html lang="en" data-hwc-mode="static">')
     write(site / "index.html", page.replace(APP_TAG, f'<script src="{META_FILE}"></script>\n{APP_TAG}'))
     for src in sorted(STATIC.rglob("*")):
