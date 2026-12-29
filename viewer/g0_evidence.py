@@ -48,6 +48,26 @@ def _run_mutate() -> dict:
     }
 
 
+def _spice_error(slug: str, r: dict, payload: dict) -> str:
+    details: list[str] = []
+    decks = payload.get("decks")
+    if isinstance(decks, list):
+        for deck in decks:
+            if not isinstance(deck, dict):
+                continue
+            name = deck.get("deck", "?")
+            probs = deck.get("problems")
+            if isinstance(probs, list) and probs:
+                details.append(f"{name}: {'; '.join(str(p) for p in probs)}")
+            elif deck.get("passed") is not True or (
+                isinstance(deck.get("control"), dict) and deck["control"].get("caught") is not True
+            ):
+                details.append(f"{name}: failed")
+    if details:
+        return f"{slug}: {'; '.join(details)}"
+    return r["stderr"] or f"hwc spice failed for {slug} (exit_code={r['exit_code']})"
+
+
 def _run_spice(slugs: tuple[str, ...]) -> dict:
     ngspice = find_ngspice()
     if not ngspice:
@@ -74,7 +94,7 @@ def _run_spice(slugs: tuple[str, ...]) -> dict:
             "controls_total": payload.get("controls_total", 0),
             "controls_caught": payload.get("controls_caught", 0),
             "decks": payload.get("decks", []),
-            "error": None if ok else (r["stderr"] or f"hwc spice failed for {slug}"),
+            "error": None if ok else _spice_error(slug, r, payload),
         }
     return {"available": True, "ok": all_ok, "designs": by_design}
 

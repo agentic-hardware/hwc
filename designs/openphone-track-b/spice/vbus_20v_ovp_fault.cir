@@ -81,8 +81,8 @@ B_gate_raw gate_raw gnd_p V={ 5.0 * V(en_ok, gnd_p) * V(ovlo_ok, gnd_p) }
 R_ovlo_del gate_raw ovlo_filt 1k
 C_ovlo_del ovlo_filt gnd_p {t_off / 0.693147e3} IC=5.0
 
-S_efuse    in_p     ef_mid    ovlo_filt gnd_p SW_EFUSE
-.model SW_EFUSE SW(Vt=2.5 Vh=-0.25 Ron=28m Roff=10Meg)
+* Smooth conductance switch (Ron=28 mOhm, Roff=10 MOhm, centered at 2.5 V); avoids SPICE3f5 SW step di/dt spike into L_c69_esl
+B_efuse    in_p     ef_mid    I={ V(in_p, ef_mid) * (1e-7 + 0.5 * (1.0 + tanh(8.0 * (V(ovlo_filt, gnd_p) - 2.5))) / 28m) }
 
 V_isens    ef_mid   ef_s      DC 0.0
 B_ilim     ef_s     out_p     V={ I(V_isens) * 0.005 + 0.5 * (abs(I(V_isens)) - (3334.0 / r_ilm) + sqrt((abs(I(V_isens)) - (3334.0 / r_ilm))^2 + 1e-3)) * 2.0 * tanh(10.0 * I(V_isens)) }
@@ -326,7 +326,7 @@ R_u7_cc2    cc2_prot     0        100k
       * pass
     else
       set all_ok = 0
-      set fail_reason = "$fail_reason case2a(te=$s_te2a,toff=$s_toff2a,vb=$s_vb2a,c1pk=$s_c1pk2a,c2pk=$s_c2pk2a)"
+      set fail_reason = "$fail_reason case2a(te=$s_te2a,toff=$s_toff2a,vb=$s_vb2a,vbin=$s_vbin2a,vbpr=$s_vbpr2a,c1pk=$s_c1pk2a,c2pk=$s_c2pk2a)"
     end
   end
 
@@ -373,7 +373,7 @@ R_u7_cc2    cc2_prot     0        100k
       * pass
     else
       set all_ok = 0
-      set fail_reason = "$fail_reason case2b(te=$s_te2b,toff=$s_toff2b,vb=$s_vb2b,c1pk=$s_c1pk2b,c2pk=$s_c2pk2b)"
+      set fail_reason = "$fail_reason case2b(te=$s_te2b,toff=$s_toff2b,vb=$s_vb2b,vbin=$s_vbin2b,vbpr=$s_vbpr2b,c1pk=$s_c1pk2b,c2pk=$s_c2pk2b)"
     end
   end
 

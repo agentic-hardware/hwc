@@ -210,9 +210,13 @@ def write_site(site: Path, meta: dict, evaluations: dict[str, dict]) -> int:
     if evidence["mutate"]["ok"] is not True:
         raise ExportError(f"mutation suite failed: {evidence['mutate']['error']}")
     if evidence["spice"]["available"] and evidence["spice"]["ok"] is not True:
-        raise ExportError("SPICE verification failed during static export")
+        errs = [d["error"] for d in evidence["spice"].get("designs", {}).values() if not d.get("ok") and d.get("error")]
+        detail = f": {'; '.join(errs)}" if errs else ""
+        raise ExportError(f"SPICE verification failed during static export{detail}")
     if evidence["ec_test"]["available"] and evidence["ec_test"]["ok"] is not True:
-        raise ExportError("C11 firmware tests failed during static export")
+        errs = [f"{s['name']}: {s['output']}" for s in evidence["ec_test"].get("suites", []) if not s.get("ok")]
+        detail = f": {'; '.join(errs)}" if errs else ""
+        raise ExportError(f"C11 firmware tests failed during static export{detail}")
     if evidence["sw_test"]["ok"] is not True:
         raise ExportError(f"A/B software tests failed: {evidence['sw_test']['error']}")
     write_json(site / "api/g0_evidence.json", evidence)
