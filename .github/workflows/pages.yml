@@ -20,7 +20,7 @@ jobs:
   build:
     name: Build & Validate Static Workbench
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
 
@@ -60,6 +60,12 @@ jobs:
           sudo install -m 0755 "$tmp/sculta" /usr/local/bin/sculta
           sculta --version
 
+      - name: Install ngspice
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ngspice
+          ngspice --version
+
       - name: Export static workbench
         run: python3 viewer/export_static.py --out build/site
 
@@ -70,6 +76,7 @@ jobs:
           python3 scripts/validate_pages.py \
             --site build/site \
             --expected-commit "$GITHUB_SHA" \
+            --require-spice \
             --stage-out build/site-publish \
             --summary-out "$GITHUB_STEP_SUMMARY"
 

@@ -207,6 +207,7 @@ def validate_site(
     *,
     expected_commit: str | None = None,
     allow_dirty: bool = False,
+    require_spice: bool = False,
 ) -> tuple[dict, list[tuple[str, int | None, int | None]]]:
     if not site.exists() and not site.is_symlink():
         raise ValidationError(f"--site {site} does not exist")
@@ -281,11 +282,16 @@ def validate_site(
 
     _validate_mcad(site)
     ev_path = site / "api/g0_evidence.json"
+    if require_spice and not (ev_path.exists() or ev_path.is_symlink()):
+        raise ValidationError("api/g0_evidence.json is required when --require-spice is set")
     if ev_path.exists() or ev_path.is_symlink():
         ev = _read_json(_require_regular(site, "api/g0_evidence.json"), "api/g0_evidence.json")
         if ev.get("mutate", {}).get("ok") is not True:
             raise ValidationError("api/g0_evidence.json reports mutate suite failure")
-        if ev.get("spice", {}).get("available") and ev.get("spice", {}).get("ok") is not True:
+        spice = ev.get("spice") if isinstance(ev.get("spice"), dict) else {}
+        if require_spice and (spice.get("available") is not True or spice.get("ok") is not True):
+            raise ValidationError("api/g0_evidence.json requires live passing SPICE evidence")
+        if spice.get("available") and spice.get("ok") is not True:
             raise ValidationError("api/g0_evidence.json reports SPICE failure")
         if ev.get("ec_test", {}).get("available") and ev.get("ec_test", {}).get("ok") is not True:
             raise ValidationError("api/g0_evidence.json reports C11 firmware test failure")
@@ -384,10 +390,16 @@ def main() -> int:
     parser.add_argument("--stage-out", help="Write a clean deployable copy omitting .hwc-static-export")
     parser.add_argument("--summary-out", help="Append Markdown summary to this file (e.g. $GITHUB_STEP_SUMMARY)")
     parser.add_argument("--allow-dirty", action="store_true", help="Allow provenance_verified=false snapshots")
+    parser.add_argument("--require-spice", action="store_true", help="Fail unless api/g0_evidence.json includes live passing SPICE evidence")
     args = parser.parse_args()
     try:
         site = Path(args.site).expanduser()
-        meta, counts = validate_site(site, expected_commit=args.expected_commit, allow_dirty=args.allow_dirty)
+        meta, counts = validate_site(
+            site,
+            expected_commit=args.expected_commit,
+            allow_dirty=args.allow_dirty,
+            require_spice=args.require_spice,
+        )
         staged = stage_site(site, Path(args.stage_out).expanduser()) if args.stage_out else None
         _write_summary(args.summary_out, meta, counts)
         ratios = ", ".join(f"{s}={p}/{r}" if p is not None and r is not None else f"{s}=ok" for s, p, r in counts)
