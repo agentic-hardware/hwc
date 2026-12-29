@@ -31,8 +31,16 @@ from kicad_svg import extract_sheet_index, render_svg  # noqa: E402
 
 STATIC = ROOT / "viewer" / "static"
 SLUGS = ("openphone-track-b", "openphone-pocket-evt1", "reference-usb-pd-sensor-hub")
-STATIC_TYPES = {"index.html": "text/html; charset=utf-8", "styles.css": "text/css; charset=utf-8",
-                "app.js": "text/javascript; charset=utf-8"}
+STATIC_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".woff2": "font/woff2",
+    ".txt": "text/plain; charset=utf-8",
+}
 SDA_HOLD_MIN_NS = 100.0  # Same floor as engine/src/verify/domains.rs.
 SPICE_SCALE = {"t": 1e12, "g": 1e9, "k": 1e3, "m": 1e-3, "u": 1e-6, "n": 1e-9, "p": 1e-12, "f": 1e-15}
 NUMBER_RE = re.compile(r"([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)([A-Za-z]*)")
@@ -281,9 +289,9 @@ def design_payload(slug: str) -> dict:
 
 
 TRUST_SCOPE_LABELS = {
-    "BSP_POWER_THERMAL_ONLY": "Bring-up board: power, thermal & OS (boot flash stays on CM5)",
-    "FULL_SUB6_5G_CHIP_DOWN_TARGET": "Handheld target: full verified boot (planned chip-down layout)",
-    "REFERENCE_DESIGN_NON_PHONE": "Non-phone reference board (cross-product generality proof)",
+    "BSP_POWER_THERMAL_ONLY": "Bench bring-up: power, thermal & OS (boot flash stays on CM5 module)",
+    "FULL_SUB6_5G_CHIP_DOWN_TARGET": "Pocket handset target: full verified boot (planned 10L chip-down board)",
+    "REFERENCE_DESIGN_NON_PHONE": "Non-phone example board (proves cross-product generality)",
 }
 DOMAIN_LABELS = {
     "dom_baseband": "Cellular modem",
@@ -437,9 +445,11 @@ class Handler(BaseHTTPRequestHandler):
         self.handle_request(POST_ROUTES)
 
     def static(self, name: str = "index.html") -> None:
-        if name not in STATIC_TYPES:
+        ext = Path(name).suffix.lower()
+        mime = STATIC_TYPES.get(ext)
+        if not mime:
             raise ViewerError(404, "There is nothing at this address.")
-        self.send(contained(STATIC, name).read_bytes(), STATIC_TYPES[name])
+        self.send(contained(STATIC, name).read_bytes(), mime)
 
     def schematic(self, slug: str, sheet: str) -> None:
         slug = check_slug(slug)
@@ -465,7 +475,7 @@ class Handler(BaseHTTPRequestHandler):
 
 GET_ROUTES = (
     (r"/", Handler.static),
-    (r"/static/([\w.-]+)", Handler.static),
+    (r"/static/((?:(?:assets|fonts)/)?[\w.-]+)", Handler.static),
     (r"/api/designs", lambda h: h.send_json(designs_payload())),
     (r"/api/g0_evidence", lambda h: h.send_json(collect_g0_evidence(SLUGS))),
     (r"/api/design/([\w-]+)", lambda h, s: h.send_json(design_payload(check_slug(s)))),

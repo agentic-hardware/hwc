@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "world": "Hardware Journal",
+  "seedReference": "seed:11c5cc76f67df72c",
+  "buildPath": "code",
+  "tokens": {
+    "colors": {
+      "paper": "#F5EFE6",
+      "paperAlt": "#EFE7DA",
+      "plate": "#FCF9F4",
+      "surface": "#FFFFFF",
+      "ink": "#1E1B16",
+      "inkSecondary": "#544D42",
+      "inkMuted": "#635B4E",
+      "rule": "#D9CFC0",
+      "ruleStrong": "#8F8473",
+      "cobalt": "#1B4D89",
+      "cobaltDark": "#143A68",
+      "cobaltTint": "#EDF3FA",
+      "terracotta": "#B84A27",
+      "terracottaText": "#963A1D",
+      "terracottaTint": "#FBF1ED",
+      "pass": "#236B42",
+      "passTint": "#E6F0E9",
+      "warn": "#92400E",
+      "fault": "#991B1B"
+    },
+    "fonts": {
+      "display": "Source Serif 4",
+      "body": "Source Sans 3",
+      "mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    },
+    "spacing": {
+      "editorialMax": "1120px",
+      "bandGap": "64px",
+      "bandPadTop": "44px",
+      "headerHeight": "64px"
+    }
+  },
+  "assets": [
+    {
+      "path": "viewer/static/assets/openphone-vision.png",
+      "kind": "concept-render",
+      "origin": "generated-image",
+      "label": "Envisioned product concept — not yet ordered or manufactured"
+    },
+    {
+      "path": "viewer/static/assets/sensor-hub-vision.png",
+      "kind": "concept-render",
+      "origin": "generated-image",
+      "label": "Envisioned product concept — not yet ordered or manufactured"
+    }
+  ]
+}

@@ -22,6 +22,7 @@ CODE_EXTS = {".rs", ".py", ".c", ".h", ".sh", ".blood", ".overlay", ".cir", ".sc
 # Local caches only. `.direnv` holds machine paths created by `.envrc`.
 IGNORE_DIRS = {".git", "__pycache__", ".t3", ".agents", ".venv", ".direnv"}
 IGNORE_REL_DIRS = {"build", "engine/target"}
+IGNORE_REL_FILES = {".impeccable/hook.cache.json"}
 CHUNK_SIZE = 1_048_576
 CHUNK_OVERLAP = 512
 
@@ -68,7 +69,7 @@ HEADER_SYNC = (
     ("build/openphone-track-b/board_pins.h", "firmware/openphone-ec/include/ec_board_pins.h"),
     ("build/reference-usb-pd-sensor-hub/board_pins.h", "firmware/sensor-hub-mcu/include/hub_board_pins.h"),
 )
-DOC_FILES = ("README.md", "SPEC.md", "METHODOLOGY.md", "CONTRACT.md", "AGENTS.md")
+DOC_FILES = ("README.md", "PRODUCT.md", "DESIGN.md", "SPEC.md", "METHODOLOGY.md", "CONTRACT.md", "AGENTS.md")
 VIEWER_REQUIRED_FIELDS = (
     "sequencing_edges", "high_speed_buses", "clocks", "boot_policy",
     "debug_policy", "fpc_routes", "assembly_steps", "battery_cavity", "brief",
@@ -86,7 +87,7 @@ def iter_repo_files():
         for name in sorted(filenames):
             path = here / name
             # `.git` is a plain file inside a linked worktree and stores an absolute path.
-            if name not in IGNORE_DIRS and path.is_file():
+            if name not in IGNORE_DIRS and path.is_file() and path.relative_to(ROOT).as_posix() not in IGNORE_REL_FILES:
                 yield path
 
 

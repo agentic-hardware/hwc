@@ -47,6 +47,21 @@ def make_complete_site(
     (site / "static").mkdir(exist_ok=True)
     (site / "static/styles.css").write_text("body { margin: 0; }\n", encoding="utf-8")
     (site / "static/app.js").write_text("console.log('hwc');\n", encoding="utf-8")
+    (site / "static/graphics.js").write_text("/* graphics */\n", encoding="utf-8")
+    (site / "static/assets").mkdir(exist_ok=True)
+    for asset_name in ("openphone-vision.png", "sensor-hub-vision.png"):
+        (site / "static/assets" / asset_name).write_bytes(FAKE_PNG)
+    (site / "static/fonts").mkdir(exist_ok=True)
+    (site / "static/fonts/OFL.txt").write_text("SIL OPEN FONT LICENSE\n", encoding="utf-8")
+    for font_name in (
+        "source-sans-3-latin-ext.woff2",
+        "source-sans-3-latin.woff2",
+        "source-serif-4-italic-latin-ext.woff2",
+        "source-serif-4-italic-latin.woff2",
+        "source-serif-4-latin-ext.woff2",
+        "source-serif-4-latin.woff2",
+    ):
+        (site / "static/fonts" / font_name).write_bytes(b"wOF2" + (b"\x00" * 16))
     meta = {
         "mode": "static",
         "commit": commit,
@@ -164,6 +179,11 @@ class ValidatePagesTests(unittest.TestCase):
             self.assertFalse((stage / vp.MARKER_FILE).exists())
             for rel in vp.STAGE_REQUIRED:
                 self.assertTrue((stage / rel).is_file(), f"missing staged {rel}")
+            self.assertTrue((stage / "static/graphics.js").is_file())
+            self.assertTrue((stage / "static/assets/openphone-vision.png").is_file())
+            self.assertTrue((stage / "static/assets/sensor-hub-vision.png").is_file())
+            self.assertTrue((stage / "static/fonts/source-serif-4-latin.woff2").is_file())
+            self.assertTrue((stage / "static/fonts/OFL.txt").is_file())
             self.assertTrue((stage / "api/mcad/pocket/enclosure.glb").is_file())
             self.assertIn("`openphone-track-b` | 73 / 73", summary.read_text(encoding="utf-8"))
 
@@ -188,7 +208,11 @@ class ValidatePagesTests(unittest.TestCase):
     def test_rejects_incomplete_or_corrupt_exports(self) -> None:
         deletions = (
             "static/app.js",
+            "static/graphics.js",
             "static/styles.css",
+            "static/assets/openphone-vision.png",
+            "static/fonts/source-serif-4-latin.woff2",
+            "static/fonts/OFL.txt",
             "api/design/openphone-track-b.json",
             "api/design/openphone-track-b/schematic/root.svg",
             "files/openphone-track-b/build/_dot_sculta-meta.json",

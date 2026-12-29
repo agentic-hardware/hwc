@@ -1,8 +1,8 @@
 # Reference USB-PD isolated sensor hub: a non-phone product that exercises the same compiler paths.
 schema_version = "0.1.0"
 design_id = "reference-usb-pd-sensor-hub"
-title = "Reference USB-PD Sensor Hub"
-summary = "Non-phone 4-layer industrial USB-C PD 9 V controller with a firmware-gated isolated sensor bus, proving that hwc compiles and verifies unlike electronic products without product-specific code (INV-3)."
+title = "USB-C Isolated Sensor Hub"
+summary = "A compact, non-phone 4-layer industrial USB-C powered sensor controller with a firmware-gated isolated sensor port — built as a simpler second product proving hwc can design any board-level electronics from the same engine."
 revision = "ref-g0"
 gate_id = "G0"
 trust_scope = "REFERENCE_DESIGN_NON_PHONE"
@@ -13,20 +13,20 @@ fw_header_prefix = "HUB"
 includes = []
 
 [brief]
-purpose = "Serve as a compact, non-phone reference product that validates hwc's product-agnostic compiler, electrical verifier, pinmux solver, SPICE runner, schematic emitter, and Blood black-box oracle (INV-3)."
-target_users = "Toolchain contributors validating cross-product generality and hardware engineers adapting hwc to industrial controllers or USB-PD powered boards."
+purpose = "Provide a simpler, non-phone example product showing that people can use hwc and an AI agent to design everyday industrial controllers and USB-C powered boards—not just smartphones—with zero product-specific compiler code."
+target_users = "Hardware creators designing their own boards, product explorers curious about simpler hwc examples, electrical and firmware reviewers, and toolchain contributors checking cross-product generality."
 key_capabilities = [
   "USB-C 5 V / 9 V PD sink protected by SMBJ24A TVS, 5 A fuse, TPS259470A 28 V eFuse with 5.1 V EN/UVLO clamp, TPD6S300A CC/SBU OVP, and default-open USB 2.0 data gate",
-  "Two-stage regulated power path: TPS552882 pre-regulator (4.814 V) into TPS63802 (3.3 V) and TPS7A2018 (1.8 V AON) with INA232 telemetry",
+  "Two-stage regulated power path: TPS552882 pre-regulator (4.814 V) into TPS63802 (3.3 V) and TPS7A2018 (1.8 V always-on) with INA232 current telemetry",
   "STM32U575RIT6 (LQFP64) controller with 20 signals, 6 EXTI lines, I2C3 STOP2 host wake, and <= 2 s independent watchdog",
-  "Firmware-gated isolated sensor port (TPS22918 load switch + TCA9803 I_off I2C isolator) held safely off during controller reset via a 10 kΩ pull-down",
-  "Zero hardware kill switches, zero battery charger, and zero RF chain — exercising optional verifier subsystems cleanly",
+  "Firmware-gated isolated sensor port (TPS22918 load switch + TCA9803 I_off I2C isolator) held safely off during reset via a 10 kΩ pull-down",
+  "No battery charger, no cellular modem, and no physical kill switches — exercising optional verifier subsystems cleanly",
 ]
-architecture_overview = "Power enters via USB-C through surge, fuse, eFuse OVP, and CC protection blocks before a buck-boost pre-regulator clamps 5-9 V contracts to 4.814 V for the downstream 3.3 V buck-boost and 1.8 V always-on LDO. The controller monitors 3.3 V current via INA232, gates USB 2.0 data until safe, and controls power and I2C isolation to the external sensor header."
-verification_scope = "G0 verifies the full 4-layer netlist, STM32U575 pinmux and I2C timing, USB-PD overvoltage protection, fail-closed sensor-bus gating, live ngspice-45 transient/DC fault simulation with negative control, C11 host pin contract tests, paginated A3 schematics, and Blood oracle parity."
+architecture_overview = "Power enters via USB-C through surge, fuse, eFuse OVP, and CC protection blocks before a buck-boost pre-regulator holds 5-9 V contracts at 4.814 V for the downstream 3.3 V and 1.8 V always-on rails. The STM32U575 controller tracks 3.3 V current with INA232, keeps USB 2.0 data disconnected until power is safe, and gates both power and I2C isolation to the external sensor header."
+verification_scope = "Pre-first-order Stage G0 verifies the complete 4-layer netlist, STM32U575 pinmux and I2C timing, USB-PD overvoltage protection, fail-closed sensor-bus gating, live ngspice-45 simulation with negative control, C11 host pin contract tests, paginated A3 schematics, and Blood oracle parity."
 non_goals = [
   "Battery charging or handheld enclosure mechanics",
-  "Physical hardware kill switches (isolation is strictly firmware-gated)",
+  "Physical slide kill switches (sensor isolation is strictly firmware-gated)",
   "Cellular, Wi-Fi, or GNSS radio subsystems",
 ]
 

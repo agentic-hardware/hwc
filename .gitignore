@@ -10,3 +10,8 @@ __pycache__/
 *.out
 *.tmp
 .DS_Store
+.playwright-cli/
+.impeccable/hook.cache.json
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/

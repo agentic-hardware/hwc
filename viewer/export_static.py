@@ -201,8 +201,15 @@ def write_site(site: Path, meta: dict, evaluations: dict[str, dict]) -> int:
         raise ExportError("index.html does not have the expected <html> or static/app.js tags")
     page = page.replace(HTML_TAG, '<html lang="en" data-hwc-mode="static">')
     write(site / "index.html", page.replace(APP_TAG, f'<script src="{META_FILE}"></script>\n{APP_TAG}'))
-    for name in ("styles.css", "app.js"):
-        copy(STATIC / name, site / "static" / name)
+    for src in sorted(STATIC.rglob("*")):
+        if src.is_symlink() or not src.is_file():
+            continue
+        rel = src.relative_to(STATIC)
+        if rel == Path("index.html"):
+            continue
+        if any(part.startswith(".") for part in rel.parts) or rel.name == ".DS_Store":
+            continue
+        copy(src, site / "static" / rel)
     write(site / META_FILE, f"{META_PREFIX}{safe_script_json(meta)};\n")
     write_json(site / "api/designs.json", designs_payload())
     write_json(site / "api/evaluations.json", evaluations)

@@ -4,7 +4,7 @@
 
 /* Design identity and provenance hash */
 #define EC_DESIGN_ID "openphone-v1-track-b-carrier"
-#define EC_DESIGN_SHA256 "a81d900f0963a20c2e761053ad80c1c46c40f5993b2fe3e9ab62ab8dac6fa527"
+#define EC_DESIGN_SHA256 "9282eafdfb29b63926620f264dd659972856daf0870d8080fc73897d837ffd2a"
 
 /* Battery charger and thermal safety limits */
 #define EC_CHARGER_VREG_MV 4160U

@@ -4,7 +4,7 @@
 
 /* Design identity and provenance hash */
 #define HUB_DESIGN_ID "reference-usb-pd-sensor-hub"
-#define HUB_DESIGN_SHA256 "12bc8b7793e502e0388c73981cd81629248ab4cda7ab7f846956f3a8660f7ec1"
+#define HUB_DESIGN_SHA256 "265e6557aea37c30ecd52615227db9e236bf6d27d4bbe2189a3ede3f404667e1"
 
 /* Controller configuration */
 #define HUB_MCU_MPN "STM32U575RIT6"

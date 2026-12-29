@@ -38,13 +38,39 @@ REQUIRED_FILES = (
     ".nojekyll",
     "index.html",
     "static/styles.css",
+    "static/graphics.js",
     "static/app.js",
+    "static/assets/openphone-vision.png",
+    "static/assets/sensor-hub-vision.png",
+    "static/fonts/source-sans-3-latin-ext.woff2",
+    "static/fonts/source-sans-3-latin.woff2",
+    "static/fonts/source-serif-4-italic-latin-ext.woff2",
+    "static/fonts/source-serif-4-italic-latin.woff2",
+    "static/fonts/source-serif-4-latin-ext.woff2",
+    "static/fonts/source-serif-4-latin.woff2",
+    "static/fonts/OFL.txt",
     META_FILE,
     "api/designs.json",
     "api/evaluations.json",
     "api/mcad/pocket.json",
 )
-STAGE_REQUIRED = (".nojekyll", "index.html", "static/styles.css", "static/app.js", META_FILE)
+STAGE_REQUIRED = (
+    ".nojekyll",
+    "index.html",
+    "static/styles.css",
+    "static/graphics.js",
+    "static/app.js",
+    "static/assets/openphone-vision.png",
+    "static/assets/sensor-hub-vision.png",
+    "static/fonts/source-sans-3-latin-ext.woff2",
+    "static/fonts/source-sans-3-latin.woff2",
+    "static/fonts/source-serif-4-italic-latin-ext.woff2",
+    "static/fonts/source-serif-4-italic-latin.woff2",
+    "static/fonts/source-serif-4-latin-ext.woff2",
+    "static/fonts/source-serif-4-latin.woff2",
+    "static/fonts/OFL.txt",
+    META_FILE,
+)
 
 
 class ValidationError(Exception):

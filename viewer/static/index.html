@@ -3,27 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>hwc — Hardware design workbench</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316181D' stroke-width='1.5'%3E%3Crect x='6' y='6' width='12' height='12'/%3E%3Cpath d='M9 6V3m6 3V3M9 21v-3m6 3v-3M6 9H3m3 6H3m18-6h-3m3 6h-3'/%3E%3C/svg%3E">
+<title>hwc — Hardware &amp; Software Design Workbench</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B4D89' stroke-width='1.7'%3E%3Crect x='6' y='6' width='12' height='12' rx='2'/%3E%3Cpath d='M9 6V2.5m6 3.5V2.5M9 21.5V18m6 3.5V18M6 9H2.5M6 15H2.5m19-6H18m3.5 6H18'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="static/styles.css">
+<script src="static/graphics.js" defer></script>
 <script src="static/app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
+  <a class="brand" href="#/overview" aria-label="hwc home">
+    <svg width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="6" y="6" width="14" height="14" rx="2"/>
+      <path d="M10 6V2M16 6V2M10 24v-4M16 24v-4M6 10H2M6 16H2M24 10h-4M24 16h-4"/>
+    </svg>
+    <span>hwc</span>
+  </a>
   <nav id="products" class="products" aria-label="Main navigation"></nav>
   <nav id="ext-links" class="ext-links" aria-label="Project" hidden></nav>
   <div class="run">
     <button id="chip" class="chip" type="button" aria-expanded="false" aria-controls="results" disabled>Not evaluated yet</button>
-    <button id="run" class="button primary" type="button">Run Live <code>hwc</code> Evaluation</button>
+    <button id="run" class="button primary" type="button">Run Live <code>hwc</code> Check</button>
   </div>
 </header>
 <section id="results" class="results" aria-label="Evaluation results" hidden></section>
 <div class="shell">
-  <nav id="sections" class="sections" aria-label="Sections" hidden></nav>
+  <nav id="sections" class="sections" aria-label="Product sections" hidden></nav>
   <main id="main" tabindex="-1"></main>
 </div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
-<noscript><p>This page needs JavaScript.</p></noscript>
+<noscript><p style="padding:24px">This workbench needs JavaScript enabled.</p></noscript>
 </body>
 </html>
