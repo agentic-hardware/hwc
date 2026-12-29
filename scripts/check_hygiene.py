@@ -56,11 +56,11 @@ LEAK_PATTERNS = [
     (re.compile(r"\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b"), "private RFC1918 10.x.x.x address"),
     (re.compile(r"\b172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b"), "private RFC1918 172.16-31.x.x address"),
     (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"), "private key block"),
-    (re.compile(r"\bghp_[A-Za-z0-9]{20,}\b"), "GitHub token"),
+    (re.compile(r"\bgh[pousr]_[A-Za-z0-9._-]{20,}"), "GitHub token"),
     (re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"), "fine-grained GitHub token"),
     (re.compile(r"\bsk-ant-[A-Za-z0-9_-]{10,}"), "Anthropic API secret key"),
     (re.compile(r"\bsk-(?:proj-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{20,})"), "API secret key"),
-    (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "AWS access key ID"),
+    (re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"), "AWS access key ID"),
 ]
 PLACEHOLDER_RE = re.compile(r"""\bmpn\s*=\s*["'](TBD|PLACEHOLDER|GENERIC|UNKNOWN|TODO)""", re.I)
 
@@ -84,10 +84,16 @@ def iter_repo_files():
                 yield path
 
 
-def scan_file_leaks(path: Path, rel: str, errors: list[str]) -> None:
+def scan_file_leaks(
+    path: Path,
+    rel: str,
+    errors: list[str],
+    extra_patterns: tuple[tuple[re.Pattern[str], str], ...] = (),
+) -> None:
     """Stream the file in chunks; a NUL-stripped view also catches UTF-16 text."""
     seen: set[str] = set()
     is_design_toml = rel.startswith("designs/") and path.suffix == ".toml"
+    patterns = (*LEAK_PATTERNS, *extra_patterns)
     prev = b""
     try:
         with path.open("rb") as fh:
@@ -97,7 +103,7 @@ def scan_file_leaks(path: Path, rel: str, errors: list[str]) -> None:
                 if b"\x00" in buf:
                     texts.append(buf.replace(b"\x00", b"").decode("utf-8", errors="ignore"))
                 for text in texts:
-                    for pat, desc in LEAK_PATTERNS:
+                    for pat, desc in patterns:
                         if desc not in seen and pat.search(text):
                             seen.add(desc)
                             errors.append(f"LEAK_SCAN: {rel} matched {desc}")

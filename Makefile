@@ -1,4 +1,4 @@
-.PHONY: all build test emit check spice cad ec-test sw-test oracle hygiene serve pages
+.PHONY: all build test emit check spice cad ec-test sw-test oracle hygiene serve pages pages-check
 
 HWC := ./engine/target/debug/hwc
 BLOOD := $(HOME)/.blood/bin/blood
@@ -64,9 +64,13 @@ oracle: build
 
 hygiene: emit
 	python3 scripts/check_hygiene.py
+	python3 -m unittest scripts/test_validate_pages.py
 
 serve: emit
 	python3 viewer/server.py --host 127.0.0.1 --port 8765
 
 pages: build
 	python3 viewer/export_static.py --out build/site
+
+pages-check: pages
+	python3 scripts/validate_pages.py --site build/site --expected-commit "$$(git rev-parse HEAD)"

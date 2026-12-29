@@ -29,6 +29,7 @@ from kicad_svg import render_svg  # noqa: E402
 from server import SLUGS, STATIC, design_payload, designs_payload  # noqa: E402
 
 META_FILE = "static/static-meta.js"
+META_PREFIX = "window.HWC_STATIC = "
 MARKER_FILE = ".hwc-static-export"
 MARKER_TEXT = "HWC_STATIC_EXPORT_V1\n"
 ALLOWED_TOP = frozenset({MARKER_FILE, ".nojekyll", "index.html", "static", "api", "files"})
@@ -94,6 +95,13 @@ def web_url(raw: str) -> str:
     if not re.fullmatch(r"https?://[^\s/]+(/\S*)?", raw):
         raise argparse.ArgumentTypeError("use an http or https address")
     return raw.rstrip("/")
+
+
+def exported_rel_path(raw: str) -> str:
+    parts = raw.split("/")
+    if not raw or raw.startswith("/") or any(p in ("", ".", "..") for p in parts):
+        raise ExportError(f"invalid exported file path: {raw!r}")
+    return "/".join(f"_dot_{p[1:]}" if p.startswith(".") else p for p in parts)
 
 
 def write(path: Path, text: str) -> None:
@@ -176,7 +184,7 @@ def write_design(site: Path, slug: str) -> int:
     for kind, base, files in (("build", BUILD, design["artifacts"]), ("design", DESIGNS, design["sources"])):
         seen: dict[str, str] = {}
         for item in files:
-            rel = "/".join(f"_dot_{p[1:]}" if p.startswith(".") else p for p in item["path"].split("/"))
+            rel = exported_rel_path(item["path"])
             if rel in seen:
                 raise ExportError(f"{slug}: {kind} file {item['path']} collides with {seen[rel]} at {rel}")
             seen[rel] = item["path"]
@@ -198,7 +206,7 @@ def write_site(site: Path, meta: dict, evaluations: dict[str, dict]) -> int:
     write(site / "index.html", page.replace(APP_TAG, f'<script src="{META_FILE}"></script>\n{APP_TAG}'))
     for name in ("styles.css", "app.js"):
         copy(STATIC / name, site / "static" / name)
-    write(site / META_FILE, f"window.HWC_STATIC = {safe_script_json(meta)};\n")
+    write(site / META_FILE, f"{META_PREFIX}{safe_script_json(meta)};\n")
     write_json(site / "api/designs.json", designs_payload())
     write_json(site / "api/evaluations.json", evaluations)
     with tempfile.TemporaryDirectory() as mcad_tmp:
