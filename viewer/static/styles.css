@@ -161,7 +161,8 @@ pre { margin: 0; padding: 10px 12px; overflow: auto; font-size: 12.5px; line-hei
 .sch .hl .flag { stroke: var(--select); stroke-width: 0.35; fill: #DCE6FD; }
 .sch .hl .nettext, .sch .hl .pinname, .sch .hl .pinnum, .sch .hl .pwrtext, .sch .hl .inlabel { fill: var(--select); font-weight: 700; }
 .sch .blockbox { fill: none; stroke: #9AA0AA; stroke-width: 0.25; stroke-dasharray: 1.8 1.2; }
-.sch .blocktitle { fill: #3B4252; font-weight: 700; }
+.sch .blocktitle { fill: #3B4252; font-weight: 700; pointer-events: none; }
+.sch .rootnote { fill: var(--ink-2); pointer-events: none; }
 .sch .inlabel { fill: #15603A; font-weight: 600; }
 .sch .sym:hover .body, .sch .sheet:hover .sheetbox { stroke: var(--select); stroke-width: 0.4; }
 .sch .label:hover .flag { stroke: var(--select); stroke-width: 0.3; }

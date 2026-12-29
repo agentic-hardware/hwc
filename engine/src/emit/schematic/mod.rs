@@ -453,8 +453,10 @@ fn render_root(
             i + 2
         );
         let _ = writeln!(s, "  )");
+        let part_word = if info.parts == 1 { "part" } else { "parts" };
+        let block_word = if info.blocks == 1 { "block" } else { "blocks" };
         let summary = format!(
-            "{} ({} parts, {} blocks)",
+            "{} ({} {part_word}, {} {block_word})",
             humanize_slug(&info.stem),
             info.parts,
             info.blocks

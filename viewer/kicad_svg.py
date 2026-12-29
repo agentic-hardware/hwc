@@ -35,7 +35,8 @@ STYLE = """
 .sch .pwrline{stroke:#16181d;stroke-width:.2;fill:none;stroke-linecap:round}
 .sch .pwrtext{fill:#15603a;font-weight:600}
 .sch .blockbox{fill:none;stroke:#9aa0aa;stroke-width:.25;stroke-dasharray:1.8 1.2}
-.sch .blocktitle{fill:#3b4252;font-weight:700}
+.sch .blocktitle{fill:#3b4252;font-weight:700;pointer-events:none}
+.sch .rootnote{fill:#4a505c;pointer-events:none}
 .sch .inlabel{fill:#15603a;font-weight:600}
 .sch .sheetbox{fill:#fbfaf7;stroke:#16181d;stroke-width:.25}
 .sch .title{fill:#16181d;font-weight:700}.sch .note{fill:#4a505c}
@@ -481,14 +482,21 @@ def draw_label(lab: Label) -> str:
     )
 
 
-def draw_sheet_box(box: SheetBox) -> str:
+def draw_sheet_box(box: SheetBox, has_notes: bool = False) -> str:
     (x, y), (w, h) = box.at, box.size
+    if has_notes:
+        labels = (
+            svg_text(box.name, x, y - 1.6, 1.3, "title", "start")
+            + svg_text(box.file, x, y + h + 1.6, 1.0, "note", "start")
+        )
+    else:
+        labels = (
+            svg_text(box.name, x + w / 2, y + h / 2 - 1.2, 1.5, "title", "middle")
+            + svg_text(box.file, x + w / 2, y + h / 2 + 1.6, 1.1, "note", "middle")
+        )
     return (
         f'<g class="sheet" data-sheet="{escape(Path(box.file).stem, quote=True)}"><rect class="sheetbox" x="{num(x)}" y="{num(y)}" '
-        f'width="{num(w)}" height="{num(h)}"/>'
-        + svg_text(box.name, x + w / 2, y + h / 2 - 1.2, 1.5, "title", "middle")
-        + svg_text(box.file, x + w / 2, y + h / 2 + 1.6, 1.1, "note", "middle")
-        + "</g>"
+        f'width="{num(w)}" height="{num(h)}"/>' + labels + "</g>"
     )
 
 
@@ -520,8 +528,11 @@ def render_svg(path: Path) -> str:
     for a, b in sch.block_rects:
         out.append(f'<rect class="blockbox" x="{num(min(a[0], b[0]))}" y="{num(min(a[1], b[1]))}" '
                    f'width="{num(abs(a[0] - b[0]))}" height="{num(abs(a[1] - b[1]))}"/>')
+    has_root_notes = bool(sch.sheets and sch.page_texts)
+    out.extend(draw_sheet_box(s, has_root_notes) for s in sch.sheets)
     for t in sch.page_texts:
-        out.append(svg_text(t.value, t.at[0], t.at[1] + t.size * 0.6, t.size, "blocktitle", t.justify))
+        cls = "rootnote" if (sch.sheets and t.size < 1.05) else "blocktitle"
+        out.append(svg_text(t.value, t.at[0], t.at[1] + t.size * 0.6, t.size, cls, t.justify))
     for a, b, net in sch.wires:
         out.append(f"<g{net_attr(net)}>{svg_line(a, b, 'hit')}{svg_line(a, b, 'wire')}</g>")
     out.extend(draw_label(lab) for lab in sch.labels)
@@ -530,7 +541,6 @@ def render_svg(path: Path) -> str:
     for x, y in sch.no_connects:
         out.append(f'<path class="nc" d="M{num(x - d)} {num(y - d)}L{num(x + d)} {num(y + d)}'
                    f'M{num(x + d)} {num(y - d)}L{num(x - d)} {num(y + d)}"/>')
-    out.extend(draw_sheet_box(s) for s in sch.sheets)
     out.append("</svg>")
     return "".join(out)
 
