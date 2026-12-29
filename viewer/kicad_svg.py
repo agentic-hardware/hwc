@@ -34,6 +34,9 @@ STYLE = """
 .sch .nc{stroke:#b45309;stroke-width:.2;fill:none}
 .sch .pwrline{stroke:#16181d;stroke-width:.2;fill:none;stroke-linecap:round}
 .sch .pwrtext{fill:#15603a;font-weight:600}
+.sch .blockbox{fill:none;stroke:#9aa0aa;stroke-width:.25;stroke-dasharray:1.8 1.2}
+.sch .blocktitle{fill:#3b4252;font-weight:700}
+.sch .inlabel{fill:#15603a;font-weight:600}
 .sch .sheetbox{fill:#fbfaf7;stroke:#16181d;stroke-width:.25}
 .sch .title{fill:#16181d;font-weight:700}.sch .note{fill:#4a505c}
 .sch [data-net],.sch [data-refdes],.sch [data-sheet]{cursor:pointer}
@@ -111,6 +114,7 @@ class LibUnit:
     circles: list[tuple[float, float, float]] = field(default_factory=list)
     arcs: list[tuple[Point, Point, Point]] = field(default_factory=list)
     pins: list[LibPin] = field(default_factory=list)
+    hide_pin_names: bool = False
 
 
 @dataclass
@@ -143,6 +147,7 @@ class Symbol:
     ref: Text
     val: Text
     is_power: bool = False
+    hide_pin_names: bool = False
 
 
 @dataclass
@@ -151,6 +156,7 @@ class Label:
     at: Point
     angle: float
     size: float
+    inline: bool = False
 
 
 @dataclass
@@ -172,6 +178,8 @@ class Schematic:
     labels: list[Label]
     no_connects: list[Point]
     sheets: list[SheetBox]
+    block_rects: list[tuple[Point, Point]] = field(default_factory=list)
+    page_texts: list[Text] = field(default_factory=list)
 
     @property
     def size_mm(self) -> Point:
@@ -247,9 +255,12 @@ def read_library(root: list) -> tuple[dict[tuple[str, int], LibUnit], set[str]]:
         lib_id = str(sym[1])
         if child(sym, "power"):
             power_ids.add(lib_id)
+        pn = child(sym, "pin_names")
+        hide_names = "hide" in [x for x in pn[1:] if isinstance(x, str)]
         for sub in children(sym, "symbol"):
             m = re.search(r"_(\d+)_\d+$", str(sub[1]))
             unit = out.setdefault((lib_id, int(m.group(1)) if m else 1), LibUnit())
+            unit.hide_pin_names = hide_names
             for r in children(sub, "rectangle"):
                 unit.rects.append((*numbers(child(r, "start"), 2), *numbers(child(r, "end"), 2)))
             for pl in children(sub, "polyline"):
@@ -293,6 +304,7 @@ def read_symbol(node: list, library: dict[tuple[str, int], LibUnit], power_ids: 
     is_power = name in power_ids or ref_t.value.startswith("#PWR")
     parts = [library[k] for k in ((name, 0), (name, unit)) if k in library]
     pins, rects, polylines, circles, arcs = [], [], [], [], []
+    hide_names = any(part.hide_pin_names for part in parts)
     for part in parts:
         for x0, y0, x1, y1 in part.rects:
             rects.append((place(at, mirror, x0, y0), place(at, mirror, x1, y1)))
@@ -306,7 +318,7 @@ def read_symbol(node: list, library: dict[tuple[str, int], LibUnit], power_ids: 
             rad = math.radians(p.angle)
             ex, ey = p.x + p.length * math.cos(rad), p.y + p.length * math.sin(rad)
             pins.append(Pin(p.number, p.name, place(at, mirror, p.x, p.y), place(at, mirror, ex, ey)))
-    return Symbol(unit, rects, polylines, circles, arcs, pins, ref_t, text("Value"), is_power)
+    return Symbol(unit, rects, polylines, circles, arcs, pins, ref_t, text("Value"), is_power, hide_names)
 
 
 def read_schematic(path: Path) -> Schematic:
@@ -319,7 +331,10 @@ def read_schematic(path: Path) -> Schematic:
     labels = []
     for n in children(root, "global_label"):
         x, y, angle = numbers(child(n, "at"), 3)
-        labels.append(Label(str(n[1]), (x, y), angle % 360, font_size(n, 1.0)))
+        labels.append(Label(str(n[1]), (x, y), angle % 360, font_size(n, 1.0), False))
+    for n in children(root, "label"):
+        x, y, angle = numbers(child(n, "at"), 3)
+        labels.append(Label(str(n[1]), (x, y), angle % 360, font_size(n, 0.9), True))
     segments, nets = [], NetMap()
     for n in children(root, "wire"):
         pts = [tuple(numbers(p, 2)) for p in children(child(n, "pts"), "xy")]
@@ -345,10 +360,15 @@ def read_schematic(path: Path) -> Schematic:
             props.get("Sheetname", ""), props.get("Sheetfile", ""),
             tuple(numbers(child(n, "at"), 2)), tuple(numbers(child(n, "size"), 2)),
         ))
+    block_rects = [(tuple(numbers(child(r, "start"), 2)), tuple(numbers(child(r, "end"), 2)))
+                   for r in children(root, "rectangle")]
+    page_texts = [Text(str(t[1]), tuple(numbers(child(t, "at"), 2)), font_size(t, 1.4), text_justify(t), False)
+                  for t in children(root, "text") if len(t) > 1]
     return Schematic(
         arg(child(block, "title"), path.stem), arg(child(block, "rev")), arg(child(root, "paper"), "A3"),
         [str(c[2]) for c in children(block, "comment") if len(c) > 2],
         symbols, [(a, b, nets.net(a)) for a, b in segments], labels, no_connects, sheets,
+        block_rects, page_texts,
     )
 
 
@@ -374,7 +394,7 @@ def net_attr(net: str) -> str:
     return f' data-net="{escape(net, quote=True)}"' if net else ""
 
 
-def draw_pin(pin: Pin) -> str:
+def draw_pin(pin: Pin, hide_name: bool = False) -> str:
     dx, dy = pin.end[0] - pin.tip[0], pin.end[1] - pin.tip[1]
     length = math.hypot(dx, dy) or 1.0
     ux, uy = dx / length, dy / length
@@ -388,7 +408,8 @@ def draw_pin(pin: Pin) -> str:
         out.append(svg_line(pin.tip, pin.end, "hit"))
     out.append(svg_line(pin.tip, pin.end, "pinline"))
     out.append(svg_text(pin.number, mid[0] + off[0], mid[1] + off[1], 0.8, "pinnum", "middle", turn))
-    out.append(svg_text(pin.name, pin.end[0] + ux * 0.51, pin.end[1] + uy * 0.51, 0.95, "pinname", anchor, turn))
+    if not hide_name:
+        out.append(svg_text(pin.name, pin.end[0] + ux * 0.51, pin.end[1] + uy * 0.51, 0.95, "pinname", anchor, turn))
     return "".join(out) + "</g>"
 
 
@@ -433,12 +454,18 @@ def draw_symbol(sym: Symbol) -> str:
     for t, cls in ((sym.ref, "ref"), (sym.val, "val")):
         if not t.hidden:
             out.append(svg_text(t.value, t.at[0], t.at[1], t.size * (1.0 if cls == "ref" else 0.8), cls, t.justify))
-    out.extend(draw_pin(p) for p in sym.pins)
+    out.extend(draw_pin(p, sym.hide_pin_names) for p in sym.pins)
     return "".join(out) + "</g>"
 
 
 def draw_label(lab: Label) -> str:
-    """A passive global label: a box that starts at the wire end and extends along its angle."""
+    """A passive global label or an inline wire label."""
+    if lab.inline:
+        return (
+            f'<g class="label"{net_attr(lab.net)}>'
+            + svg_text(lab.net, lab.at[0], lab.at[1] - 0.9, lab.size, "inlabel", "middle")
+            + "</g>"
+        )
     width, half = (len(lab.net) * 0.9 + 1.4) * lab.size, 1.0 * lab.size
     (x, y), notch = lab.at, 0.6 * lab.size
     # Drawn pointing right, then turned. Text stays upright, so 180 degrees is mirrored instead.
@@ -490,6 +517,11 @@ def render_svg(path: Path) -> str:
         f'<rect class="paper" width="{num(w)}" height="{num(h)}"/>',
         draw_title_block(sch, path.stem),
     ]
+    for a, b in sch.block_rects:
+        out.append(f'<rect class="blockbox" x="{num(min(a[0], b[0]))}" y="{num(min(a[1], b[1]))}" '
+                   f'width="{num(abs(a[0] - b[0]))}" height="{num(abs(a[1] - b[1]))}"/>')
+    for t in sch.page_texts:
+        out.append(svg_text(t.value, t.at[0], t.at[1] + t.size * 0.6, t.size, "blocktitle", t.justify))
     for a, b, net in sch.wires:
         out.append(f"<g{net_attr(net)}>{svg_line(a, b, 'hit')}{svg_line(a, b, 'wire')}</g>")
     out.extend(draw_label(lab) for lab in sch.labels)

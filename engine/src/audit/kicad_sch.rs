@@ -363,6 +363,24 @@ pub fn audit_kicad_sch_str(text: &str) -> Result<VerifierReport, String> {
         }
     }
 
+    for rect in root.children("rectangle") {
+        let (Some(a), Some(b)) = (rect.child_xy("start"), rect.child_xy("end")) else {
+            continue;
+        };
+        if let Some(bounds) = Bounds::of([a, b]) {
+            frame.require("block rectangle", bounds, None);
+        }
+    }
+    for text_node in root.children("text") {
+        let text = text_node.atom(1).unwrap_or("");
+        if text.is_empty() {
+            continue;
+        }
+        if let Some(bounds) = property_bounds(text_node, text, &Pose::upright()) {
+            frame.require("page text", bounds, None);
+        }
+    }
+
     // A blank page would pass every other rule without proving anything.
     if placed.is_empty() && wires.is_empty() && labels == 0 {
         frame.errors.push(Diagnostic::error(

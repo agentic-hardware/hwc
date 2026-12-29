@@ -16,7 +16,7 @@ use hwc_engine::audit::kicad_net::audit_netlist_str;
 use hwc_engine::audit::kicad_sch::audit_kicad_sch_str;
 use hwc_engine::audit::sexpr::{Sexp, parse_sexp};
 use hwc_engine::emit::emit_all;
-use hwc_engine::ir::loader::LoadedDesign;
+use hwc_engine::ir::loader::{LoadedDesign, load_design};
 use hwc_engine::mcp::{McpSession, tool_definitions};
 use hwc_engine::mutate::run_mutation_suite;
 use hwc_engine::verify::domains::solve_pinmux;
@@ -363,6 +363,70 @@ fn emitted_pages_fit_a3_and_match_the_netlist() {
         emit_and_compare(&big_board()) >= 4,
         "root plus at least three pages"
     );
+}
+
+#[test]
+fn real_designs_emit_readable_schematics_matching_netlists() {
+    for rel in [
+        "../designs/openphone-track-b",
+        "../designs/reference-usb-pd-sensor-hub",
+    ] {
+        let d = load_design(std::path::Path::new(rel)).unwrap();
+        let out = TempDir::new();
+        let summary = emit_all(&d, out.path()).unwrap();
+        let mut nets = Nets::new();
+        let mut direct_wires = 0usize;
+        let mut gnd_labels = 0usize;
+        let mut block_frames = 0usize;
+        let mut human_vals = 0usize;
+        let mut datasheets = 0usize;
+        for f in summary
+            .files_written
+            .iter()
+            .filter(|f| f.ends_with(".kicad_sch"))
+        {
+            let text = fs::read_to_string(out.path().join(f)).unwrap();
+            let report = audit_kicad_sch_str(&text).unwrap();
+            assert_eq!(report.exit_code(), 0, "{rel}/{f}: {:?}", report.errors);
+            drawn_nets(&text, &mut nets);
+            let root = parse_sexp(&text).unwrap();
+            gnd_labels += root
+                .children("global_label")
+                .filter(|l| l.atom(1) == Some("GND"))
+                .count();
+            block_frames += root.children("rectangle").count();
+            for w in root.children("wire") {
+                let pts: Vec<_> = w
+                    .child("pts")
+                    .unwrap()
+                    .children("xy")
+                    .map(|xy| (xy.num(1).unwrap(), xy.num(2).unwrap()))
+                    .collect();
+                if pts.len() >= 2 && (pts[1].0 - pts[0].0).hypot(pts[1].1 - pts[0].1) > 3.0 {
+                    direct_wires += 1;
+                }
+            }
+            for sym in root.children("symbol") {
+                if let Some(v) = sym.property("Value")
+                    && (v.contains('\u{03a9}') || v.contains("nF") || v.contains("\u{00b5}F"))
+                {
+                    human_vals += 1;
+                }
+                if let Some(ds) = sym.property("Datasheet")
+                    && ds.starts_with("http")
+                {
+                    datasheets += 1;
+                }
+            }
+        }
+        let net_text = fs::read_to_string(out.path().join("netlist.net")).unwrap();
+        assert_eq!(nets, file_nets(&net_text), "{rel}: schematic != netlist");
+        assert_eq!(gnd_labels, 0, "{rel}: expected 0 global_label GND");
+        assert!(direct_wires > 0, "{rel}: expected direct local 2-pin wires");
+        assert!(block_frames > 0, "{rel}: expected titled block frames");
+        assert!(human_vals > 0, "{rel}: expected human passive values");
+        assert!(datasheets > 0, "{rel}: expected populated Datasheet URLs");
+    }
 }
 
 #[test]
