@@ -6,6 +6,8 @@ mpn = "3000"
 role = "coin_cell"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "CR1220 coin-cell holder backing up EC RTC and tamper domain"
 unit_cost_usd = 0.3426
 pins = { "1" = "VBAT_COIN", "2" = "VBAT_COIN", "3" = "GND" }
 
@@ -15,6 +17,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "rot_power"
+description = "U71 RoT load-switch rise-time slew capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U71_CT", "2" = "GND" }
 
@@ -24,6 +28,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "U54 TPS3808 reset supervisor delay capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U54_CT", "2" = "GND" }
 
@@ -33,6 +39,8 @@ mpn = "GRM155R61A475MEAAD"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "U3 STM32U585 internal regulator VCAP filter capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_VCAP", "2" = "GND" }
 
@@ -42,6 +50,8 @@ mpn = "GRM1555C1H120JA01D"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "32.768 kHz RTC crystal load capacitor (OSC32_IN)"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_OSC32_IN", "2" = "GND" }
 
@@ -51,6 +61,8 @@ mpn = "GRM1555C1H120JA01D"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "32.768 kHz RTC crystal load capacitor (OSC32_OUT)"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_OSC32_OUT", "2" = "GND" }
 
@@ -60,6 +72,8 @@ mpn = "BAT54C,215"
 role = "diode_or"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "Dual Schottky diode-OR selecting 1V8_AON or coin cell for VBAT_EC"
 unit_cost_usd = 0.0179
 pins = { "1" = "1V8_AON", "2" = "VBAT_COIN", "3" = "VBAT_EC" }
 
@@ -69,6 +83,8 @@ mpn = "B-2100S03P-A110"
 role = "connector"
 domain = "dom_debug"
 sheet = "ec_rot"
+block = "debug_headers"
+description = "AP SARADC boot-mode sense test header"
 unit_cost_usd = 0.0343
 nc_pins = ["3"]
 pins = { "1" = "AP_SARADC_BOOT", "2" = "GND" }
@@ -79,6 +95,8 @@ mpn = "PZ254V-11-04P"
 role = "connector"
 domain = "dom_debug"
 sheet = "ec_rot"
+block = "debug_headers"
+description = "AP UART2 console debug header (3.3 V)"
 unit_cost_usd = 0.0274
 [instances.pins]
 "1" = "VCC_3V3_CM5"
@@ -92,6 +110,8 @@ mpn = "20021221-00010C4LF"
 role = "connector"
 domain = "dom_debug"
 sheet = "ec_rot"
+block = "debug_headers"
+description = "EC 10-pin SWD debug header (1.8 V, removable)"
 unit_cost_usd = 1.1048
 nc_pins = ["7", "8"]
 [instances.pins]
@@ -110,6 +130,8 @@ mpn = "PM254-1-08-Z-8.5"
 role = "connector"
 domain = "dom_rot"
 sheet = "ec_rot"
+block = "rot_core"
+description = "MIKROE-6559 TROPIC01 SPI breakout connector"
 unit_cost_usd = 0.1715
 nc_pins = ["1", "2"]
 [instances.pins]
@@ -126,6 +148,8 @@ mpn = "PM254-1-08-Z-8.5"
 role = "connector"
 domain = "dom_rot"
 sheet = "ec_rot"
+block = "rot_core"
+description = "MIKROE-6559 TROPIC01 power and GPO interrupt connector"
 unit_cost_usd = 0.1715
 nc_pins = ["2", "3", "4", "5", "6"]
 pins = { "1" = "GND", "7" = "ROT_INT_GPO_3V3", "8" = "VDD_3V3_ROT" }
@@ -136,6 +160,8 @@ mpn = "PZ254V-11-02P"
 role = "tamper_header"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "Enclosure tamper switch header to EC PC13"
 unit_cost_usd = 0.0187
 pins = { "1" = "EC_CASE_TAMPER_IN", "2" = "GND" }
 
@@ -145,6 +171,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_rot"
 sheet = "ec_rot"
+block = "boot_nor"
+description = "W25Q256JWEIM HOLD_N pull-up keeping quad/hold inactive"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "NOR_HOLD_N" }
 
@@ -154,6 +182,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_rot"
 sheet = "ec_rot"
+block = "boot_nor"
+description = "Pull-down keeping boot NOR WP_N asserted in EC reset"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_U24_WP_N", "2" = "GND" }
 
@@ -163,6 +193,8 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "boot_interlock"
+description = "Pull-down on AP reset latch inverted output"
 unit_cost_usd = 0.02
 pins = { "1" = "AP_RST_LATCH_Q_N", "2" = "GND" }
 
@@ -172,6 +204,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "U54 reset supervisor manual-reset MR_N pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_NRST_MR_N" }
 
@@ -181,6 +215,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "EC BOOT0 pull-down selecting internal flash boot"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_BOOT0", "2" = "GND" }
 
@@ -190,6 +226,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_debug"
 sheet = "ec_rot"
+block = "debug_headers"
+description = "EC SWO trace output pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_SWO", "2" = "1V8_AON" }
 
@@ -199,6 +237,8 @@ mpn = "CRCW04021M00FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "Case tamper input high-impedance pull-up to VBAT_EC"
 unit_cost_usd = 0.02
 pins = { "1" = "VBAT_EC", "2" = "EC_CASE_TAMPER_IN" }
 
@@ -208,6 +248,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "Power button active-low pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_BTN_POWER_N" }
 
@@ -217,6 +259,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "Volume button active-low pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_BTN_VOL_N" }
 
@@ -226,6 +270,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "debug_headers"
+description = "EC USART1 TX idle pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_USART1_TX" }
 
@@ -235,6 +281,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "debug_headers"
+description = "EC USART1 RX idle pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_USART1_RX" }
 
@@ -244,6 +292,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ap"
 sheet = "ec_rot"
+block = "boot_interlock"
+description = "AP_INT_N open-drain pull-up to VCC_1V8_S0"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_1V8_S0", "2" = "AP_INT_N_OD" }
 
@@ -253,6 +303,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ap"
 sheet = "ec_rot"
+block = "boot_interlock"
+description = "AP_PWRON_L open-drain pull-up to VSYS_NVDC"
 unit_cost_usd = 0.02
 pins = { "1" = "VSYS_NVDC", "2" = "AP_PWRON_L_OD" }
 
@@ -262,6 +314,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "boot_interlock"
+description = "Pull-up sensing AP S0 power-good on EC PD6"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_1V8_S0", "2" = "EC_AP_S0_PWR_GOOD" }
 
@@ -271,6 +325,8 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "boot_interlock"
+description = "Pull-down guaranteeing AP S0 power-good defaults low"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_AP_S0_PWR_GOOD", "2" = "GND" }
 
@@ -280,6 +336,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "boot_interlock"
+description = "Series resistor coupling AP reset drive to EC sense PC4"
 unit_cost_usd = 0.02
 pins = { "1" = "AP_RESET_L_DRV", "2" = "EC_AP_RESET_SENSE" }
 
@@ -289,6 +347,8 @@ mpn = "CRCW04024K70FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "EC I2C3 host-bus SCL pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_I2C3_SCL" }
 
@@ -298,6 +358,8 @@ mpn = "CRCW04024K70FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "EC I2C3 host-bus SDA pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_I2C3_SDA" }
 
@@ -307,6 +369,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "Pull-down keeping host I2C isolator disabled in reset"
 unit_cost_usd = 0.02
 pins = { "1" = "I2C_ISO_EN_GATED", "2" = "GND" }
 
@@ -316,6 +380,8 @@ mpn = "SKQGABE010"
 role = "power_button"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "Tactile power button driving EC PA3"
 unit_cost_usd = 0.124
 [instances.pins]
 "1" = "EC_BTN_POWER_N"
@@ -329,6 +395,8 @@ mpn = "SKQGABE010"
 role = "volume_button"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "Tactile volume button driving EC PA0"
 unit_cost_usd = 0.124
 [instances.pins]
 "1" = "EC_BTN_VOL_N"
@@ -342,6 +410,8 @@ mpn = "MIKROE-6559"
 role = "root_of_trust"
 domain = "dom_rot"
 sheet = "ec_rot"
+block = "rot_core"
+description = "MIKROE-6559 module carrying TROPIC01 open root of trust"
 unit_cost_usd = 19.0
 nc_pins = ["1", "2", "10", "11", "12", "13", "14", "16"]
 [instances.pins]
@@ -360,6 +430,8 @@ mpn = "STM32U585VIT6"
 role = "embedded_controller"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "STM32U585VIT6 embedded controller (LQFP100, PKA/SAES)"
 unit_cost_usd = 13.55
 nc_pins = [
   "1", "2", "3", "4", "5", "12", "13", "38", "39", "40", "41", "43", "44", "45", "46", "55", "56",
@@ -448,6 +520,8 @@ mpn = "TXU0304PWR"
 role = "rot_spi_translator"
 domain = "dom_rot"
 sheet = "ec_rot"
+block = "rot_core"
+description = "1.8 V to 3.3 V unidirectional SPI level translator for RoT"
 unit_cost_usd = 0.8016
 nc_pins = ["6", "9"]
 [instances.pins]
@@ -470,6 +544,8 @@ mpn = "SN74LVC1G08DBVR"
 role = "logic_and"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "boot_interlock"
+description = "AND gate gating AP reset release with verified-boot latch"
 unit_cost_usd = 0.0451
 [instances.pins]
 "1" = "AP_RST_LATCH_Q"
@@ -484,6 +560,8 @@ mpn = "W25Q256JWEIM"
 role = "boot_nor"
 domain = "dom_rot"
 sheet = "ec_rot"
+block = "boot_nor"
+description = "32 MB boot NOR flash (QE=0, hardware WP_N controlled by EC)"
 unit_cost_usd = 10.3
 [instances.pins]
 "1" = "NOR_CS_N"
@@ -502,6 +580,8 @@ mpn = "TMUX1574PWR"
 role = "nor_bbm_mux"
 domain = "dom_rot"
 sheet = "ec_rot"
+block = "boot_nor"
+description = "Break-before-make SPDT mux sharing boot NOR between EC and AP"
 unit_cost_usd = 0.4508
 [instances.pins]
 "1" = "EC_NOR_MUX_SEL"
@@ -527,6 +607,8 @@ mpn = "TMUX1574PWR"
 role = "rot_bbm_mux"
 domain = "dom_rot"
 sheet = "ec_rot"
+block = "rot_core"
+description = "Break-before-make SPDT mux sharing TROPIC01 between EC and AP"
 unit_cost_usd = 0.4508
 props = { t_open_bbm_ns = 0.5 }
 [instances.pins]
@@ -553,6 +635,8 @@ mpn = "SN74LVC1G74DCUR"
 role = "boot_latch"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "boot_interlock"
+description = "D-flip-flop latch holding AP in reset until EC clocks release"
 unit_cost_usd = 0.298
 [instances.pins]
 "1" = "EC_AP_RST_LATCH_CLK"
@@ -570,6 +654,8 @@ mpn = "TPS3808G18DBVR"
 role = "supervisor"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "1.8 V voltage supervisor generating EC_NRST"
 unit_cost_usd = 0.5196
 [instances.pins]
 "1" = "EC_NRST"
@@ -585,6 +671,8 @@ mpn = "SN74LVC1G86DCKR"
 role = "rot_interlock_xor"
 domain = "dom_rot"
 sheet = "ec_rot"
+block = "rot_core"
+description = "XOR interlock asserting grant only when exactly one RoT OE is active"
 unit_cost_usd = 0.0653
 props = { logic_fn = "xor" }
 [instances.pins]
@@ -600,6 +688,8 @@ mpn = "SN74LVC1G04DCKR"
 role = "rot_interlock_inv"
 domain = "dom_rot"
 sheet = "ec_rot"
+block = "rot_core"
+description = "Inverter producing active-low enable for U44 RoT BBM mux"
 unit_cost_usd = 0.0858
 props = { logic_fn = "inv" }
 nc_pins = ["1"]
@@ -615,6 +705,8 @@ mpn = "TPS22918DBVR"
 role = "load_switch"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "rot_power"
+description = "3.3 V load switch powering TROPIC01 root of trust"
 unit_cost_usd = 0.3511
 props = { leakage_ua = 2.0 }
 [instances.pins]
@@ -631,6 +723,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "kill_switch_wifi"
 description = "10 kOhm MCU sense isolation between BB_PWR_GOOD_SW and EC PA12"
 unit_cost_usd = 0.02
 pins = { "1" = "BB_PWR_GOOD_SW", "2" = "EC_BB_PWR_GOOD_SW" }
@@ -641,6 +734,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "kill_switch_wifi"
 description = "10 kOhm fail-closed pull-down keeping U71 off while EC is in reset"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_ROT_PWR_EN", "2" = "GND" }
@@ -651,5 +745,7 @@ mpn = "Q13FC13500003"
 role = "other"
 domain = "dom_ec"
 sheet = "ec_rot"
+block = "ec_core"
+description = "32.768 kHz watch crystal for STM32U585 LSE clock"
 unit_cost_usd = 0.2043
 pins = { "1" = "EC_OSC32_IN", "2" = "EC_OSC32_OUT" }

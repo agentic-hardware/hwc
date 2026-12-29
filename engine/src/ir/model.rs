@@ -14,11 +14,34 @@ pub enum VerificationMode {
     Envelope,
 }
 
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProductBrief {
+    #[serde(default)]
+    pub purpose: String,
+    #[serde(default)]
+    pub target_users: String,
+    #[serde(default)]
+    pub key_capabilities: Vec<String>,
+    #[serde(default)]
+    pub architecture_overview: String,
+    #[serde(default)]
+    pub verification_scope: String,
+    #[serde(default)]
+    pub non_goals: Vec<String>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DesignManifest {
     pub schema_version: String,
     pub design_id: String,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub summary: Option<String>,
+    #[serde(default)]
+    pub brief: Option<ProductBrief>,
     pub revision: String,
     pub gate_id: String,
     pub trust_scope: String,
@@ -108,6 +131,8 @@ pub struct Instance {
     pub domain: String,
     #[serde(default)]
     pub sheet: Option<String>,
+    #[serde(default)]
+    pub block: Option<String>,
     #[serde(default)]
     pub truth_file: Option<String>,
     #[serde(default)]

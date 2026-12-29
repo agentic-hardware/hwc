@@ -193,12 +193,32 @@ pub struct TruthProvenance {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PartAssets {
+    #[serde(default)]
+    pub datasheet_url: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PartPackage {
+    #[serde(default)]
+    pub name: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PartRecord {
     pub mpn: String,
     #[serde(default)]
     pub manufacturer: Option<String>,
     #[serde(default)]
     pub lifecycle: Option<String>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub category: Option<String>,
+    #[serde(default)]
+    pub package: Option<PartPackage>,
+    #[serde(default)]
+    pub assets: Option<PartAssets>,
 }
 
 /// Returns true for power/ground pins that may never be left unconnected or in `nc_pins`.

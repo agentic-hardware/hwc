@@ -1,5 +1,7 @@
 schema_version = "0.1.0"
 design_id = "openphone-v1-track-b-carrier"
+title = "OpenPhone Track B Carrier"
+summary = "6-layer conventional FR-4 bring-up carrier for the Radxa CM5 compute module, STM32U585 embedded controller, TROPIC01 root of trust, Sub-6 5G M.2 modem, and five physical hardware kill switches."
 revision = "trackb-g0"
 gate_id = "G0"
 trust_scope = "BSP_POWER_THERMAL_ONLY"
@@ -9,6 +11,26 @@ catalog_dir = "../../catalog"
 fw_header_prefix = "EC"
 includes = [
   "subsystems/power_pd.toml", "subsystems/ec_rot_boot.toml", "subsystems/som_modem_audio.toml",
+]
+
+[brief]
+purpose = "Validate power sequencing, battery thermal cutoff, root-of-trust bus isolation, USB-PD overvoltage protection, and hardware kill-switch leakage on an affordable, probe-friendly carrier board before committing to a dense HDI handset PCB."
+target_users = "Hardware bring-up engineers, embedded controller firmware developers, security reviewers, and independent EE sign-off reviewers."
+key_capabilities = [
+  "5 V / 9 V USB-C PD sink with 28 V eFuse, 5.1 V EN/UVLO Zener clamp, TVS surge suppression, and default-open USB 2.0 data gate",
+  "Single-cell Li-Ion charger with 4.160 V regulation limit, secondary pack protector, and standalone 45 °C hardware NTC cutoff comparator",
+  "Five physical slide kill switches (cellular, Wi-Fi, microphone, camera, GNSS) cutting rails and isolating crossing signals to <= 50 µA off-state leakage",
+  "STM32U585VIT6 embedded controller (52 signals, 13 EXTI lines, STOP2 wake) managing break-before-make boot NOR and TROPIC01 root-of-trust SPI muxes",
+  "USB-only M.2 3052 Full Sub-6 5G modem path with zero baseband DMA to application processor memory",
+  "Dual Option A1 TPS552882 buck-boost rails feeding the compute module (4.044 V) and modem (3.786 V) with 470 µF upstream bulk reservoirs",
+]
+architecture_overview = "The carrier separates untrusted external I/O, radio modules, microphone, and camera from the trusted controller and root-of-trust domains. Power enters through a protected USB-C PD front end into the NVDC charger, which feeds always-on LDOs for the controller and dual high-current buck-boost regulators for the compute module and modem. An embedded controller arbitrates shared boot flash and root-of-trust SPI buses using interlocked break-before-make analog muxes and releases application processor reset only after boot verification."
+verification_scope = "G0 freezes the full electrical netlist, pinmux, power tree, battery cutoff, isolation graph, 4 ngspice-45 decks with negative controls, 24+3 mutation checks, C11 host firmware tests, and paginated A3 schematics. Trust scope remains BSP_POWER_THERMAL_ONLY because the plug-in CM5 module ties up FSPI on-module; zero purchase orders are placed until G4."
+non_goals = [
+  "Pocket-sized handheld mechanical enclosure (covered separately by Pocket EVT1)",
+  "Direct baseband-to-AP PCIe or DMA connectivity",
+  "Hardware purchase orders or fab release before G1-G4 layout, DRC, HIL, and human sign-off",
+  "Full EC-verified AP boot on Track A/B plug-in CM5 modules (deferred to chip-down Track C)",
 ]
 
 [[domains]]

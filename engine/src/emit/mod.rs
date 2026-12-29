@@ -4,6 +4,7 @@ pub mod firmware;
 pub mod kicad;
 pub mod schematic;
 pub mod solvers;
+pub mod values;
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -96,6 +97,7 @@ fn render_bundle(design: &LoadedDesign) -> Result<Vec<Artifact>, String> {
         ),
         Artifact::new("platform.repl", firmware::render_renode_repl(design)),
         Artifact::new("bom.csv", solvers::render_bom_csv(design)),
+        Artifact::new("bom_grouped.csv", solvers::render_bom_grouped_csv(design)),
         pretty("bom.json", &solvers::render_bom_json(design))?,
         pretty("denominator-manifest.json", &verified.manifest)?,
         pretty(".sculta-meta.json", &solvers::render_sculta_meta(design))?,

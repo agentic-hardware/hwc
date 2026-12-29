@@ -454,7 +454,7 @@ fn label_bounds(label: &Sexp, text: &str, turn_deg: f64) -> Option<Bounds> {
     Bounds::of(corners)
 }
 
-/// A label may touch only the part it names a pin of, directly or through one wire.
+/// A label may touch only the part it names a pin of, directly or through connected wires.
 fn check_label(
     what: &str,
     bounds: Bounds,
@@ -463,14 +463,47 @@ fn check_label(
     wires: &[Vec<Point>],
     errors: &mut Vec<Diagnostic>,
 ) {
+    // Union-Find over wire vertices so multi-hop local wires resolve cleanly.
+    let mut parent: Vec<usize> = (0..wires.len()).collect();
+    let find = |p: &mut [usize], mut i: usize| -> usize {
+        while p[i] != i {
+            p[i] = p[p[i]];
+            i = p[i];
+        }
+        i
+    };
+    let near = |a: Point, b: Point| (a.0 - b.0).hypot(a.1 - b.1) < SNAP_MM;
+    let touches = |a: &[Point], b: &[Point]| {
+        a.iter().any(|pa| {
+            b.windows(2)
+                .any(|w| point_segment_distance(*pa, w[0], w[1]) < SNAP_MM)
+        })
+    };
+    for i in 0..wires.len() {
+        for j in (i + 1)..wires.len() {
+            if touches(&wires[i], &wires[j]) || touches(&wires[j], &wires[i]) {
+                let (ra, rb) = (find(&mut parent, i), find(&mut parent, j));
+                if ra != rb {
+                    parent[rb] = ra;
+                }
+            }
+        }
+    }
+    let mut roots = std::collections::BTreeSet::new();
+    for (i, wire) in wires.iter().enumerate() {
+        if wire
+            .windows(2)
+            .any(|w| point_segment_distance(anchor, w[0], w[1]) < SNAP_MM)
+        {
+            roots.insert(find(&mut parent, i));
+        }
+    }
     let mut reach = vec![anchor];
-    for wire in wires {
-        let on = |w: &[Point]| point_segment_distance(anchor, w[0], w[1]) < SNAP_MM;
-        if wire.windows(2).any(on) {
+    for (i, wire) in wires.iter().enumerate() {
+        if roots.contains(&find(&mut parent, i)) {
             reach.extend(wire);
         }
     }
-    let near = |a: Point, b: Point| (a.0 - b.0).hypot(a.1 - b.1) < SNAP_MM;
     for part in placed {
         let owns = part.pins.iter().any(|p| reach.iter().any(|r| near(*p, *r)));
         if !owns && part.body.overlaps(&bounds) {

@@ -355,6 +355,8 @@ mpn = "GRM32ER71H106KA12L"
 role = "vbus_upstream_cap"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "Upstream 10 µF 50 V VBUS capacitor at USB-C attach limit"
 unit_cost_usd = 0.2335
 props = { v_rated_v = 50.0, c_uf = 10.0 }
 pins = { "1" = "VBUS_IN", "2" = "GND" }
@@ -365,6 +367,8 @@ mpn = "GRM32ER71H106KA12L"
 role = "vbus_downstream_cap"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "Downstream 10 µF 50 V protected VBUS bulk capacitor"
 unit_cost_usd = 0.2335
 props = { v_rated_v = 50.0, c_uf = 10.0 }
 pins = { "1" = "VBUS_PROT", "2" = "GND" }
@@ -375,6 +379,7 @@ mpn = "EEEFK0J471P"
 role = "decoupling_cap"
 domain = "dom_baseband"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "Modem burst bulk"
 unit_cost_usd = 0.35
 pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
@@ -385,6 +390,7 @@ mpn = "EEEFK0J471P"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U10 upstream bulk (Option A1)"
 unit_cost_usd = 0.35
 pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
@@ -395,6 +401,7 @@ mpn = "EEEFK0J471P"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 upstream bulk (Option A1)"
 unit_cost_usd = 0.35
 pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
@@ -405,6 +412,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "U6 BQ25890 PMID high-voltage switching bypass capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U6_PMID", "2" = "GND" }
 
@@ -414,6 +423,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "U6 BQ25890 high-side gate-drive bootstrap capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U6_BTST", "2" = "U6_SW" }
 
@@ -423,6 +434,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "U6 REGN LDO output bypass capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "REGN_LDO", "2" = "GND" }
 
@@ -432,6 +445,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "U14 TPD6S300A VBIAS 50 V clamping reservoir capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U14_VBIAS", "2" = "GND" }
 
@@ -441,6 +456,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "U13 TPS259470A output dV/dt slew-rate capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U13_DVDT", "2" = "GND" }
 
@@ -450,6 +467,8 @@ mpn = "GRM188R61A106KAALD"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "U9 TPS552882 internal 5 V VCC regulator bypass capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U9_VCC_5V", "2" = "GND" }
 
@@ -459,6 +478,8 @@ mpn = "GRM188R61A106KAALD"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
+description = "U10 TPS552882 internal 5 V VCC regulator bypass capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U10_VCC_5V", "2" = "GND" }
 
@@ -468,6 +489,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "U9 buck-side high-side gate-drive bootstrap capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U9_BOOT1", "2" = "U9_SW1" }
 
@@ -477,6 +500,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "U9 boost-side high-side gate-drive bootstrap capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U9_BOOT2", "2" = "U9_SW2" }
 
@@ -486,6 +511,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
+description = "U10 buck-side high-side gate-drive bootstrap capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U10_BOOT1", "2" = "U10_SW1" }
 
@@ -495,6 +522,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
+description = "U10 boost-side high-side gate-drive bootstrap capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U10_BOOT2", "2" = "U10_SW2" }
 
@@ -504,6 +533,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "U13 TPS259470A overcurrent blanking timer capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U13_ITIMER", "2" = "GND" }
 
@@ -513,6 +544,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "pd_power_gate"
+description = "U94 TPS22918 PD rail rise-time slew capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U94_CT", "2" = "GND" }
 
@@ -522,6 +555,7 @@ mpn = "GRM155R71H682KA88D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 C_COMP (Option A1)"
 unit_cost_usd = 0.02
 pins = { "1" = "U9_COMP_RC", "2" = "GND" }
@@ -532,6 +566,7 @@ mpn = "GRM1555C1H391JA01D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 C_HF (Option A1)"
 unit_cost_usd = 0.02
 pins = { "1" = "U9_COMP", "2" = "GND" }
@@ -542,6 +577,7 @@ mpn = "GRM155R71H682KA88D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U10 C_COMP (Option A1)"
 unit_cost_usd = 0.02
 pins = { "1" = "U10_COMP_RC", "2" = "GND" }
@@ -552,6 +588,7 @@ mpn = "GRM1555C1H391JA01D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U10 C_HF (Option A1)"
 unit_cost_usd = 0.02
 pins = { "1" = "U10_COMP", "2" = "GND" }
@@ -562,6 +599,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_pack"
+description = "VBAT_PACK main battery rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VBAT_PACK", "2" = "GND" }
 
@@ -571,6 +610,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "system_rails"
+description = "VSYS_NVDC system bus decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VSYS_NVDC", "2" = "GND" }
 
@@ -580,6 +621,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
+description = "VCC_SYSIN compute-module rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_SYSIN", "2" = "GND" }
 
@@ -589,6 +632,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_baseband"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "VCC_3V8_MODEM rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
 
@@ -598,6 +643,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_baseband"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "VCC_1V8_MODEM_IO rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_1V8_MODEM_IO", "2" = "GND" }
 
@@ -607,6 +654,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "aon_ldos"
+description = "1V8_AON always-on rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "GND" }
 
@@ -616,6 +665,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "ec_core"
+description = "VBAT_COIN backup coin-cell rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VBAT_COIN", "2" = "GND" }
 
@@ -625,6 +676,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "ec_core"
+description = "VBAT_EC controller backup domain decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VBAT_EC", "2" = "GND" }
 
@@ -634,6 +687,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "aon_ldos"
+description = "VDD_3V3_AON always-on 3.3 V rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_AON", "2" = "GND" }
 
@@ -643,6 +698,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "pd_power_gate"
+description = "3V3_PD USB-PD controller rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "3V3_PD", "2" = "GND" }
 
@@ -652,6 +709,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_rot"
 sheet = "power_regs"
+block = "rot_power"
+description = "VDD_3V3_ROT root-of-trust rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_ROT", "2" = "GND" }
 
@@ -661,6 +720,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_av"
 sheet = "power_regs"
+block = "audio_ldos"
+description = "AVDD_3V3_AUD analog audio rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "AVDD_3V3_AUD", "2" = "GND" }
 
@@ -670,6 +731,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "periph_reg"
+description = "VDD_3V3_PERIPH peripheral rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_PERIPH", "2" = "GND" }
 
@@ -679,6 +742,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ap"
 sheet = "power_regs"
+block = "system_rails"
+description = "VCC_1V8_S0 application processor I/O decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_1V8_S0", "2" = "GND" }
 
@@ -688,6 +753,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_av"
 sheet = "power_regs"
+block = "audio_ldos"
+description = "VCC_1V8_AUD digital audio rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_1V8_AUD", "2" = "GND" }
 
@@ -697,6 +764,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ap"
 sheet = "power_regs"
+block = "system_rails"
+description = "VCC_3V3_CM5 compute module 3.3 V decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_3V3_CM5", "2" = "GND" }
 
@@ -706,6 +775,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_wifi"
 sheet = "power_regs"
+block = "kill_switch_wifi"
+description = "VDD_WIFI_3V3 switched Wi-Fi rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_WIFI_3V3", "2" = "GND" }
 
@@ -715,6 +786,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_mic"
 sheet = "power_regs"
+block = "kill_switch_mic"
+description = "VDD_MIC_1V8 switched microphone rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_MIC_1V8", "2" = "GND" }
 
@@ -724,6 +797,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_cam"
 sheet = "power_regs"
+block = "kill_switch_cam"
+description = "VDD_CAM_3V3 switched camera rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_CAM_3V3", "2" = "GND" }
 
@@ -733,6 +808,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_gnss"
 sheet = "power_regs"
+block = "kill_switch_gnss"
+description = "VDD_GNSS_3V3 switched GNSS rail decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_GNSS_3V3", "2" = "GND" }
 
@@ -742,6 +819,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_baseband"
 sheet = "power_regs"
+block = "modem_sim"
+description = "UIM1_PWR SIM card supply decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "UIM1_PWR", "2" = "GND" }
 
@@ -751,6 +830,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "U6 VSYS_CHG_OUT charger output decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VSYS_CHG_OUT", "2" = "GND" }
 
@@ -760,6 +841,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
+description = "VCC_SYSIN_RAW pre-jumper output decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
 
@@ -769,6 +852,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "VCC_3V8_MODEM_RAW pre-shunt output decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
 
@@ -778,6 +863,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "aon_ldos"
+description = "1V8_AON_RAW pre-shunt output decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON_RAW", "2" = "GND" }
 
@@ -787,6 +874,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "aon_ldos"
+description = "VDD_3V3_AON_RAW pre-jumper output decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_AON_RAW", "2" = "GND" }
 
@@ -796,6 +885,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "periph_reg"
+description = "VDD_3V3_PERIPH_RAW pre-shunt output decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_PERIPH_RAW", "2" = "GND" }
 
@@ -805,6 +896,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "audio_ldos"
+description = "VCC_1V8_AUD_RAW pre-jumper output decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_1V8_AUD_RAW", "2" = "GND" }
 
@@ -814,6 +907,8 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "audio_ldos"
+description = "AVDD_3V3_AUD_RAW pre-jumper output decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "AVDD_3V3_AUD_RAW", "2" = "GND" }
 
@@ -823,6 +918,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "pd_power_gate"
+description = "3V3_PD_RAW pre-jumper output decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "3V3_PD_RAW", "2" = "GND" }
 
@@ -832,6 +929,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "kill_switch_wifi"
+description = "VDD_WIFI_3V3_RAW pre-jumper output decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_WIFI_3V3_RAW", "2" = "GND" }
 
@@ -841,6 +940,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "kill_switch_cam"
+description = "VDD_CAM_3V3_RAW pre-jumper output decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_CAM_3V3_RAW", "2" = "GND" }
 
@@ -850,6 +951,8 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "kill_switch_gnss"
+description = "VDD_GNSS_3V3_RAW pre-jumper output decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_GNSS_3V3_RAW", "2" = "GND" }
 
@@ -859,6 +962,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U84/U86 VCC bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "GND" }
@@ -869,6 +973,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U10 upstream ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
@@ -879,6 +984,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U10 upstream ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
@@ -889,6 +995,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U10 upstream ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
@@ -899,6 +1006,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U10 upstream ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
@@ -909,6 +1017,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U10 upstream ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
@@ -919,6 +1028,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U10 upstream ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_SYSIN_RAW", "2" = "GND" }
@@ -929,6 +1039,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "SoM-side VCC_SYSIN ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_SYSIN", "2" = "GND" }
@@ -939,6 +1050,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "SoM-side VCC_SYSIN ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_SYSIN", "2" = "GND" }
@@ -949,6 +1061,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "SoM-side VCC_SYSIN ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_SYSIN", "2" = "GND" }
@@ -959,6 +1072,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "SoM-side VCC_SYSIN ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_SYSIN", "2" = "GND" }
@@ -969,6 +1083,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "SoM-side VCC_SYSIN ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_SYSIN", "2" = "GND" }
@@ -979,6 +1094,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "SoM-side VCC_SYSIN ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_SYSIN", "2" = "GND" }
@@ -989,6 +1105,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 upstream ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
@@ -999,6 +1116,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 upstream ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
@@ -1009,6 +1127,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 upstream ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
@@ -1019,6 +1138,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 upstream ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
@@ -1029,6 +1149,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 upstream ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
@@ -1039,6 +1160,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 upstream ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "GND" }
@@ -1049,6 +1171,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_baseband"
 sheet = "power_regs"
+block = "power_regs"
 description = "Modem-side ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
@@ -1059,6 +1182,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_baseband"
 sheet = "power_regs"
+block = "power_regs"
 description = "Modem-side ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
@@ -1069,6 +1193,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_baseband"
 sheet = "power_regs"
+block = "power_regs"
 description = "Modem-side ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
@@ -1079,6 +1204,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_baseband"
 sheet = "power_regs"
+block = "power_regs"
 description = "Modem-side ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
@@ -1089,6 +1215,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_baseband"
 sheet = "power_regs"
+block = "power_regs"
 description = "Modem-side ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
@@ -1099,6 +1226,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_baseband"
 sheet = "power_regs"
+block = "power_regs"
 description = "Modem-side ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VCC_3V8_MODEM", "2" = "GND" }
@@ -1109,6 +1237,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U9/U10 shared input ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VSYS_NVDC", "2" = "GND" }
@@ -1119,6 +1248,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U9/U10 shared input ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VSYS_NVDC", "2" = "GND" }
@@ -1129,6 +1259,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U9/U10 shared input ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VSYS_NVDC", "2" = "GND" }
@@ -1139,6 +1270,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U9/U10 shared input ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VSYS_NVDC", "2" = "GND" }
@@ -1149,6 +1281,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U9/U10 shared input ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VSYS_NVDC", "2" = "GND" }
@@ -1159,6 +1292,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U9/U10 shared input ceramic bank"
 unit_cost_usd = 0.2335
 pins = { "1" = "VSYS_NVDC", "2" = "GND" }
@@ -1169,6 +1303,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "power_pd"
 description = "Charger SYS output bulk"
 unit_cost_usd = 0.2335
 pins = { "1" = "VSYS_CHG_OUT", "2" = "GND" }
@@ -1179,6 +1314,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U9/U10 input high-frequency bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "VSYS_NVDC", "2" = "GND" }
@@ -1189,6 +1325,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U9/U10 input high-frequency bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "VSYS_NVDC", "2" = "GND" }
@@ -1199,6 +1336,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_pack"
+description = "U12 BQ29700 BAT input RC filter capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_BAT_FILT", "2" = "BAT_NEG" }
 
@@ -1208,6 +1347,7 @@ mpn = "SMBJ24A"
 role = "vbus_tvs"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
 description = "VBUS TVS on the connector side of F2, as in spice/vbus_20v_ovp_fault.cir"
 unit_cost_usd = 0.1254
 props = { v_rwm_v = 24.0, bidirectional = false }
@@ -1219,6 +1359,7 @@ mpn = "BZT52C5V1S-7-F"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
 description = "5.1 V clamp holding U13 EN/UVLO (6.5 V abs max) below 5.4 V at 20-28 V VBUS"
 unit_cost_usd = 0.0355
 pins = { "1" = "U13_EN_UVLO", "2" = "GND" }
@@ -1229,6 +1370,8 @@ mpn = "0437008.WR"
 role = "vbat_fuse"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_pack"
+description = "8 A battery pack overcurrent protection fuse"
 unit_cost_usd = 0.1687
 pins = { "1" = "VBAT_PACK_FUSE_IN", "2" = "VBAT_PACK" }
 
@@ -1238,6 +1381,8 @@ mpn = "0466005.NRHF"
 role = "vbus_fuse"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "5 A / 32 V USB-C VBUS input protection fuse"
 unit_cost_usd = 0.0786
 pins = { "1" = "VBUS_RAW", "2" = "VBUS_FUSED" }
 
@@ -1247,6 +1392,8 @@ mpn = "USB4105-GF-A"
 role = "usbc_receptacle"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "USB-C 5 V / 9 V PD sink receptacle"
 unit_cost_usd = 1.0228
 [instances.pins]
 A1 = "GND"
@@ -1276,6 +1423,8 @@ mpn = "B3P-VH(LF)(SN)"
 role = "battery_connector"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_pack"
+description = "3-pin Li-Ion battery pack connector (VBAT, NTC/ID, BAT-)"
 unit_cost_usd = 0.0886
 pins = { "1" = "VBAT_PACK_RAW", "2" = "PACK_NTC_ID", "3" = "BAT_NEG" }
 
@@ -1285,6 +1434,8 @@ mpn = "DB2EVC-5.08-2P-GN"
 role = "power_link"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "VBUS_FUSED to VBUS_IN bench isolation power link"
 unit_cost_usd = 0.081
 pins = { "1" = "VBUS_FUSED", "2" = "VBUS_IN" }
 
@@ -1294,6 +1445,8 @@ mpn = "DB2EVC-5.08-2P-GN"
 role = "power_link"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "VSYS_PRE to VSYS_NVDC bench isolation power link"
 unit_cost_usd = 0.081
 pins = { "1" = "VSYS_PRE", "2" = "VSYS_NVDC" }
 
@@ -1303,6 +1456,8 @@ mpn = "DB2EVC-5.08-2P-GN"
 role = "power_link"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
+description = "VCC_SYSIN_RAW to VCC_SYSIN bench measurement link"
 unit_cost_usd = 0.081
 pins = { "1" = "VCC_SYSIN_RAW", "2" = "VCC_SYSIN" }
 
@@ -1312,6 +1467,8 @@ mpn = "DB2EVC-5.08-2P-GN"
 role = "power_link"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "VCC_3V8_MODEM_PRE to modem jumper bench link"
 unit_cost_usd = 0.081
 pins = { "1" = "VCC_3V8_MODEM_PRE", "2" = "VCC_3V8_MODEM_J" }
 
@@ -1321,6 +1478,8 @@ mpn = "PZ254V-11-02P"
 role = "power_link"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "aon_ldos"
+description = "1V8_AON_PRE to 1V8_AON bench isolation link"
 unit_cost_usd = 0.0187
 pins = { "1" = "1V8_AON_PRE", "2" = "1V8_AON" }
 
@@ -1330,6 +1489,8 @@ mpn = "PZ254V-11-02P"
 role = "power_link"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "aon_ldos"
+description = "VDD_3V3_AON_RAW to VDD_3V3_AON bench isolation link"
 unit_cost_usd = 0.0187
 pins = { "1" = "VDD_3V3_AON_RAW", "2" = "VDD_3V3_AON" }
 
@@ -1339,6 +1500,8 @@ mpn = "PZ254V-11-02P"
 role = "power_link"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "pd_power_gate"
+description = "3V3_PD_RAW to 3V3_PD bench isolation link"
 unit_cost_usd = 0.0187
 pins = { "1" = "3V3_PD_RAW", "2" = "3V3_PD" }
 
@@ -1348,6 +1511,8 @@ mpn = "DB2EVC-5.08-2P-GN"
 role = "power_link"
 domain = "dom_baseband"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "VCC_3V8_MODEM_J to modem supply bench SMU link"
 unit_cost_usd = 0.081
 pins = { "1" = "VCC_3V8_MODEM_J", "2" = "VCC_3V8_MODEM" }
 
@@ -1357,6 +1522,8 @@ mpn = "PZ254V-11-02P"
 role = "power_link"
 domain = "dom_wifi"
 sheet = "power_regs"
+block = "kill_switch_wifi"
+description = "VDD_WIFI_3V3_RAW to Wi-Fi rail bench SMU link"
 unit_cost_usd = 0.0187
 pins = { "1" = "VDD_WIFI_3V3_RAW", "2" = "VDD_WIFI_3V3" }
 
@@ -1366,6 +1533,8 @@ mpn = "PZ254V-11-02P"
 role = "power_link"
 domain = "dom_av"
 sheet = "power_regs"
+block = "audio_ldos"
+description = "AVDD_3V3_AUD_RAW to AVDD_3V3_AUD bench link"
 unit_cost_usd = 0.0187
 pins = { "1" = "AVDD_3V3_AUD_RAW", "2" = "AVDD_3V3_AUD" }
 
@@ -1375,6 +1544,8 @@ mpn = "PZ254V-11-02P"
 role = "power_link"
 domain = "dom_cam"
 sheet = "power_regs"
+block = "kill_switch_cam"
+description = "VDD_CAM_3V3_RAW to camera rail bench SMU link"
 unit_cost_usd = 0.0187
 pins = { "1" = "VDD_CAM_3V3_RAW", "2" = "VDD_CAM_3V3" }
 
@@ -1384,6 +1555,8 @@ mpn = "PZ254V-11-02P"
 role = "power_link"
 domain = "dom_gnss"
 sheet = "power_regs"
+block = "kill_switch_gnss"
+description = "VDD_GNSS_3V3_RAW to GNSS rail bench SMU link"
 unit_cost_usd = 0.0187
 pins = { "1" = "VDD_GNSS_3V3_RAW", "2" = "VDD_GNSS_3V3" }
 
@@ -1393,6 +1566,8 @@ mpn = "DB2EVC-5.08-2P-GN"
 role = "power_link"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "audio_ldos"
+description = "VCC_1V8_AUD_RAW to VCC_1V8_AUD bench link"
 unit_cost_usd = 0.081
 pins = { "1" = "VCC_1V8_AUD_RAW", "2" = "VCC_1V8_AUD" }
 
@@ -1402,6 +1577,8 @@ mpn = "DB2EVC-5.08-2P-GN"
 role = "power_link"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "periph_reg"
+description = "VDD_3V3_PERIPH_PRE to VDD_3V3_PERIPH bench link"
 unit_cost_usd = 0.081
 pins = { "1" = "VDD_3V3_PERIPH_PRE", "2" = "VDD_3V3_PERIPH" }
 
@@ -1411,6 +1588,8 @@ mpn = "DB2EVC-5.08-2P-GN"
 role = "power_link"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_pack"
+description = "VBAT_PACK_RAW to F1 bench isolation link"
 unit_cost_usd = 0.081
 pins = { "1" = "VBAT_PACK_RAW", "2" = "VBAT_PACK_FUSE_IN" }
 
@@ -1420,6 +1599,8 @@ mpn = "IHLP2525CZER2R2M01"
 role = "inductor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "U6 BQ25890 2.2 µH buck charger power inductor"
 unit_cost_usd = 0.5131
 pins = { "1" = "U6_SW", "2" = "VSYS_CHG_OUT" }
 
@@ -1429,6 +1610,8 @@ mpn = "IHLP2525CZER2R2M01"
 role = "inductor"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
+description = "U10 TPS552882 2.2 µH buck-boost power inductor"
 unit_cost_usd = 0.5131
 pins = { "1" = "U10_SW1", "2" = "U10_SW2" }
 
@@ -1438,6 +1621,8 @@ mpn = "IHLP2525CZER2R2M01"
 role = "inductor"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "U9 TPS552882 2.2 µH buck-boost power inductor"
 unit_cost_usd = 0.5131
 pins = { "1" = "U9_SW1", "2" = "U9_SW2" }
 
@@ -1447,6 +1632,8 @@ mpn = "DFE201612E-R47M=P2"
 role = "inductor"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "periph_reg"
+description = "U52 TPS63802 0.47 µH buck-boost power inductor"
 unit_cost_usd = 0.1715
 pins = { "1" = "U52_L1", "2" = "U52_L2" }
 
@@ -1456,6 +1643,8 @@ mpn = "SISA14BDN-T1-GE3"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "U9 buck-side high-side external N-MOSFET"
 unit_cost_usd = 0.4262
 [instances.pins]
 "1" = "U9_SW1"
@@ -1473,6 +1662,8 @@ mpn = "SISA14BDN-T1-GE3"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "U9 buck-side low-side external N-MOSFET"
 unit_cost_usd = 0.4262
 [instances.pins]
 "1" = "GND"
@@ -1490,6 +1681,8 @@ mpn = "SISA14BDN-T1-GE3"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
+description = "U10 buck-side high-side external N-MOSFET"
 unit_cost_usd = 0.4262
 [instances.pins]
 "1" = "U10_SW1"
@@ -1507,6 +1700,8 @@ mpn = "SISA14BDN-T1-GE3"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
+description = "U10 buck-side low-side external N-MOSFET"
 unit_cost_usd = 0.4262
 [instances.pins]
 "1" = "GND"
@@ -1524,6 +1719,8 @@ mpn = "AO4402G"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_pack"
+description = "BQ29700 discharge-cutoff back-to-back N-MOSFET"
 unit_cost_usd = 0.3924
 [instances.pins]
 "1" = "BAT_NEG"
@@ -1541,6 +1738,8 @@ mpn = "DMG1012T-7"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "usb_data_gate"
+description = "Open-drain inverter driving 3.3 V USB data gate OE_N from 1.8 V EC"
 unit_cost_usd = 0.1015
 pins = { "1" = "EC_USB_DATA_GATE_EN", "2" = "GND", "3" = "EC_USB_GATE_OE_N" }
 
@@ -1550,6 +1749,8 @@ mpn = "DMG1012T-7"
 role = "ntc_cascode_bot"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "Lower cascode N-MOSFET driven by EC_CHG_CE_N charge inhibit"
 unit_cost_usd = 0.1015
 pins = { "1" = "EC_CHG_CE_N", "2" = "GND", "3" = "CHG_CASCODE_MID" }
 
@@ -1559,6 +1760,8 @@ mpn = "AO4402G"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_pack"
+description = "BQ29700 charge-cutoff back-to-back N-MOSFET"
 unit_cost_usd = 0.3924
 [instances.pins]
 "1" = "GND"
@@ -1576,6 +1779,8 @@ mpn = "2N7002K-7"
 role = "ntc_cascode_top"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "Upper cascode N-MOSFET driven by 45 °C hardware NTC comparator"
 unit_cost_usd = 0.0797
 pins = { "1" = "NTC_GATE_DRV", "2" = "CHG_CASCODE_MID", "3" = "CHG_CE_N_HW" }
 
@@ -1585,6 +1790,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
 description = "U13 EN/UVLO top; V_UVLO = 1.2 * (1 + 100/38.3) = 4.333 V"
 unit_cost_usd = 0.02
 pins = { "1" = "VBUS_IN", "2" = "U13_EN_UVLO" }
@@ -1595,6 +1801,7 @@ mpn = "CRCW040238K3FKED"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
 description = "U13 EN/UVLO bottom"
 unit_cost_usd = 0.02
 pins = { "1" = "U13_EN_UVLO", "2" = "GND" }
@@ -1605,6 +1812,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
 description = "U13 OVLO top; V_OVLO = 1.2 * (1 + 100/11.5) = 11.635 V"
 unit_cost_usd = 0.02
 pins = { "1" = "VBUS_IN", "2" = "U13_OVLO" }
@@ -1615,6 +1823,7 @@ mpn = "CRCW040211K5FKED"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
 description = "U13 OVLO bottom"
 unit_cost_usd = 0.02
 pins = { "1" = "U13_OVLO", "2" = "GND" }
@@ -1625,6 +1834,7 @@ mpn = "CRCW04021K00FKED"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
 description = "U13 ILM; I_LIM = 3334 / 1000 = 3.334 A"
 unit_cost_usd = 0.02
 pins = { "1" = "U13_ILM", "2" = "GND" }
@@ -1635,6 +1845,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "kill_switch_cell"
 description = "Fail-safe pull-down: modem buck-boost off by default"
 unit_cost_usd = 0.02
 pins = { "1" = "U9_EN", "2" = "GND" }
@@ -1645,6 +1856,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "kill_switch_cell"
 description = "Fail-safe pull-down while the EC is in reset"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_MODEM_BB_EN", "2" = "GND" }
@@ -1655,6 +1867,8 @@ mpn = "WSKW06122L000FEA"
 role = "shunt"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "telemetry_ina232"
+description = "2 mΩ VBUS current-sense shunt for U30 INA232"
 unit_cost_usd = 1.1556
 [instances.pins]
 "1" = "VBUS_PROT"
@@ -1668,6 +1882,8 @@ mpn = "WSKW06122L000FEA"
 role = "shunt"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "telemetry_ina232"
+description = "2 mΩ VSYS current-sense shunt for U31 INA232"
 unit_cost_usd = 1.1556
 [instances.pins]
 "1" = "VSYS_CHG_OUT"
@@ -1681,6 +1897,8 @@ mpn = "WSKW06122L000FEA"
 role = "shunt"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "telemetry_ina232"
+description = "2 mΩ modem rail current-sense shunt for U32 INA232"
 unit_cost_usd = 1.1556
 [instances.pins]
 "1" = "VCC_3V8_MODEM_RAW"
@@ -1694,6 +1912,8 @@ mpn = "WSKW06122L000FEA"
 role = "shunt"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "telemetry_ina232"
+description = "2 mΩ 1V8_AON current-sense shunt for U33 INA232"
 unit_cost_usd = 1.1556
 [instances.pins]
 "1" = "1V8_AON_RAW"
@@ -1707,6 +1927,8 @@ mpn = "WSKW06122L000FEA"
 role = "shunt"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "telemetry_ina232"
+description = "2 mΩ VDD_3V3_PERIPH reserve current-sense shunt"
 unit_cost_usd = 1.1556
 [instances.pins]
 "1" = "VDD_3V3_PERIPH_RAW"
@@ -1720,6 +1942,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "modem_usb_iso"
 description = "Fail-safe pull-down: isolators open by default"
 unit_cost_usd = 0.02
 pins = { "1" = "BB_PWR_GOOD_SW", "2" = "GND" }
@@ -1730,6 +1953,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "U13 eFuse FLT_N open-drain pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "U13_FLT_N" }
 
@@ -1739,6 +1964,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "U13 eFuse AUXOFF open-drain pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "U13_AUXOFF" }
 
@@ -1748,6 +1975,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "U14 TPD6S300A FLT_N open-drain pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "U14_FLT_N" }
 
@@ -1757,6 +1986,8 @@ mpn = "CRCW04021M00FKED"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "Unused protected SBU1 termination to ground"
 unit_cost_usd = 0.02
 pins = { "1" = "U14_SBU1_PROT", "2" = "GND" }
 
@@ -1766,6 +1997,8 @@ mpn = "CRCW04021M00FKED"
 role = "passive"
 domain = "dom_io"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "Unused protected SBU2 termination to ground"
 unit_cost_usd = 0.02
 pins = { "1" = "U14_SBU2_PROT", "2" = "GND" }
 
@@ -1775,6 +2008,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "U7 FUSB302B INT_N open-drain pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_FUSB_INT_N" }
 
@@ -1784,6 +2019,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "EC I2C2 SCL pull-up to 1V8_AON for USB-PD controller"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_I2C2_SCL" }
 
@@ -1793,6 +2030,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "EC I2C2 SDA pull-up to 1V8_AON for USB-PD controller"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_I2C2_SDA" }
 
@@ -1802,6 +2041,8 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "usb_data_gate"
+description = "Pull-up keeping U60 USB 2.0 data gate open by default"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_USB_GATE_OE_N", "2" = "3V3_PD" }
 
@@ -1811,6 +2052,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_pack"
+description = "Battery pack NTC/ID sense bias termination to ground"
 unit_cost_usd = 0.02
 pins = { "1" = "PACK_NTC_ID", "2" = "GND" }
 
@@ -1820,6 +2063,8 @@ mpn = "CRCW04022K20FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_pack"
+description = "U12 BQ29700 VM current-sense resistor to ground"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_VM_SENSE", "2" = "GND" }
 
@@ -1829,6 +2074,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "U6 BQ25890 STAT_N open-drain pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "CHG_STAT_N" }
 
@@ -1838,6 +2085,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "U6 BQ25890 INT_N open-drain pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_CHG_INT_N" }
 
@@ -1847,6 +2096,8 @@ mpn = "CRCW0402162RFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "U6 BQ25890 ILIM input current-limit setting resistor"
 unit_cost_usd = 0.02
 pins = { "1" = "CHG_ILIM", "2" = "GND" }
 
@@ -1856,6 +2107,8 @@ mpn = "CRCW04025K23FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "U6 BQ25890 TS pin upper bias resistor from REGN"
 unit_cost_usd = 0.02
 pins = { "1" = "REGN_LDO", "2" = "CHG_TS" }
 
@@ -1865,6 +2118,8 @@ mpn = "CRCW040230K1FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "U6 BQ25890 TS pin lower bias resistor to ground"
 unit_cost_usd = 0.02
 pins = { "1" = "CHG_TS", "2" = "GND" }
 
@@ -1874,6 +2129,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "U6 BQ25890 QON ship-mode exit pull-up to VSYS_NVDC"
 unit_cost_usd = 0.02
 pins = { "1" = "VSYS_NVDC", "2" = "CHG_QON" }
 
@@ -1883,6 +2140,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "U6 BQ25890 DSEL pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "CHG_DSEL" }
 
@@ -1892,6 +2151,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "telemetry_ina232"
+description = "EC I2C1 SCL pull-up to 1V8_AON (charger and INA232 bus)"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_I2C1_SCL" }
 
@@ -1901,6 +2162,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "telemetry_ina232"
+description = "EC I2C1 SDA pull-up to 1V8_AON (charger and INA232 bus)"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_I2C1_SDA" }
 
@@ -1910,6 +2173,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "RT1 EC ADC thermistor pull-up resistor to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "EC_NTC_ADC" }
 
@@ -1919,6 +2184,8 @@ mpn = "CRCW040256K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "periph_reg"
+description = "U52 TPS63802 feedback divider top resistor (sets 3.3 V)"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_PERIPH_RAW", "2" = "U52_FB" }
 
@@ -1928,6 +2195,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "periph_reg"
+description = "U52 TPS63802 feedback divider bottom resistor"
 unit_cost_usd = 0.02
 pins = { "1" = "U52_FB", "2" = "GND" }
 
@@ -1937,6 +2206,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "periph_reg"
+description = "U52 TPS63802 PG open-drain pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "U52_PG" }
 
@@ -1946,6 +2217,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 FB top; V_OUT = 1.2 * (1 + 100/46.4) = 3.786 V"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_3V8_MODEM_RAW", "2" = "U9_FB" }
@@ -1956,6 +2228,7 @@ mpn = "CRCW040246K4FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 FB bottom"
 unit_cost_usd = 0.02
 pins = { "1" = "U9_FB", "2" = "GND" }
@@ -1966,6 +2239,7 @@ mpn = "CRCW040249K9FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 FSW: 20 GHz*ohm / 49.9k = 400.8 kHz (TI SLVSFC5)"
 unit_cost_usd = 0.02
 pins = { "1" = "U9_FSW", "2" = "GND" }
@@ -1976,6 +2250,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "U9 TPS552882 cable-drop compensation disabled (CDC to GND)"
 unit_cost_usd = 0.02
 pins = { "1" = "U9_CDC", "2" = "GND" }
 
@@ -1985,6 +2261,7 @@ mpn = "CRCW040233K2FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 ILIM: 330 kV / 33.2k = 9.94 A"
 unit_cost_usd = 0.02
 pins = { "1" = "U9_ILIM", "2" = "GND" }
@@ -1995,6 +2272,7 @@ mpn = "CRCW040233K2FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 R_COMP (Option A1)"
 unit_cost_usd = 0.02
 pins = { "1" = "U9_COMP", "2" = "U9_COMP_RC" }
@@ -2005,6 +2283,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
 description = "U9 open-drain PG pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "U9_PG" }
@@ -2015,6 +2294,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "U9 TPS552882 CC flag open-drain pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "U9_CC" }
 
@@ -2024,6 +2305,7 @@ mpn = "ERA2AEB104X"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U10 FB top; V_OUT = 1.2 * (1 + 100/42.2) = 4.0436 V"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_SYSIN_RAW", "2" = "U10_FB" }
@@ -2034,6 +2316,7 @@ mpn = "ERA2AEB4222X"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U10 FB bottom, 0.1 %"
 unit_cost_usd = 0.08
 pins = { "1" = "U10_FB", "2" = "GND" }
@@ -2044,6 +2327,7 @@ mpn = "CRCW040249K9FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U10 FSW: 20 GHz*ohm / 49.9k = 400.8 kHz (TI SLVSFC5)"
 unit_cost_usd = 0.02
 pins = { "1" = "U10_FSW", "2" = "GND" }
@@ -2054,6 +2338,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U10 EN fail-closed pull-down keeping VCC_SYSIN off during EC reset/tri-state"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_SYSIN_EN", "2" = "GND" }
@@ -2064,6 +2349,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
+description = "U10 TPS552882 cable-drop compensation disabled (CDC to GND)"
 unit_cost_usd = 0.02
 pins = { "1" = "U10_CDC", "2" = "GND" }
 
@@ -2073,6 +2360,7 @@ mpn = "CRCW040233K2FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U10 ILIM: 330 kV / 33.2k = 9.94 A"
 unit_cost_usd = 0.02
 pins = { "1" = "U10_ILIM", "2" = "GND" }
@@ -2083,6 +2371,7 @@ mpn = "CRCW040233K2FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
 description = "U10 R_COMP (Option A1)"
 unit_cost_usd = 0.02
 pins = { "1" = "U10_COMP", "2" = "U10_COMP_RC" }
@@ -2093,6 +2382,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
+description = "U10 TPS552882 PG open-drain pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "U10_PG" }
 
@@ -2102,6 +2393,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
+description = "U10 TPS552882 CC flag open-drain pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "U10_CC" }
 
@@ -2111,6 +2404,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "telemetry_ina232"
+description = "Damping/termination across reserve shunt R105 sense pads"
 unit_cost_usd = 0.02
 pins = { "1" = "R105_SENSE_P", "2" = "R105_SENSE_N" }
 
@@ -2120,6 +2415,8 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "Pull-down keeping EC_CHG_CE_N low (charge inhibited) in EC reset"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_CHG_CE_N", "2" = "GND" }
 
@@ -2129,6 +2426,8 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "usb_data_gate"
+description = "Pull-down keeping USB 2.0 data gate disabled in EC reset"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_USB_DATA_GATE_EN", "2" = "GND" }
 
@@ -2138,6 +2437,8 @@ mpn = "CRCW0402330RFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_pack"
+description = "U12 BQ29700 BAT pin series RC filter resistor"
 unit_cost_usd = 0.02
 pins = { "1" = "VBAT_PACK", "2" = "U12_BAT_FILT" }
 
@@ -2147,6 +2448,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "telemetry_ina232"
+description = "U30 VBUS INA232 ALERT open-drain pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "INA30_ALERT" }
 
@@ -2156,6 +2459,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "telemetry_ina232"
+description = "U31 VSYS INA232 ALERT open-drain pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "INA31_ALERT" }
 
@@ -2165,6 +2470,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "telemetry_ina232"
+description = "U32 modem INA232 ALERT open-drain pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "INA32_ALERT" }
 
@@ -2174,6 +2481,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "telemetry_ina232"
+description = "U33 1V8_AON INA232 ALERT open-drain pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "INA33_ALERT" }
 
@@ -2183,6 +2492,8 @@ mpn = "CRCW040230K1FKED"
 role = "ntc_resistor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "Hardware NTC sense divider top resistor from REGN (30.1 kΩ)"
 unit_cost_usd = 0.02
 props = { ntc_param = "r_pu_ntc", r_ohm = 30100.0 }
 pins = { "1" = "REGN_LDO", "2" = "NTC_SENSE" }
@@ -2193,6 +2504,8 @@ mpn = "CRCW040246K4FKED"
 role = "ntc_resistor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "Hardware NTC reference ladder top resistor (46.4 kΩ)"
 unit_cost_usd = 0.02
 props = { ntc_param = "r1", r_ohm = 46400.0 }
 pins = { "1" = "REGN_LDO", "2" = "NTC_REF_MID" }
@@ -2203,6 +2516,8 @@ mpn = "CRCW040238K3FKED"
 role = "ntc_resistor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "Hardware NTC reference ladder middle resistor (38.3 kΩ)"
 unit_cost_usd = 0.02
 props = { ntc_param = "r2", r_ohm = 38300.0 }
 pins = { "1" = "NTC_REF_MID", "2" = "NTC_REF" }
@@ -2213,6 +2528,8 @@ mpn = "CRCW040216K2FKED"
 role = "ntc_resistor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "Hardware NTC reference ladder bottom resistor (16.2 kΩ)"
 unit_cost_usd = 0.02
 props = { ntc_param = "r3", r_ohm = 16200.0 }
 pins = { "1" = "NTC_REF", "2" = "GND" }
@@ -2223,6 +2540,8 @@ mpn = "CRCW040239K2FKED"
 role = "ntc_resistor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "U15 comparator input series resistor (39.2 kΩ)"
 unit_cost_usd = 0.02
 props = { ntc_param = "r_s", r_ohm = 39200.0 }
 pins = { "1" = "NTC_SENSE", "2" = "NTC_CMP_IN" }
@@ -2233,6 +2552,8 @@ mpn = "CRCW04024M70FKED"
 role = "ntc_resistor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "U15 comparator hysteresis feedback resistor (4.7 MΩ)"
 unit_cost_usd = 0.02
 props = { ntc_param = "r_hys", r_ohm = 4700000.0 }
 pins = { "1" = "NTC_CMP_IN", "2" = "NTC_OK_OUT" }
@@ -2243,6 +2564,8 @@ mpn = "CRCW040210K0FKED"
 role = "ntc_resistor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "U15 open-drain output pull-up to REGN (10 kΩ)"
 unit_cost_usd = 0.02
 props = { ntc_param = "r_pu_out", r_ohm = 10000.0 }
 pins = { "1" = "REGN_LDO", "2" = "NTC_OK_OUT" }
@@ -2253,6 +2576,8 @@ mpn = "CRCW040256K0FKED"
 role = "ntc_resistor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "Q13 gate divider series resistor (56 kΩ)"
 unit_cost_usd = 0.02
 props = { ntc_param = "r_ser", r_ohm = 56000.0 }
 pins = { "1" = "NTC_OK_OUT", "2" = "NTC_GATE_DRV" }
@@ -2263,6 +2588,8 @@ mpn = "CRCW0402120KFKED"
 role = "ntc_resistor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "Q13 gate divider pull-down resistor (120 kΩ)"
 unit_cost_usd = 0.02
 props = { ntc_param = "r_pd", r_ohm = 120000.0 }
 pins = { "1" = "NTC_GATE_DRV", "2" = "GND" }
@@ -2273,6 +2600,8 @@ mpn = "CRCW040222K0FKED"
 role = "ntc_resistor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "U6 CE_N hardware inhibit pull-up to REGN (22 kΩ)"
 unit_cost_usd = 0.02
 props = { ntc_param = "r_ce_pu", r_ohm = 22000.0 }
 pins = { "1" = "REGN_LDO", "2" = "CHG_CE_N_HW" }
@@ -2283,6 +2612,8 @@ mpn = "NCP15XH103F03RC"
 role = "ntc_thermistor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "Board thermistor monitored by EC ADC"
 unit_cost_usd = 0.02
 pins = { "1" = "EC_NTC_ADC", "2" = "GND" }
 
@@ -2292,6 +2623,8 @@ mpn = "NCP15XH103F03RC"
 role = "ntc_thermistor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "Battery thermal thermistor feeding 45 °C hardware cutoff comparator"
 unit_cost_usd = 0.02
 pins = { "1" = "NTC_SENSE", "2" = "GND" }
 
@@ -2301,6 +2634,8 @@ mpn = "NCP15XH103F03RC"
 role = "ntc_thermistor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "Charger TS pin NTC thermistor for BQ25890 JEITA sensing"
 unit_cost_usd = 0.02
 pins = { "1" = "CHG_TS", "2" = "GND" }
 
@@ -2310,6 +2645,8 @@ mpn = "BQ25890RTWR"
 role = "charger"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_charger"
+description = "Single-cell Li-Ion NVDC charger (4.160 V VREG, watchdog disabled)"
 unit_cost_usd = 2.2341
 props = { vreg_v = 4.16, watchdog_cfg = "00" }
 [instances.pins]
@@ -2345,6 +2682,8 @@ mpn = "FUSB302BMPX"
 role = "usb_pd_ctrl"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "USB-C PD PHY controller on EC I2C2"
 unit_cost_usd = 0.9016
 [instances.pins]
 "1" = "PD_CC2"
@@ -2369,6 +2708,8 @@ mpn = "TPS552882RPMR"
 role = "buck_boost"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "Option A1 modem buck-boost regulator (3.786 V nominal, 400 kHz)"
 unit_cost_usd = 5.5959
 [instances.pins]
 "1" = "U9_DR1L"
@@ -2404,6 +2745,8 @@ mpn = "TPS552882RPMR"
 role = "buck_boost"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "u10_sysin_reg"
+description = "Option A1 compute-module buck-boost regulator (4.044 V nominal, 400 kHz)"
 unit_cost_usd = 5.5959
 [instances.pins]
 "1" = "U10_DR1L"
@@ -2439,6 +2782,8 @@ mpn = "BQ29700DSET"
 role = "secondary_protector"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "battery_pack"
+description = "Secondary single-cell Li-Ion OVP/UVP/OCP battery protector"
 unit_cost_usd = 0.7032
 nc_pins = ["1"]
 [instances.pins]
@@ -2454,6 +2799,8 @@ mpn = "TPS259470ARPWR"
 role = "vbus_ovp_efuse"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "28 V USB-C VBUS overvoltage/overcurrent protection eFuse"
 unit_cost_usd = 1.3769
 props = { abs_max_v = 28.0, ovlo_v = 11.635 }
 [instances.pins]
@@ -2474,6 +2821,8 @@ mpn = "TPD6S300ARUKR"
 role = "usb_cc_protector"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "usb_pd_input"
+description = "USB-C CC/SBU short-to-VBUS protection IC"
 unit_cost_usd = 1.7703
 props = { cc_ov_v = 24.0, vbias_cap_v = 50.0 }
 nc_pins = ["16", "17"]
@@ -2504,6 +2853,8 @@ mpn = "TLV1702AIDGKR"
 role = "ntc_comparator"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "ntc_cutoff"
+description = "Standalone 45 °C dual window comparator inhibiting U6 charge"
 unit_cost_usd = 1.1048
 [instances.pins]
 "1" = "NTC_OK_OUT"
@@ -2521,6 +2872,8 @@ mpn = "INA232BIDDFR"
 role = "sensor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "telemetry_ina232"
+description = "VBUS rail current/voltage monitor (I2C1 0x48)"
 unit_cost_usd = 1.3834
 [instances.pins]
 "1" = "U30_INP"
@@ -2538,6 +2891,8 @@ mpn = "INA232BIDDFR"
 role = "sensor"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "telemetry_ina232"
+description = "VSYS rail current/voltage monitor (I2C1 0x49)"
 unit_cost_usd = 1.3834
 [instances.pins]
 "1" = "U31_INP"
@@ -2555,6 +2910,8 @@ mpn = "INA232BIDDFR"
 role = "sensor"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "telemetry_ina232"
+description = "Modem 3.8 V rail current/voltage monitor (I2C1 0x4A)"
 unit_cost_usd = 1.3834
 [instances.pins]
 "1" = "U32_INP"
@@ -2572,6 +2929,8 @@ mpn = "INA232BIDDFR"
 role = "sensor"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "telemetry_ina232"
+description = "1V8_AON rail current/voltage monitor (I2C1 0x4B)"
 unit_cost_usd = 1.3834
 [instances.pins]
 "1" = "U33_INP"
@@ -2589,6 +2948,8 @@ mpn = "TPS7A2018PDBVR"
 role = "ldo"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "aon_ldos"
+description = "1.8 V always-on LDO powering EC, interlocks, and pull-ups"
 unit_cost_usd = 0.259
 nc_pins = ["4"]
 [instances.pins]
@@ -2603,6 +2964,8 @@ mpn = "TPS7A2033PDBVR"
 role = "ldo"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "aon_ldos"
+description = "3.3 V always-on LDO feeding PD, RoT, and USB isolators"
 unit_cost_usd = 0.2054
 nc_pins = ["4"]
 [instances.pins]
@@ -2617,6 +2980,8 @@ mpn = "TPS63802DLAR"
 role = "buck_boost"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "periph_reg"
+description = "3.3 V peripheral buck-boost feeding Wi-Fi, camera, and GNSS switches"
 unit_cost_usd = 0.9245
 [instances.pins]
 "1" = "VSYS_NVDC"
@@ -2636,6 +3001,8 @@ mpn = "TS3USB221ARSER"
 role = "usb_data_gate"
 domain = "dom_ec"
 sheet = "power_pd"
+block = "usb_data_gate"
+description = "USB 2.0 OTG data gate, held open until EC enables"
 unit_cost_usd = 0.2423
 props = { default_open = true, ec_controlled = true, oe_pin = 6, s_pin = 9 }
 [instances.pins]
@@ -2656,6 +3023,7 @@ mpn = "SN74LVC1G08DBVR"
 role = "logic_and"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "kill_switch_cell"
 description = "Hardware modem enable: U9_EN = SW1_MODEM_EN AND EC_MODEM_BB_EN"
 unit_cost_usd = 0.0451
 [instances.pins]
@@ -2671,6 +3039,7 @@ mpn = "SN74LVC1G08DBVR"
 role = "logic_and"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "modem_usb_iso"
 description = "BB_PWR_GOOD_SW = SW1_MODEM_EN AND U9_PG; gates both USB isolators (Q14, Q15)"
 unit_cost_usd = 0.0451
 [instances.pins]
@@ -2686,6 +3055,8 @@ mpn = "TPS7A2018PDBVR"
 role = "ldo"
 domain = "dom_baseband"
 sheet = "power_regs"
+block = "u9_modem_reg"
+description = "1.8 V modem I/O LDO fed only from switched VCC_3V8_MODEM"
 unit_cost_usd = 0.259
 nc_pins = ["4"]
 [instances.pins]
@@ -2700,6 +3071,8 @@ mpn = "TPS7A2018PDBVR"
 role = "ldo"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "kill_switch_mic"
+description = "1.8 V microphone bias/power LDO gated by SW3 kill switch"
 unit_cost_usd = 0.259
 nc_pins = ["4"]
 [instances.pins]
@@ -2714,6 +3087,8 @@ mpn = "TPS7A2018PDBVR"
 role = "ldo"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "audio_ldos"
+description = "1.8 V digital audio codec LDO"
 unit_cost_usd = 0.259
 nc_pins = ["4"]
 [instances.pins]
@@ -2728,6 +3103,8 @@ mpn = "TPS7A2033PDBVR"
 role = "ldo"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "audio_ldos"
+description = "3.3 V analog audio codec LDO"
 unit_cost_usd = 0.2054
 nc_pins = ["4"]
 [instances.pins]
@@ -2742,6 +3119,8 @@ mpn = "TPS22918DBVR"
 role = "load_switch"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "pd_power_gate"
+description = "3.3 V USB-PD controller load switch gated by 1V8_AON"
 unit_cost_usd = 0.3511
 props = { leakage_ua = 2.0 }
 [instances.pins]

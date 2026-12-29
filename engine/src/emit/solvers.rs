@@ -1,10 +1,14 @@
 //! Solver decks, bill of materials, and the `.sculta-meta.json` v1.0 sidecar.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use serde_json::{Value, json};
 
 use crate::contract::sculta_meta::ScultaMeta;
+use crate::emit::values::{
+    datasheet_url, human_value, lifecycle_status, manufacturer_name, natural_key, package_name,
+};
 use crate::emit::{Artifact, DECK_STAMP, GENERATOR};
 use crate::ir::loader::LoadedDesign;
 use crate::ir::model::{Instance, MechanicsSpec};
@@ -101,7 +105,7 @@ pub(crate) fn render_spice_decks(design: &LoadedDesign) -> Vec<Artifact> {
 
 fn by_refdes(design: &LoadedDesign) -> Vec<&Instance> {
     let mut items: Vec<&Instance> = design.manifest.instances.iter().collect();
-    items.sort_by(|a, b| a.refdes.cmp(&b.refdes));
+    items.sort_by_cached_key(|a| natural_key(&a.refdes));
     items
 }
 
@@ -113,12 +117,68 @@ fn csv(v: &str) -> String {
     }
 }
 
+struct BomGroup<'a> {
+    mpn: &'a str,
+    dnp: bool,
+    value: String,
+    package: &'a str,
+    manufacturer: &'a str,
+    lifecycle: &'a str,
+    qty_total: u32,
+    unit_cost_usd: f64,
+    ext_cost_usd: f64,
+    refdes: Vec<&'a str>,
+    roles: BTreeSet<&'a str>,
+    descriptions: BTreeSet<&'a str>,
+    datasheet_url: &'a str,
+}
+
+fn build_bom_groups<'a>(design: &'a LoadedDesign, items: &[&'a Instance]) -> Vec<BomGroup<'a>> {
+    let mut map: BTreeMap<(&'a str, bool), BomGroup<'a>> = BTreeMap::new();
+    for i in items {
+        let entry = map
+            .entry((i.mpn.as_str(), i.dnp))
+            .or_insert_with(|| BomGroup {
+                mpn: &i.mpn,
+                dnp: i.dnp,
+                value: human_value(design, i),
+                package: package_name(design, i),
+                manufacturer: manufacturer_name(design, i),
+                lifecycle: lifecycle_status(design, i),
+                qty_total: 0,
+                unit_cost_usd: i.unit_cost_usd,
+                ext_cost_usd: 0.0,
+                refdes: Vec::new(),
+                roles: BTreeSet::new(),
+                descriptions: BTreeSet::new(),
+                datasheet_url: datasheet_url(design, i),
+            });
+        entry.qty_total += i.qty;
+        entry.ext_cost_usd += i.unit_cost_usd * f64::from(i.qty);
+        entry.refdes.push(&i.refdes);
+        entry.roles.insert(&i.role);
+        if let Some(d) = i.description.as_deref().filter(|s| !s.trim().is_empty()) {
+            entry.descriptions.insert(d.trim());
+        }
+    }
+    let mut groups: Vec<BomGroup<'a>> = map.into_values().collect();
+    groups.sort_by_cached_key(|g| {
+        (
+            g.dnp,
+            g.refdes.first().map(|r| natural_key(r)).unwrap_or_default(),
+        )
+    });
+    groups
+}
+
 pub fn render_bom_csv(design: &LoadedDesign) -> String {
-    let mut s = String::from("refdes,mpn,role,domain,qty,dnp,unit_cost_usd,design_sha256\n");
+    let mut s = String::from(
+        "refdes,mpn,role,domain,qty,dnp,unit_cost_usd,value,package,manufacturer,block,description,datasheet_url,design_sha256\n",
+    );
     for i in by_refdes(design) {
         let _ = writeln!(
             s,
-            "{},{},{},{},{},{},{:.4},{}",
+            "{},{},{},{},{},{},{:.4},{},{},{},{},{},{},{}",
             csv(&i.refdes),
             csv(&i.mpn),
             csv(&i.role),
@@ -126,7 +186,45 @@ pub fn render_bom_csv(design: &LoadedDesign) -> String {
             i.qty,
             i.dnp,
             i.unit_cost_usd,
+            csv(&human_value(design, i)),
+            csv(package_name(design, i)),
+            csv(manufacturer_name(design, i)),
+            csv(i.block.as_deref().unwrap_or("")),
+            csv(i.description.as_deref().unwrap_or("")),
+            csv(datasheet_url(design, i)),
             design.design_sha256
+        );
+    }
+    s
+}
+
+pub fn render_bom_grouped_csv(design: &LoadedDesign) -> String {
+    let items = by_refdes(design);
+    let mut s = format!("# design_id: {}\n", design.manifest.design_id);
+    let _ = writeln!(s, "# design_sha256: {}", design.design_sha256);
+    s.push_str(
+        "mpn,value,package,manufacturer,lifecycle,qty_total,dnp,unit_cost_usd,ext_cost_usd,refdes_list,roles,description,datasheet_url\n",
+    );
+    for g in build_bom_groups(design, &items) {
+        let refdes_list = g.refdes.join(" ");
+        let roles = g.roles.into_iter().collect::<Vec<_>>().join(" ");
+        let desc = g.descriptions.into_iter().collect::<Vec<_>>().join("; ");
+        let _ = writeln!(
+            s,
+            "{},{},{},{},{},{},{},{:.4},{:.4},{},{},{},{}",
+            csv(g.mpn),
+            csv(&g.value),
+            csv(g.package),
+            csv(g.manufacturer),
+            csv(g.lifecycle),
+            g.qty_total,
+            g.dnp,
+            g.unit_cost_usd,
+            g.ext_cost_usd,
+            csv(&refdes_list),
+            csv(&roles),
+            csv(&desc),
+            csv(g.datasheet_url),
         );
     }
     s
@@ -145,11 +243,38 @@ pub fn render_bom_json(design: &LoadedDesign) -> Value {
             json!({
                 "refdes": i.refdes,
                 "mpn": i.mpn,
+                "value": human_value(design, i),
+                "package": package_name(design, i),
+                "manufacturer": manufacturer_name(design, i),
+                "lifecycle": lifecycle_status(design, i),
                 "role": i.role,
                 "domain": i.domain,
+                "block": i.block.as_deref().unwrap_or(""),
+                "description": i.description.as_deref().unwrap_or(""),
+                "datasheet_url": datasheet_url(design, i),
                 "qty": i.qty,
                 "dnp": i.dnp,
                 "unit_cost_usd": i.unit_cost_usd,
+            })
+        })
+        .collect();
+    let grouped: Vec<Value> = build_bom_groups(design, &items)
+        .into_iter()
+        .map(|g| {
+            json!({
+                "mpn": g.mpn,
+                "value": g.value,
+                "package": g.package,
+                "manufacturer": g.manufacturer,
+                "lifecycle": g.lifecycle,
+                "qty_total": g.qty_total,
+                "dnp": g.dnp,
+                "unit_cost_usd": g.unit_cost_usd,
+                "ext_cost_usd": (g.ext_cost_usd * 10000.0).round() / 10000.0,
+                "refdes_list": g.refdes,
+                "roles": g.roles.into_iter().collect::<Vec<_>>(),
+                "description": g.descriptions.into_iter().collect::<Vec<_>>().join("; "),
+                "datasheet_url": g.datasheet_url,
             })
         })
         .collect();
@@ -158,8 +283,10 @@ pub fn render_bom_json(design: &LoadedDesign) -> Value {
         "design_sha256": design.design_sha256,
         "po_status": design.manifest.po_status,
         "line_count": rows.len(),
+        "unique_mpn_count": grouped.len(),
         "unit_cost_sum_usd": (total * 100.0).round() / 100.0,
         "items": rows,
+        "grouped": grouped,
     })
 }
 

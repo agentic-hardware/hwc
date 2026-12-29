@@ -32,6 +32,8 @@ STYLE = """
 .sch .nettext{fill:#16181d}.sch .pinname{fill:#16181d}.sch .pinnum{fill:#4a505c}
 .sch .ref{fill:#16181d;font-weight:700}.sch .val{fill:#4a505c}
 .sch .nc{stroke:#b45309;stroke-width:.2;fill:none}
+.sch .pwrline{stroke:#16181d;stroke-width:.2;fill:none;stroke-linecap:round}
+.sch .pwrtext{fill:#15603a;font-weight:600}
 .sch .sheetbox{fill:#fbfaf7;stroke:#16181d;stroke-width:.25}
 .sch .title{fill:#16181d;font-weight:700}.sch .note{fill:#4a505c}
 .sch [data-net],.sch [data-refdes],.sch [data-sheet]{cursor:pointer}
@@ -105,6 +107,9 @@ class LibPin:
 @dataclass
 class LibUnit:
     rects: list[tuple[float, float, float, float]] = field(default_factory=list)
+    polylines: list[list[Point]] = field(default_factory=list)
+    circles: list[tuple[float, float, float]] = field(default_factory=list)
+    arcs: list[tuple[Point, Point, Point]] = field(default_factory=list)
     pins: list[LibPin] = field(default_factory=list)
 
 
@@ -123,15 +128,21 @@ class Text:
     value: str
     at: Point
     size: float
+    justify: str = "middle"
+    hidden: bool = False
 
 
 @dataclass
 class Symbol:
     unit: int
     rects: list[tuple[Point, Point]]
+    polylines: list[list[Point]]
+    circles: list[tuple[Point, float]]
+    arcs: list[tuple[Point, Point, Point]]
     pins: list[Pin]
     ref: Text
     val: Text
+    is_power: bool = False
 
 
 @dataclass
@@ -206,22 +217,61 @@ def place(at: list[float], mirror: str, x: float, y: float) -> Point:
     return round(at[0] + rx, 4), round(at[1] - ry, 4)
 
 
-def read_library(root: list) -> dict[tuple[str, int], LibUnit]:
-    """Units keyed by (library id, unit number). Unit 0 holds graphics that all units share."""
+def is_hidden(prop: list) -> bool:
+    for node in (prop, child(prop, "effects")):
+        if not node:
+            continue
+        skip = 3 if node[0] == "property" else 1
+        words = [x for x in node[skip:] if isinstance(x, str)]
+        if "hide" in words:
+            return True
+        if any(isinstance(x, list) and x[:2] == ["hide", "yes"] for x in node):
+            return True
+    return False
+
+
+def text_justify(prop: list) -> str:
+    j = child(child(prop, "effects"), "justify")
+    if "left" in j:
+        return "start"
+    if "right" in j:
+        return "end"
+    return "middle"
+
+
+def read_library(root: list) -> tuple[dict[tuple[str, int], LibUnit], set[str]]:
+    """Units keyed by (library id, unit number), plus lib_ids marked `(power)`."""
     out: dict[tuple[str, int], LibUnit] = {}
+    power_ids: set[str] = set()
     for sym in children(child(root, "lib_symbols"), "symbol"):
+        lib_id = str(sym[1])
+        if child(sym, "power"):
+            power_ids.add(lib_id)
         for sub in children(sym, "symbol"):
             m = re.search(r"_(\d+)_\d+$", str(sub[1]))
-            unit = out.setdefault((str(sym[1]), int(m.group(1)) if m else 1), LibUnit())
+            unit = out.setdefault((lib_id, int(m.group(1)) if m else 1), LibUnit())
             for r in children(sub, "rectangle"):
                 unit.rects.append((*numbers(child(r, "start"), 2), *numbers(child(r, "end"), 2)))
+            for pl in children(sub, "polyline"):
+                pts = [tuple(numbers(p, 2)) for p in children(child(pl, "pts"), "xy")]
+                if len(pts) >= 2:
+                    unit.polylines.append(pts)
+            for c in children(sub, "circle"):
+                cx, cy = numbers(child(c, "center"), 2)
+                rad = numbers(child(c, "radius"), 1)[0]
+                unit.circles.append((cx, cy, rad))
+            for a in children(sub, "arc"):
+                p0 = tuple(numbers(child(a, "start"), 2))
+                pm = tuple(numbers(child(a, "mid"), 2))
+                p1 = tuple(numbers(child(a, "end"), 2))
+                unit.arcs.append((p0, pm, p1))
             for p in children(sub, "pin"):
                 pose = numbers(child(p, "at"), 3) + numbers(child(p, "length"), 1)
                 unit.pins.append(LibPin(arg(child(p, "number")), arg(child(p, "name")), *pose))
-    return out
+    return out, power_ids
 
 
-def read_symbol(node: list, library: dict[tuple[str, int], LibUnit]) -> Symbol:
+def read_symbol(node: list, library: dict[tuple[str, int], LibUnit], power_ids: set[str]) -> Symbol:
     at = numbers(child(node, "at"), 3)
     mirror = arg(child(node, "mirror"))
     unit = int(numbers(child(node, "unit"), 1)[0]) or 1
@@ -230,28 +280,42 @@ def read_symbol(node: list, library: dict[tuple[str, int], LibUnit]) -> Symbol:
     def text(key: str) -> Text:
         p = props.get(key, [])
         pos = numbers(child(p, "at"), 2) if p else at[:2]
-        return Text(str(p[2]) if p else "", (pos[0], pos[1]), font_size(p) if p else 1.27)
+        return Text(
+            str(p[2]) if p else "",
+            (pos[0], pos[1]),
+            font_size(p) if p else 1.27,
+            text_justify(p) if p else "middle",
+            is_hidden(p) if p else False,
+        )
 
     name = arg(child(node, "lib_id"))
+    ref_t = text("Reference")
+    is_power = name in power_ids or ref_t.value.startswith("#PWR")
     parts = [library[k] for k in ((name, 0), (name, unit)) if k in library]
-    pins, rects = [], []
+    pins, rects, polylines, circles, arcs = [], [], [], [], []
     for part in parts:
         for x0, y0, x1, y1 in part.rects:
             rects.append((place(at, mirror, x0, y0), place(at, mirror, x1, y1)))
+        for pts in part.polylines:
+            polylines.append([place(at, mirror, px, py) for px, py in pts])
+        for cx, cy, rad in part.circles:
+            circles.append((place(at, mirror, cx, cy), rad))
+        for p0, pm, p1 in part.arcs:
+            arcs.append((place(at, mirror, *p0), place(at, mirror, *pm), place(at, mirror, *p1)))
         for p in part.pins:
             rad = math.radians(p.angle)
             ex, ey = p.x + p.length * math.cos(rad), p.y + p.length * math.sin(rad)
             pins.append(Pin(p.number, p.name, place(at, mirror, p.x, p.y), place(at, mirror, ex, ey)))
-    return Symbol(unit, rects, pins, text("Reference"), text("Value"))
+    return Symbol(unit, rects, polylines, circles, arcs, pins, ref_t, text("Value"), is_power)
 
 
 def read_schematic(path: Path) -> Schematic:
     root = parse_sexpr(path.read_text(encoding="utf-8"))
     if root[0] != "kicad_sch":
         raise SchematicError(f"{path.name} is not a kicad_sch file")
-    library = read_library(root)
+    library, power_ids = read_library(root)
     block = child(root, "title_block")
-    symbols = [read_symbol(n, library) for n in children(root, "symbol")]
+    symbols = [read_symbol(n, library, power_ids) for n in children(root, "symbol")]
     labels = []
     for n in children(root, "global_label"):
         x, y, angle = numbers(child(n, "at"), 3)
@@ -264,6 +328,10 @@ def read_schematic(path: Path) -> Schematic:
             segments.append((a, b))
     for lab in labels:
         nets.names.setdefault(nets.find(lab.at), lab.net)
+    for sym in symbols:
+        if sym.is_power and sym.val.value:
+            for pin in sym.pins:
+                nets.names.setdefault(nets.find(pin.tip), sym.val.value)
     no_connects = [tuple(numbers(child(n, "at"), 2)) for n in children(root, "no_connect")]
     open_ends = {key_of(p) for p in no_connects}
     for sym in symbols:
@@ -324,14 +392,47 @@ def draw_pin(pin: Pin) -> str:
     return "".join(out) + "</g>"
 
 
+def svg_arc(p0: Point, pm: Point, p1: Point, cls: str) -> str:
+    (x1, y1), (x2, y2), (x3, y3) = p0, pm, p1
+    denom = 2 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2))
+    if abs(denom) < 1e-6:
+        return f'<path class="{cls}" d="M{num(x1)} {num(y1)}L{num(x2)} {num(y2)}L{num(x3)} {num(y3)}"/>'
+    cx = ((x1**2 + y1**2) * (y2 - y3) + (x2**2 + y2**2) * (y3 - y1) + (x3**2 + y3**2) * (y1 - y2)) / denom
+    cy = ((x1**2 + y1**2) * (x3 - x2) + (x2**2 + y2**2) * (x1 - x3) + (x3**2 + y3**2) * (x2 - x1)) / denom
+    r = math.hypot(x1 - cx, y1 - cy)
+    a0, am, a1 = (math.atan2(y - cy, x - cx) for x, y in (p0, pm, p1))
+    span = (a1 - a0) % (2 * math.pi)
+    mid_off = (am - a0) % (2 * math.pi)
+    sweep = 1 if mid_off < span else 0
+    large = 0 if (span < math.pi if sweep else (2 * math.pi - span) < math.pi) else 1
+    return f'<path class="{cls}" d="M{num(x1)} {num(y1)}A{num(r)} {num(r)} 0 {large} {sweep} {num(x3)} {num(y3)}"/>'
+
+
 def draw_symbol(sym: Symbol) -> str:
+    if sym.is_power:
+        net = sym.val.value
+        out = [f'<g class="sym power"{net_attr(net)}><title>{escape(net)}</title>']
+        for pts in sym.polylines:
+            d = " ".join(f"{'M' if i == 0 else 'L'}{num(px)} {num(py)}" for i, (px, py) in enumerate(pts))
+            out.append(f'<path class="pwrline" d="{d}"/>')
+        if not sym.val.hidden:
+            out.append(svg_text(net, sym.val.at[0], sym.val.at[1], sym.val.size, "pwrtext", sym.val.justify))
+        return "".join(out) + "</g>"
     out = [f'<g class="sym" data-refdes="{escape(sym.ref.value, quote=True)}" data-mpn="{escape(sym.val.value, quote=True)}" '
            f'data-unit="{sym.unit}"><title>{escape(sym.ref.value)} {escape(sym.val.value)}</title>']
     for a, b in sym.rects:
         out.append(f'<rect class="body" x="{num(min(a[0], b[0]))}" y="{num(min(a[1], b[1]))}" '
                    f'width="{num(abs(a[0] - b[0]))}" height="{num(abs(a[1] - b[1]))}"/>')
+    for pts in sym.polylines:
+        d = " ".join(f"{'M' if i == 0 else 'L'}{num(px)} {num(py)}" for i, (px, py) in enumerate(pts))
+        out.append(f'<path class="pinline" d="{d}"/>')
+    for (cx, cy), rad in sym.circles:
+        out.append(f'<circle class="pinline" cx="{num(cx)}" cy="{num(cy)}" r="{num(rad)}"/>')
+    for p0, pm, p1 in sym.arcs:
+        out.append(svg_arc(p0, pm, p1, "pinline"))
     for t, cls in ((sym.ref, "ref"), (sym.val, "val")):
-        out.append(svg_text(t.value, t.at[0], t.at[1], t.size * (1.0 if cls == "ref" else 0.8), cls, "middle"))
+        if not t.hidden:
+            out.append(svg_text(t.value, t.at[0], t.at[1], t.size * (1.0 if cls == "ref" else 0.8), cls, t.justify))
     out.extend(draw_pin(p) for p in sym.pins)
     return "".join(out) + "</g>"
 
@@ -425,15 +526,16 @@ def extract_sheet_index(sch_dir: Path) -> dict:
         if sch.sheets:
             page["is_root"] = True
             order = [name] + [Path(s.file).stem for s in sch.sheets]
-        nets = {lab.net for lab in sch.labels}
+        part_syms = [s for s in sch.symbols if not s.is_power]
+        nets = {lab.net for lab in sch.labels} | {s.val.value for s in sch.symbols if s.is_power and s.val.value}
         page.update(
-            title=sch.title, paper=sch.paper, rev=sch.rev, part_count=len({s.ref.value for s in sch.symbols}),
-            net_count=len(nets), pin_count=sum(len(s.pins) for s in sch.symbols),
+            title=sch.title, paper=sch.paper, rev=sch.rev, part_count=len({s.ref.value for s in part_syms}),
+            net_count=len(nets), pin_count=sum(len(s.pins) for s in part_syms),
             no_connect_count=len(sch.no_connects),
         )
         for net in nets:
             net_map.setdefault(net, []).append(name)
-        for sym in sch.symbols:
+        for sym in part_syms:
             if name not in (on := part_sheets.setdefault(sym.ref.value, [])):
                 on.append(name)
             for pin in sym.pins:

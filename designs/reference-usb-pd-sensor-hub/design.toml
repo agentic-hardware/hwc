@@ -1,6 +1,8 @@
 # Reference USB-PD isolated sensor hub: a non-phone product that exercises the same compiler paths.
 schema_version = "0.1.0"
 design_id = "reference-usb-pd-sensor-hub"
+title = "Reference USB-PD Sensor Hub"
+summary = "Non-phone 4-layer industrial USB-C PD 9 V controller with a firmware-gated isolated sensor bus, proving that hwc compiles and verifies unlike electronic products without product-specific code (INV-3)."
 revision = "ref-g0"
 gate_id = "G0"
 trust_scope = "REFERENCE_DESIGN_NON_PHONE"
@@ -9,6 +11,24 @@ mode = "full_netlist"
 catalog_dir = "../../catalog"
 fw_header_prefix = "HUB"
 includes = []
+
+[brief]
+purpose = "Serve as a compact, non-phone reference product that validates hwc's product-agnostic compiler, electrical verifier, pinmux solver, SPICE runner, schematic emitter, and Blood black-box oracle (INV-3)."
+target_users = "Toolchain contributors validating cross-product generality and hardware engineers adapting hwc to industrial controllers or USB-PD powered boards."
+key_capabilities = [
+  "USB-C 5 V / 9 V PD sink protected by SMBJ24A TVS, 5 A fuse, TPS259470A 28 V eFuse with 5.1 V EN/UVLO clamp, TPD6S300A CC/SBU OVP, and default-open USB 2.0 data gate",
+  "Two-stage regulated power path: TPS552882 pre-regulator (4.814 V) into TPS63802 (3.3 V) and TPS7A2018 (1.8 V AON) with INA232 telemetry",
+  "STM32U575RIT6 (LQFP64) controller with 20 signals, 6 EXTI lines, I2C3 STOP2 host wake, and <= 2 s independent watchdog",
+  "Firmware-gated isolated sensor port (TPS22918 load switch + TCA9803 I_off I2C isolator) held safely off during controller reset via a 10 kΩ pull-down",
+  "Zero hardware kill switches, zero battery charger, and zero RF chain — exercising optional verifier subsystems cleanly",
+]
+architecture_overview = "Power enters via USB-C through surge, fuse, eFuse OVP, and CC protection blocks before a buck-boost pre-regulator clamps 5-9 V contracts to 4.814 V for the downstream 3.3 V buck-boost and 1.8 V always-on LDO. The controller monitors 3.3 V current via INA232, gates USB 2.0 data until safe, and controls power and I2C isolation to the external sensor header."
+verification_scope = "G0 verifies the full 4-layer netlist, STM32U575 pinmux and I2C timing, USB-PD overvoltage protection, fail-closed sensor-bus gating, live ngspice-45 transient/DC fault simulation with negative control, C11 host pin contract tests, paginated A3 schematics, and Blood oracle parity."
+non_goals = [
+  "Battery charging or handheld enclosure mechanics",
+  "Physical hardware kill switches (isolation is strictly firmware-gated)",
+  "Cellular, Wi-Fi, or GNSS radio subsystems",
+]
 
 [[domains]]
 id = "dom_ec"
@@ -331,6 +351,7 @@ mpn = "USB4105-GF-A"
 role = "usbc_receptacle"
 domain = "dom_io"
 sheet = "usb_pd"
+block = "usb_pd_input"
 description = "USB-C 5 V / 9 V PD sink input"
 unit_cost_usd = 1.0228
 [instances.pins]
@@ -361,6 +382,7 @@ mpn = "SMBJ24A"
 role = "vbus_tvs"
 domain = "dom_io"
 sheet = "usb_pd"
+block = "usb_pd_input"
 description = "VBUS TVS on the connector side of F1"
 unit_cost_usd = 0.1254
 props = { v_rwm_v = 24.0, bidirectional = false }
@@ -372,6 +394,7 @@ mpn = "0466005.NRHF"
 role = "vbus_fuse"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_pd_input"
 description = "5 A / 32 V input fuse"
 unit_cost_usd = 0.0786
 pins = { "1" = "VBUS_RAW", "2" = "VBUS_IN" }
@@ -382,6 +405,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "vbus_upstream_cap"
 domain = "dom_io"
 sheet = "usb_pd"
+block = "usb_pd_input"
 description = "Upstream VBUS capacitor; 10 uF is the USB-C sink attach limit"
 unit_cost_usd = 0.2335
 props = { v_rated_v = 50.0, c_uf = 10.0 }
@@ -393,6 +417,7 @@ mpn = "TPS259470ARPWR"
 role = "vbus_ovp_efuse"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "vbus_efuse"
 description = "28 V OVP eFuse"
 unit_cost_usd = 1.3769
 props = { abs_max_v = 28.0, ovlo_v = 11.635 }
@@ -414,6 +439,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "vbus_efuse"
 description = "U1 EN/UVLO top; V_UVLO = 1.2 * (1 + 100/38.3) = 4.333 V"
 unit_cost_usd = 0.02
 pins = { "1" = "VBUS_IN", "2" = "U1_EN_UVLO" }
@@ -424,6 +450,7 @@ mpn = "CRCW040238K3FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "vbus_efuse"
 description = "U1 EN/UVLO bottom"
 unit_cost_usd = 0.02
 pins = { "1" = "U1_EN_UVLO", "2" = "GND" }
@@ -434,6 +461,7 @@ mpn = "BZT52C5V1S-7-F"
 role = "passive"
 domain = "dom_io"
 sheet = "usb_pd"
+block = "vbus_efuse"
 description = "5.1 V clamp holding U1 EN/UVLO below 5.4 V at 20-28 V VBUS"
 unit_cost_usd = 0.0355
 pins = { "1" = "U1_EN_UVLO", "2" = "GND" }
@@ -444,6 +472,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "vbus_efuse"
 description = "U1 OVLO top; V_OVLO = 1.2 * (1 + 100/11.5) = 11.635 V"
 unit_cost_usd = 0.02
 pins = { "1" = "VBUS_IN", "2" = "U1_OVLO" }
@@ -454,6 +483,7 @@ mpn = "CRCW040211K5FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "vbus_efuse"
 description = "U1 OVLO bottom"
 unit_cost_usd = 0.02
 pins = { "1" = "U1_OVLO", "2" = "GND" }
@@ -464,6 +494,7 @@ mpn = "CRCW04021K00FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "vbus_efuse"
 description = "U1 ILM; I_LIM = 3334 / 1000 = 3.334 A"
 unit_cost_usd = 0.02
 pins = { "1" = "U1_ILM", "2" = "GND" }
@@ -474,6 +505,7 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "vbus_efuse"
 description = "U1 output slew-rate control"
 unit_cost_usd = 0.02
 pins = { "1" = "U1_DVDT", "2" = "GND" }
@@ -484,6 +516,7 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "vbus_efuse"
 description = "U1 overcurrent blanking timer"
 unit_cost_usd = 0.02
 pins = { "1" = "U1_ITIMER", "2" = "GND" }
@@ -494,6 +527,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "vbus_efuse"
 description = "U1 AUXOFF open-drain pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "U1_AUXOFF" }
@@ -504,6 +538,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "vbus_efuse"
 description = "U1 fault open-drain pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HUB_VBUS_FLT_N" }
@@ -514,6 +549,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "vbus_downstream_cap"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "vbus_efuse"
 description = "Protected VBUS bulk"
 unit_cost_usd = 0.2335
 props = { v_rated_v = 50.0, c_uf = 10.0 }
@@ -525,6 +561,7 @@ mpn = "TPD6S300ARUKR"
 role = "usb_cc_protector"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_cc_prot"
 description = "CC/SBU short-to-VBUS protection"
 unit_cost_usd = 1.7703
 props = { cc_ov_v = 24.0, vbias_cap_v = 50.0 }
@@ -556,6 +593,7 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_cc_prot"
 description = "U2 VBIAS, 50 V X7R"
 unit_cost_usd = 0.02
 pins = { "1" = "U2_VBIAS", "2" = "GND" }
@@ -566,6 +604,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_cc_prot"
 description = "U2 VPWR bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_SYS", "2" = "GND" }
@@ -576,6 +615,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_cc_prot"
 description = "U2 fault open-drain pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HUB_CC_FLT_N" }
@@ -586,6 +626,7 @@ mpn = "CRCW04021M00FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_cc_prot"
 description = "Unused SBU1 termination"
 unit_cost_usd = 0.02
 pins = { "1" = "U2_SBU1_PROT", "2" = "GND" }
@@ -596,6 +637,7 @@ mpn = "CRCW04021M00FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_cc_prot"
 description = "Unused SBU2 termination"
 unit_cost_usd = 0.02
 pins = { "1" = "U2_SBU2_PROT", "2" = "GND" }
@@ -606,6 +648,7 @@ mpn = "FUSB302BMPX"
 role = "usb_pd_ctrl"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_pd_ctrl"
 description = "USB-PD PHY"
 unit_cost_usd = 0.9016
 [instances.pins]
@@ -631,6 +674,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_pd_ctrl"
 description = "U3 VDD bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_SYS", "2" = "GND" }
@@ -641,6 +685,7 @@ mpn = "GRM1555C1H391JA01D"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_pd_ctrl"
 description = "U3 CC1 receiver capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "PD_CC1", "2" = "GND" }
@@ -651,6 +696,7 @@ mpn = "GRM1555C1H391JA01D"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_pd_ctrl"
 description = "U3 CC2 receiver capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "PD_CC2", "2" = "GND" }
@@ -661,6 +707,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_pd_ctrl"
 description = "U3 interrupt open-drain pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HUB_FUSB_INT_N" }
@@ -671,6 +718,7 @@ mpn = "CRCW04024K70FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_pd_ctrl"
 description = "I2C2 SCL pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HUB_I2C2_SCL" }
@@ -681,6 +729,7 @@ mpn = "CRCW04024K70FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_pd_ctrl"
 description = "I2C2 SDA pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HUB_I2C2_SDA" }
@@ -691,6 +740,7 @@ mpn = "TS3USB221ARSER"
 role = "usb_data_gate"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_data_gate"
 description = "USB 2.0 data gate, open by default"
 unit_cost_usd = 0.2423
 props = { default_open = true, ec_controlled = true, oe_pin = 6, s_pin = 9 }
@@ -711,6 +761,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_data_gate"
 description = "U4 VCC bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_SYS", "2" = "GND" }
@@ -721,6 +772,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_data_gate"
 description = "Keeps U4 open until the controller enables it"
 unit_cost_usd = 0.02
 pins = { "1" = "USB_GATE_OE_N", "2" = "VDD_3V3_SYS" }
@@ -731,6 +783,7 @@ mpn = "DMG1012T-7"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_data_gate"
 description = "Open-drain driver: 1.8 V controller output to 3.3 V OE_N"
 unit_cost_usd = 0.1015
 pins = { "1" = "HUB_USB_DATA_EN", "2" = "GND", "3" = "USB_GATE_OE_N" }
@@ -741,6 +794,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "usb_pd"
+block = "usb_data_gate"
 description = "Data gate off by default"
 unit_cost_usd = 0.02
 pins = { "1" = "HUB_USB_DATA_EN", "2" = "GND" }
@@ -751,6 +805,7 @@ mpn = "TPS552882RPMR"
 role = "buck_boost"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "Pre-regulator: 5-9 V VBUS_PROT to 4.814 V, because U5 VIN is limited to 5.5 V operating / 6.0 V abs max"
 unit_cost_usd = 5.5959
 [instances.pins]
@@ -787,6 +842,7 @@ mpn = "SISA14BDN-T1-GE3"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 buck high side"
 unit_cost_usd = 0.4262
 [instances.pins]
@@ -805,6 +861,7 @@ mpn = "SISA14BDN-T1-GE3"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 buck low side"
 unit_cost_usd = 0.4262
 [instances.pins]
@@ -823,6 +880,7 @@ mpn = "IHLP2525CZER2R2M01"
 role = "inductor"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 2.2 uH power inductor"
 unit_cost_usd = 0.5131
 pins = { "1" = "U12_SW1", "2" = "U12_SW2" }
@@ -833,6 +891,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 input ceramic"
 unit_cost_usd = 0.2335
 pins = { "1" = "VBUS_PROT", "2" = "GND" }
@@ -843,6 +902,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 input ceramic"
 unit_cost_usd = 0.2335
 pins = { "1" = "VBUS_PROT", "2" = "GND" }
@@ -853,6 +913,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 input high-frequency bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "VBUS_PROT", "2" = "GND" }
@@ -863,6 +924,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 enable top; turns on at 1.23 * (1 + 100/46.4) = 3.88 V"
 unit_cost_usd = 0.02
 pins = { "1" = "VBUS_PROT", "2" = "U12_EN" }
@@ -873,6 +935,7 @@ mpn = "CRCW040246K4FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 enable bottom"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_EN", "2" = "GND" }
@@ -883,6 +946,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 FB top; V_OUT = 1.2 * (1 + 100/33.2) = 4.814 V"
 unit_cost_usd = 0.02
 pins = { "1" = "VSYS_4V8", "2" = "U12_FB" }
@@ -893,6 +957,7 @@ mpn = "CRCW040233K2FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 FB bottom"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_FB", "2" = "GND" }
@@ -903,6 +968,7 @@ mpn = "CRCW040251K1FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 switching frequency 391 kHz"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_FSW", "2" = "GND" }
@@ -913,6 +979,7 @@ mpn = "CRCW040256K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 inductor limit 330 kV / 56 k = 5.89 A"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_ILIM", "2" = "GND" }
@@ -923,6 +990,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 R_COMP"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_COMP", "2" = "U12_COMP_RC" }
@@ -933,6 +1001,7 @@ mpn = "GRM155R71H682KA88D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 C_COMP"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_COMP_RC", "2" = "GND" }
@@ -943,6 +1012,7 @@ mpn = "GRM1555C1H391JA01D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 C_HF (390 pF C0G, inside 200-1000 pF compensation window)"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_COMP", "2" = "GND" }
@@ -953,6 +1023,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 cable-drop compensation off"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_CDC", "2" = "GND" }
@@ -963,6 +1034,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 CC flag pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "U12_CC" }
@@ -973,6 +1045,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 power-good pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HUB_VSYS_PG" }
@@ -983,6 +1056,7 @@ mpn = "GRM188R61A106KAALD"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 VCC bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_VCC_5V", "2" = "GND" }
@@ -993,6 +1067,7 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 bootstrap 1"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_BOOT1", "2" = "U12_SW1" }
@@ -1003,6 +1078,7 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 bootstrap 2"
 unit_cost_usd = 0.02
 pins = { "1" = "U12_BOOT2", "2" = "U12_SW2" }
@@ -1013,6 +1089,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 output ceramic"
 unit_cost_usd = 0.2335
 pins = { "1" = "VSYS_4V8", "2" = "GND" }
@@ -1023,6 +1100,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 output ceramic"
 unit_cost_usd = 0.2335
 pins = { "1" = "VSYS_4V8", "2" = "GND" }
@@ -1033,6 +1111,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 output ceramic"
 unit_cost_usd = 0.2335
 pins = { "1" = "VSYS_4V8", "2" = "GND" }
@@ -1043,6 +1122,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "prereg_4v8"
 description = "U12 output ceramic"
 unit_cost_usd = 0.2335
 pins = { "1" = "VSYS_4V8", "2" = "GND" }
@@ -1053,6 +1133,7 @@ mpn = "TPS63802DLAR"
 role = "buck_boost"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "sys_reg_3v3"
 description = "3.3 V system buck-boost"
 unit_cost_usd = 0.9245
 [instances.pins]
@@ -1073,6 +1154,7 @@ mpn = "DFE201612E-R47M=P2"
 role = "inductor"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "sys_reg_3v3"
 description = "U5 0.47 uH power inductor"
 unit_cost_usd = 0.1715
 pins = { "1" = "U5_L1", "2" = "U5_L2" }
@@ -1083,6 +1165,7 @@ mpn = "CRCW040256K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "sys_reg_3v3"
 description = "U5 FB top; V_OUT = 0.5 * (1 + 56.0/10.0) = 3.300 V"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_RAW", "2" = "U5_FB" }
@@ -1093,6 +1176,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "sys_reg_3v3"
 description = "U5 FB bottom"
 unit_cost_usd = 0.02
 pins = { "1" = "U5_FB", "2" = "GND" }
@@ -1103,6 +1187,7 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "sys_reg_3v3"
 description = "U5 input capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VSYS_4V8", "2" = "GND" }
@@ -1113,6 +1198,7 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "sys_reg_3v3"
 description = "U5 output capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_RAW", "2" = "GND" }
@@ -1123,6 +1209,7 @@ mpn = "GRM32ER71H106KA12L"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "sys_reg_3v3"
 description = "U5 output capacitor; brings the bank above 8.2 uF effective"
 unit_cost_usd = 0.2335
 pins = { "1" = "VDD_3V3_RAW", "2" = "GND" }
@@ -1133,6 +1220,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "sys_reg_3v3"
 description = "U5 power-good pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HUB_3V3_PG" }
@@ -1143,6 +1231,7 @@ mpn = "WSKW06122L000FEA"
 role = "shunt"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "power_monitor"
 description = "2 mOhm system current shunt"
 unit_cost_usd = 1.1556
 [instances.pins]
@@ -1157,6 +1246,7 @@ mpn = "INA232BIDDFR"
 role = "sensor"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "power_monitor"
 description = "3.3 V power monitor, address 0x48"
 unit_cost_usd = 1.3834
 [instances.pins]
@@ -1175,6 +1265,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "power_monitor"
 description = "U9 VS bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "GND" }
@@ -1185,6 +1276,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "power_monitor"
 description = "U9 alert open-drain pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HUB_INA_ALERT_N" }
@@ -1195,6 +1287,7 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "sys_reg_3v3"
 description = "3.3 V system bulk"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_SYS", "2" = "GND" }
@@ -1205,6 +1298,7 @@ mpn = "TPS7A2018PDBVR"
 role = "ldo"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "aon_ldo_1v8"
 description = "1.8 V always-on LDO"
 unit_cost_usd = 0.259
 nc_pins = ["4"]
@@ -1220,6 +1314,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "aon_ldo_1v8"
 description = "U6 input bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_SYS", "2" = "GND" }
@@ -1230,6 +1325,7 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "power_regs"
+block = "aon_ldo_1v8"
 description = "U6 output capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "GND" }
@@ -1240,6 +1336,7 @@ mpn = "STM32U575RIT6"
 role = "embedded_controller"
 domain = "dom_ec"
 sheet = "controller"
+block = "mcu_core"
 description = "Hub controller, LQFP64"
 unit_cost_usd = 6.9
 nc_pins = [
@@ -1290,6 +1387,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "controller"
+block = "mcu_core"
 description = "U7 VBAT bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "GND" }
@@ -1300,6 +1398,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "controller"
+block = "mcu_core"
 description = "U7 VDDA bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "GND" }
@@ -1310,6 +1409,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "controller"
+block = "mcu_core"
 description = "U7 VDD pin 19 bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "GND" }
@@ -1320,6 +1420,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "controller"
+block = "mcu_core"
 description = "U7 VDD pin 32 bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "GND" }
@@ -1330,6 +1431,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "controller"
+block = "mcu_core"
 description = "U7 VDD pin 64 bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "GND" }
@@ -1340,6 +1442,7 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "controller"
+block = "mcu_core"
 description = "U7 VDD bulk"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "GND" }
@@ -1350,6 +1453,7 @@ mpn = "GRM155R61A475MEAAD"
 role = "passive"
 domain = "dom_ec"
 sheet = "controller"
+block = "mcu_core"
 description = "U7 VCAP single 4.7 uF decoupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U7_VCAP", "2" = "GND" }
@@ -1360,6 +1464,7 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "controller"
+block = "mcu_core"
 description = "U7 VCAP high-frequency bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "U7_VCAP", "2" = "GND" }
@@ -1370,6 +1475,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "controller"
+block = "mcu_core"
 description = "Boot from flash"
 unit_cost_usd = 0.02
 pins = { "1" = "HUB_BOOT0", "2" = "GND" }
@@ -1380,6 +1486,7 @@ mpn = "TPS22918DBVR"
 role = "load_switch"
 domain = "dom_ec"
 sheet = "controller"
+block = "usb_phy_pwr"
 description = "VDDUSB switch; VDDUSB rises only after VDD is valid"
 unit_cost_usd = 0.3511
 props = { leakage_ua = 1.0 }
@@ -1397,6 +1504,7 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "controller"
+block = "usb_phy_pwr"
 description = "U14 rise-time control"
 unit_cost_usd = 0.02
 pins = { "1" = "U14_CT", "2" = "GND" }
@@ -1407,6 +1515,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "controller"
+block = "usb_phy_pwr"
 description = "U7 VDDUSB bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_USB_3V3", "2" = "GND" }
@@ -1417,6 +1526,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "controller"
+block = "usb_phy_pwr"
 description = "U14 input bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_SYS", "2" = "GND" }
@@ -1427,6 +1537,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "controller"
+block = "usb_phy_pwr"
 description = "VDDUSB off by default"
 unit_cost_usd = 0.02
 pins = { "1" = "HUB_USB_PHY_EN", "2" = "GND" }
@@ -1437,6 +1548,7 @@ mpn = "TPS3808G18DBVR"
 role = "supervisor"
 domain = "dom_ec"
 sheet = "controller"
+block = "reset_sup"
 description = "1.8 V reset supervisor"
 unit_cost_usd = 0.5196
 [instances.pins]
@@ -1453,6 +1565,7 @@ mpn = "GRM155R71H103KA88D"
 role = "passive"
 domain = "dom_ec"
 sheet = "controller"
+block = "reset_sup"
 description = "U8 reset delay"
 unit_cost_usd = 0.02
 pins = { "1" = "U8_CT", "2" = "GND" }
@@ -1463,6 +1576,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "controller"
+block = "reset_sup"
 description = "U8 VDD bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "GND" }
@@ -1473,6 +1587,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "controller"
+block = "reset_sup"
 description = "U8 manual reset inactive"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "U8_MR_N" }
@@ -1483,6 +1598,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "controller"
+block = "reset_sup"
 description = "Reset pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HUB_NRST" }
@@ -1493,6 +1609,7 @@ mpn = "20021221-00010C4LF"
 role = "connector"
 domain = "dom_debug"
 sheet = "controller"
+block = "debug_ports"
 description = "SWD header; not fitted in production"
 unit_cost_usd = 1.1048
 nc_pins = ["7", "8"]
@@ -1512,6 +1629,7 @@ mpn = "PZ254V-11-04P"
 role = "connector"
 domain = "dom_debug"
 sheet = "controller"
+block = "debug_ports"
 description = "1.8 V service UART"
 unit_cost_usd = 0.0274
 [instances.pins]
@@ -1526,6 +1644,7 @@ mpn = "PZ254V-11-04P"
 role = "connector"
 domain = "dom_ec"
 sheet = "controller"
+block = "debug_ports"
 description = "1.8 V host I2C port; hub is target 0x38"
 unit_cost_usd = 0.0274
 [instances.pins]
@@ -1540,6 +1659,7 @@ mpn = "CRCW04024K70FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "controller"
+block = "mcu_core"
 description = "I2C1 SCL pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HUB_I2C1_SCL" }
@@ -1550,6 +1670,7 @@ mpn = "CRCW04024K70FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "controller"
+block = "mcu_core"
 description = "I2C1 SDA pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HUB_I2C1_SDA" }
@@ -1560,6 +1681,7 @@ mpn = "CRCW04024K70FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "controller"
+block = "debug_ports"
 description = "I2C3 SCL pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HUB_I2C3_SCL" }
@@ -1570,6 +1692,7 @@ mpn = "CRCW04024K70FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "controller"
+block = "debug_ports"
 description = "I2C3 SDA pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HUB_I2C3_SDA" }
@@ -1580,6 +1703,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "sensor_io"
+block = "sensor_port"
 description = "10 kOhm pull-down holding sensor port off in controller reset and beating U11 internal EN pull-up"
 unit_cost_usd = 0.02
 pins = { "1" = "HUB_SENSOR_PWR_EN", "2" = "GND" }
@@ -1590,6 +1714,7 @@ mpn = "TPS22918DBVR"
 role = "load_switch"
 domain = "dom_ec"
 sheet = "sensor_io"
+block = "sensor_port"
 description = "Sensor port load switch, enabled by firmware"
 unit_cost_usd = 0.3511
 props = { leakage_ua = 1.0 }
@@ -1607,6 +1732,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "sensor_io"
+block = "sensor_port"
 description = "U10 input bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_SYS", "2" = "GND" }
@@ -1617,6 +1743,7 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "sensor_io"
+block = "sensor_port"
 description = "U10 rise-time control"
 unit_cost_usd = 0.02
 pins = { "1" = "U10_CT", "2" = "GND" }
@@ -1627,6 +1754,7 @@ mpn = "GRM188R61A106KAALD"
 role = "decoupling_cap"
 domain = "dom_sensor"
 sheet = "sensor_io"
+block = "sensor_port"
 description = "Sensor port bulk"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_SENS", "2" = "GND" }
@@ -1637,6 +1765,7 @@ mpn = "TCA9803DGKR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "sensor_io"
+block = "sensor_port"
 description = "I_off I2C isolator; the B side has internal current sources, so no external pull-ups"
 unit_cost_usd = 1.0163
 props = { leakage_ua = 5.0 }
@@ -1656,6 +1785,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "sensor_io"
+block = "sensor_port"
 description = "U11 VCCA bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "GND" }
@@ -1666,6 +1796,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_sensor"
 sheet = "sensor_io"
+block = "sensor_port"
 description = "U11 VCCB bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_SENS", "2" = "GND" }
@@ -1676,6 +1807,7 @@ mpn = "PZ254V-11-04P"
 role = "connector"
 domain = "dom_sensor"
 sheet = "sensor_io"
+block = "sensor_port"
 description = "Isolated sensor port"
 unit_cost_usd = 0.0274
 [instances.pins]

@@ -1,5 +1,7 @@
 schema_version = "0.1.0"
 design_id = "openphone-pocket-evt1"
+title = "OpenPhone Pocket EVT1"
+summary = "Pocket-sized 10-layer 2+6+2 HDI smartphone envelope (74 x 154 x 11.00 mm nominal) combining RK3588S, TROPIC01, STM32U585, Sub-6 5G LGA modem, 4,636 mAh battery cavity, and a watertight 3D CNC aluminum enclosure."
 revision = "evt1-g0"
 gate_id = "G0"
 trust_scope = "FULL_SUB6_5G_CHIP_DOWN_TARGET"
@@ -8,6 +10,25 @@ mode = "envelope"
 catalog_dir = "../../catalog"
 fw_header_prefix = "EC"
 includes = []
+
+[brief]
+purpose = "Freeze the mechanical envelope, Z-stackup tolerances, thermal dissipation limits, battery swelling allowance, RF keepouts, and openness targets for a pocketable chip-down Sub-6 5G OpenPhone."
+target_users = "Mechanical/industrial designers, RF/antenna engineers, thermal engineers, and system architects planning Track C chip-down HDI layout."
+key_capabilities = [
+  "74.0 x 154.0 x 11.00 mm nominal envelope (11.45 mm worst-case against 11.50 mm ceiling) with watertight sculta CNC 6061-T6 midframe",
+  "10-layer 2+6+2 HDI mainboard (0.90 mm) paired with a lower USB-C, audio, and antenna sub-PCB",
+  "4,636 mAh Li-Po battery cavity with 0.60 mm thermal break and 19.5% free swell headroom (>= 10% requirement)",
+  "Full Sub-6 5G 4x4 MIMO antenna slit layout covering n71 (617-652 MHz), n77/n78 (3300-4200 MHz), and GNSS L1 (1575.42 MHz)",
+  "Five physical left-edge kill-switch actuators mapped to cellular, Wi-Fi, microphone, camera, and GNSS power domains",
+  "Sustained thermal budget <= 3.2 W targeting <= 43 °C skin temperature with production-locked debug policy",
+]
+architecture_overview = "This is an envelope design rather than a pin-level netlist. It pairs a declarative TOML budget, stackup, thermal model, RF chain spec, and 3D keepout contract with a parametric sculta enclosure model so mechanical fit, clearances (>= 0.15 mm), battery swell, and skin/junction temperatures are verified together before schematic capture."
+verification_scope = "G0 verifies the mechanical envelope, RSS/worst-case Z-stackup, 1D multilayer thermal limits, RF band/harmonic/SAR targets, battery safety policy, trust domains, openness ceilings, and watertight 3D sculta enclosure geometry with deterministic clearances and keepout parity."
+non_goals = [
+  "Pin-level PCB netlist or A3 schematic pages (deferred to chip-down Track C after Track B clears G4)",
+  "Funding or placing purchase orders (currently an unfunded target option)",
+  "Physical VNA, chamber SAR, or thermocouple soak measurements (G3/G5/G6)",
+]
 
 [[domains]]
 id = "dom_ap"
@@ -115,6 +136,8 @@ refdes = "U1"
 mpn = "RK3588S"
 role = "application_processor"
 domain = "dom_ap"
+block = "compute_core"
+description = "Main application processor SoC (chip-down target inside top EMI shield can)"
 unit_cost_usd = 65.0
 props = { openness_tier = "O1" }
 
@@ -123,6 +146,8 @@ refdes = "U2"
 mpn = "TROPIC01"
 role = "root_of_trust"
 domain = "dom_rot"
+block = "rot_ec"
+description = "Open-source hardware root-of-trust secure element (O0)"
 unit_cost_usd = 9.0
 props = { openness_tier = "O0" }
 
@@ -131,6 +156,8 @@ refdes = "U3"
 mpn = "STM32U585VIT6"
 role = "embedded_controller"
 domain = "dom_ec"
+block = "rot_ec"
+description = "Always-on embedded controller for power, kill switches, and verified boot"
 unit_cost_usd = 7.8
 props = { openness_tier = "O1" }
 
@@ -139,6 +166,8 @@ refdes = "U4"
 mpn = "RG520N-NA"
 role = "modem"
 domain = "dom_baseband"
+block = "sub6_modem"
+description = "Full Sub-6 5G LGA cellular modem module (41 x 44 x 2.75 mm; FE990A alternate)"
 unit_cost_usd = 310.0
 props = { openness_tier = "O2", non_quectel_alternate = "FE990A", form_factor = "lga", package_mm = "41.0x44.0x2.75" }
 

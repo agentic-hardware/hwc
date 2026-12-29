@@ -226,6 +226,10 @@ impl LoadedDesign {
         self.device_models.get(&inst.mpn)
     }
 
+    pub fn part_for<'a>(&'a self, inst: &Instance) -> Option<&'a PartRecord> {
+        self.parts_by_mpn.get(&inst.mpn)
+    }
+
     pub fn mcu_catalog_for<'a>(&'a self, mpn: &str) -> Option<&'a McuCatalog> {
         self.mcu_catalogs.get(mpn)
     }

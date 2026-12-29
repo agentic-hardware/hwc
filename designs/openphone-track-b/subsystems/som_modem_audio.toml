@@ -6,6 +6,8 @@ mpn = "GRM155R71C224KA12D"
 role = "ac_coupling_cap"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "modem_usb_iso"
+description = "Modem USB3 RX+ AC-coupling capacitor (220 nF)"
 unit_cost_usd = 0.02
 pins = { "1" = "BB_USB3_RXP_C", "2" = "BB_USB3_RXP" }
 
@@ -15,6 +17,8 @@ mpn = "GRM155R71C224KA12D"
 role = "ac_coupling_cap"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "modem_usb_iso"
+description = "Modem USB3 RX- AC-coupling capacitor (220 nF)"
 unit_cost_usd = 0.02
 pins = { "1" = "BB_USB3_RXN_C", "2" = "BB_USB3_RXN" }
 
@@ -24,6 +28,8 @@ mpn = "GRM155R71C224KA12D"
 role = "ac_coupling_cap"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "modem_usb_iso"
+description = "AP USB3 RX+ AC-coupling capacitor (220 nF)"
 unit_cost_usd = 0.02
 pins = { "1" = "AP_USB3_RXP_C", "2" = "AP_USB3_RXP" }
 
@@ -33,6 +39,8 @@ mpn = "GRM155R71C224KA12D"
 role = "ac_coupling_cap"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "modem_usb_iso"
+description = "AP USB3 RX- AC-coupling capacitor (220 nF)"
 unit_cost_usd = 0.02
 pins = { "1" = "AP_USB3_RXN_C", "2" = "AP_USB3_RXN" }
 
@@ -42,6 +50,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_wifi"
+description = "U72 Wi-Fi load-switch rise-time slew capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U72_CT", "2" = "GND" }
 
@@ -51,6 +61,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cam"
+description = "U73 camera load-switch rise-time slew capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U73_CT", "2" = "GND" }
 
@@ -60,6 +72,8 @@ mpn = "GRM155R71H104KE14D"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_gnss"
+description = "U74 GNSS load-switch rise-time slew capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "U74_CT", "2" = "GND" }
 
@@ -69,6 +83,8 @@ mpn = "GRM188R61A106KAALD"
 role = "passive"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "ES8316 charge-pump negative rail bypass capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "AUD_CP_NEG", "2" = "GND" }
 
@@ -78,6 +94,8 @@ mpn = "GRM188R61A106KAALD"
 role = "passive"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "ES8316 charge-pump flying capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "AUD_CPTOP", "2" = "AUD_CPBOT" }
 
@@ -87,6 +105,8 @@ mpn = "GRM188R61A106KAALD"
 role = "passive"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "ES8316 DAC voltage reference bypass capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "AUD_DACVREF", "2" = "GND" }
 
@@ -96,6 +116,8 @@ mpn = "GRM188R61A106KAALD"
 role = "passive"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "ES8316 ADC voltage reference bypass capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "AUD_ADCVREF", "2" = "GND" }
 
@@ -105,6 +127,8 @@ mpn = "GRM188R61A106KAALD"
 role = "passive"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "ES8316 analog mid-rail VMID bypass capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "AUD_VMID", "2" = "GND" }
 
@@ -114,6 +138,7 @@ mpn = "GRM155R71H104KE14D"
 role = "decoupling_cap"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "modem_usb_iso"
 description = "U47/U95 VCC bypass"
 unit_cost_usd = 0.02
 pins = { "1" = "VDD_3V3_AON", "2" = "GND" }
@@ -124,6 +149,8 @@ mpn = "GRM155R71H104KE14D"
 role = "ac_coupling_cap"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "Microphone AC-coupling capacitor into ES8316 input"
 unit_cost_usd = 0.02
 pins = { "1" = "MIC_BIAS_SW", "2" = "AUD_MIC_IN" }
 
@@ -133,6 +160,8 @@ mpn = "GRM155R71H104KE14D"
 role = "ac_coupling_cap"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "Speaker driver AC-coupling capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "HP_OUT_L", "2" = "SPK_BIAS_IN" }
 
@@ -142,6 +171,8 @@ mpn = "GRM188R61A106KAALD"
 role = "ac_coupling_cap"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "Speaker output DC-blocking capacitor"
 unit_cost_usd = 0.02
 pins = { "1" = "SPK_OUT_AC", "2" = "SPK_OUT_P" }
 
@@ -151,6 +182,8 @@ mpn = "TPD1E10B06DPYR"
 role = "esd_diode"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "Headphone left-channel ESD protection diode"
 unit_cost_usd = 0.042
 props = { bidirectional = true, protected_nets = ["HP_OUT_L"] }
 pins = { "1" = "HP_OUT_L", "2" = "GND" }
@@ -161,6 +194,8 @@ mpn = "TPD1E10B06DPYR"
 role = "esd_diode"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "Headphone right-channel ESD protection diode"
 unit_cost_usd = 0.042
 props = { bidirectional = true, protected_nets = ["HP_OUT_R"] }
 pins = { "1" = "HP_OUT_R", "2" = "GND" }
@@ -171,6 +206,8 @@ mpn = "DF40HC(3.0)-100DS-0.4V(51)"
 role = "som_connector"
 domain = "dom_ap"
 sheet = "som_modem_audio"
+block = "som_connectors"
+description = "Radxa CM5 compute-module board-to-board connector (100-pin)"
 truth_file = "df40hc-3.0-100ds-u13a.component-truth.json"
 unit_cost_usd = 1.5457
 nc_pins = [
@@ -245,6 +282,8 @@ mpn = "DF40HC(3.0)-100DS-0.4V(51)"
 role = "som_connector"
 domain = "dom_ap"
 sheet = "som_modem_audio"
+block = "som_connectors"
+description = "Radxa CM5 compute-module board-to-board connector (USB/display)"
 truth_file = "df40hc-3.0-100ds-u13b.component-truth.json"
 unit_cost_usd = 1.5457
 nc_pins = [
@@ -295,6 +334,8 @@ mpn = "DF40HC(3.0)-100DS-0.4V(51)"
 role = "som_connector"
 domain = "dom_ap"
 sheet = "som_modem_audio"
+block = "som_connectors"
+description = "Radxa CM5 compute-module board-to-board connector (I/O/boot)"
 truth_file = "df40hc-3.0-100ds-j1.component-truth.json"
 unit_cost_usd = 1.5457
 nc_pins = [
@@ -347,6 +388,8 @@ mpn = "SMN-303"
 role = "connector"
 domain = "dom_baseband"
 sheet = "som_modem_audio"
+block = "modem_sim"
+description = "Nano-SIM card receptacle connected to M.2 modem UIM1"
 unit_cost_usd = 0.4328
 nc_pins = ["C6"]
 [instances.pins]
@@ -365,6 +408,8 @@ mpn = "PJ-327C-4A"
 role = "connector"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "3.5 mm TRRS headphone jack with insertion detect"
 unit_cost_usd = 0.184
 [instances.pins]
 "3" = "HP_OUT_L"
@@ -378,6 +423,8 @@ mpn = "B2B-PH-K-S(LF)(SN)"
 role = "connector"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "Internal speaker 2-pin connector"
 unit_cost_usd = 0.0356
 pins = { "1" = "SPK_OUT_P", "2" = "GND" }
 
@@ -387,6 +434,8 @@ mpn = "B2B-PH-K-S(LF)(SN)"
 role = "connector"
 domain = "dom_mic"
 sheet = "som_modem_audio"
+block = "kill_switch_mic"
+description = "Isolated microphone module 2-pin connector"
 unit_cost_usd = 0.0356
 pins = { "1" = "MIC_BIAS_SW", "2" = "GND" }
 
@@ -396,6 +445,8 @@ mpn = "PM254-1-08-Z-8.5"
 role = "connector"
 domain = "dom_wifi"
 sheet = "som_modem_audio"
+block = "kill_switch_wifi"
+description = "Switched Wi-Fi/BT module header behind kill switch SW2"
 unit_cost_usd = 0.1715
 nc_pins = ["7", "8"]
 [instances.pins]
@@ -412,6 +463,8 @@ mpn = "PM254-1-08-Z-8.5"
 role = "connector"
 domain = "dom_cam"
 sheet = "som_modem_audio"
+block = "kill_switch_cam"
+description = "Switched camera module header behind kill switch SW4"
 unit_cost_usd = 0.1715
 [instances.pins]
 "1" = "VDD_CAM_3V3"
@@ -429,6 +482,8 @@ mpn = "PM254-1-08-Z-8.5"
 role = "connector"
 domain = "dom_gnss"
 sheet = "som_modem_audio"
+block = "kill_switch_gnss"
+description = "Switched GNSS LNA/module header behind kill switch SW5"
 unit_cost_usd = 0.1715
 nc_pins = ["4", "5", "6", "7", "8"]
 pins = { "1" = "VDD_GNSS_3V3", "2" = "GND", "3" = "GNSS_LNA_EN_ISO" }
@@ -439,6 +494,8 @@ mpn = "DMG1012T-7"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "boot_interlock"
+description = "Open-drain driver translating EC AP_PWRON_L to VSYS domain"
 unit_cost_usd = 0.1015
 pins = { "1" = "EC_AP_PWRON_L", "2" = "GND", "3" = "AP_PWRON_L_OD" }
 
@@ -448,6 +505,8 @@ mpn = "DMG1012T-7"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_wifi"
+description = "Low-side driver for Wi-Fi kill-switch status indicator"
 unit_cost_usd = 0.1015
 pins = { "1" = "SW2_WIFI_EN", "2" = "GND", "3" = "LED_WIFI_N" }
 
@@ -457,6 +516,8 @@ mpn = "DMG1012T-7"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cam"
+description = "Low-side driver for camera kill-switch status indicator"
 unit_cost_usd = 0.1015
 pins = { "1" = "SW4_CAM_EN", "2" = "GND", "3" = "LED_CAM_N" }
 
@@ -466,6 +527,8 @@ mpn = "DMG1012T-7"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "boot_interlock"
+description = "Open-drain driver translating EC_AP_INT_N to VCC_1V8_S0"
 unit_cost_usd = 0.1015
 pins = { "1" = "EC_AP_INT_N", "2" = "GND", "3" = "AP_INT_N_OD" }
 
@@ -475,6 +538,7 @@ mpn = "DMG1012T-7"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "modem_usb_iso"
 description = "Drives U95 OE_N low only while BB_PWR_GOOD_SW is high"
 unit_cost_usd = 0.1015
 pins = { "1" = "BB_PWR_GOOD_SW", "2" = "GND", "3" = "BB_USB2_OE_N" }
@@ -485,6 +549,7 @@ mpn = "DMG1012T-7"
 role = "power_switch"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "modem_usb_iso"
 description = "Drives U47 OEn low only while BB_PWR_GOOD_SW is high"
 unit_cost_usd = 0.1015
 pins = { "1" = "BB_PWR_GOOD_SW", "2" = "GND", "3" = "BB_USB3_OE_N" }
@@ -495,6 +560,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cell"
 description = "10 kOhm pull-down holding SW1 pole low during break-before-make travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW1_MODEM_EN", "2" = "GND" }
@@ -505,6 +571,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "modem_usb_iso"
 description = "U47 OEn pull-up: USB3 open by default"
 unit_cost_usd = 0.02
 pins = { "1" = "BB_USB3_OE_N", "2" = "VDD_3V3_AON" }
@@ -515,6 +582,8 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ap"
 sheet = "som_modem_audio"
+block = "som_connectors"
+description = "Unused CM5 HDMI 5 V input pull-down termination"
 unit_cost_usd = 0.02
 pins = { "1" = "HDMI_5V_UNUSED", "2" = "GND" }
 
@@ -524,6 +593,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ap"
 sheet = "som_modem_audio"
+block = "boot_nor"
+description = "AP-side boot NOR chip-select pull-up to VCC_1V8_S0"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_1V8_S0", "2" = "AP_NOR_CS_N" }
 
@@ -533,6 +604,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ap"
 sheet = "som_modem_audio"
+block = "boot_nor"
+description = "AP-side boot NOR clock pull-down termination"
 unit_cost_usd = 0.02
 pins = { "1" = "AP_NOR_CLK", "2" = "GND" }
 
@@ -542,6 +615,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ap"
 sheet = "som_modem_audio"
+block = "boot_nor"
+description = "AP-side boot NOR MOSI/DI pull-down termination"
 unit_cost_usd = 0.02
 pins = { "1" = "AP_NOR_DI", "2" = "GND" }
 
@@ -551,6 +626,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cell"
 description = "100 kOhm MCU sense resistor: <= 0.164 V at SW1 pole even if GPIO drives high mid-travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW1_MODEM_EN", "2" = "EC_KILL_SW_CELL" }
@@ -561,6 +637,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "rot_core"
+description = "EC-side RoT GPO interrupt pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "ROT_INT_GPO_1V8" }
 
@@ -570,6 +648,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "ES8316 MICBIAS reference load resistor to ground"
 unit_cost_usd = 0.02
 pins = { "1" = "AUD_MICBIAS", "2" = "GND" }
 
@@ -579,6 +659,8 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "Headphone jack detect switch pull-up to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "HP_DET_SW" }
 
@@ -588,6 +670,8 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "modem_usb_iso"
+description = "Pull-up holding U95 modem USB2 isolator open by default"
 unit_cost_usd = 0.02
 pins = { "1" = "BB_USB2_OE_N", "2" = "VDD_3V3_AON" }
 
@@ -597,6 +681,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_mic"
 sheet = "som_modem_audio"
+block = "kill_switch_mic"
+description = "Pull-down holding microphone bias enable low when SW3 cuts power"
 unit_cost_usd = 0.02
 pins = { "1" = "MIC_BIAS_EN_ISO", "2" = "GND" }
 
@@ -606,6 +692,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "Audio codec I2C SCL pull-up to VCC_1V8_AUD"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_1V8_AUD", "2" = "AUD_I2C_SCL" }
 
@@ -615,6 +703,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "Audio codec I2C SDA pull-up to VCC_1V8_AUD"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_1V8_AUD", "2" = "AUD_I2C_SDA" }
 
@@ -624,6 +714,8 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "kill_switch_mic"
+description = "Pull-down discharging SW3 microphone enable node when open"
 unit_cost_usd = 0.02
 pins = { "1" = "SW3_MIC_3V3", "2" = "GND" }
 
@@ -633,6 +725,8 @@ mpn = "CRCW04024K70FKED"
 role = "passive"
 domain = "dom_ap"
 sheet = "som_modem_audio"
+block = "kill_switch_cam"
+description = "AP-side camera I2C SCL pull-up to VCC_1V8_S0"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_1V8_S0", "2" = "AP_CAM_SCL" }
 
@@ -642,6 +736,8 @@ mpn = "CRCW04024K70FKED"
 role = "passive"
 domain = "dom_ap"
 sheet = "som_modem_audio"
+block = "kill_switch_cam"
+description = "AP-side camera I2C SDA pull-up to VCC_1V8_S0"
 unit_cost_usd = 0.02
 pins = { "1" = "VCC_1V8_S0", "2" = "AP_CAM_SDA" }
 
@@ -651,6 +747,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_wifi"
 description = "10 kOhm pull-down holding SW2 pole low during break-before-make travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW2_WIFI_EN", "2" = "GND" }
@@ -661,6 +758,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_wifi"
 description = "100 kOhm MCU sense resistor: <= 0.16 V at SW2 pole even if GPIO drives high mid-travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW2_WIFI_EN", "2" = "EC_KILL_SW_WIFI" }
@@ -671,6 +769,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cam"
 description = "10 kOhm so the SW4 pole beats the 150 kOhm pull-up inside U98.EN (0.11 V) during break-before-make travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW4_CAM_EN", "2" = "GND" }
@@ -681,6 +780,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cam"
 description = "100 kOhm MCU sense resistor: <= 0.26 V at SW4 pole even if GPIO drives high mid-travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW4_CAM_EN", "2" = "EC_KILL_SW_CAM" }
@@ -691,6 +791,7 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_gnss"
 description = "10 kOhm pull-down holding SW5 pole low during break-before-make travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW5_GNSS_EN", "2" = "GND" }
@@ -701,6 +802,7 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_gnss"
 description = "100 kOhm MCU sense resistor: <= 0.16 V at SW5 pole even if GPIO drives high mid-travel"
 unit_cost_usd = 0.02
 pins = { "1" = "SW5_GNSS_EN", "2" = "EC_KILL_SW_GNSS" }
@@ -711,6 +813,8 @@ mpn = "CRCW04022K20FKED"
 role = "passive"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "kill_switch_mic"
+description = "2.2 kΩ microphone bias current-limiting resistor"
 unit_cost_usd = 0.02
 pins = { "1" = "AUD_MICBIAS", "2" = "MIC_BIAS_R" }
 
@@ -720,6 +824,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_wifi"
+description = "Wi-Fi status LED pull-up resistor to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "LED_WIFI_N" }
 
@@ -729,6 +835,8 @@ mpn = "CRCW040210K0FKED"
 role = "passive"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cam"
+description = "Camera status LED pull-up resistor to 1V8_AON"
 unit_cost_usd = 0.02
 pins = { "1" = "1V8_AON", "2" = "LED_CAM_N" }
 
@@ -738,6 +846,8 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "Speaker amplifier mid-rail VMID bias resistor"
 unit_cost_usd = 0.02
 pins = { "1" = "AUD_VMID", "2" = "SPK_BIAS_IN" }
 
@@ -747,6 +857,8 @@ mpn = "CRCW0402100KFKED"
 role = "passive"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "Speaker output DC bleed resistor to ground"
 unit_cost_usd = 0.02
 pins = { "1" = "SPK_OUT_P", "2" = "GND" }
 
@@ -756,6 +868,8 @@ mpn = "PCM12SMTR"
 role = "kill_switch_act"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cell"
+description = "Physical SPDT slide kill switch cutting cellular baseband domain"
 unit_cost_usd = 1.0589
 [instances.pins]
 "1" = "GND"
@@ -772,6 +886,8 @@ mpn = "PCM12SMTR"
 role = "kill_switch_act"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_wifi"
+description = "Physical SPDT slide kill switch cutting Wi-Fi/BT domain"
 unit_cost_usd = 1.0589
 [instances.pins]
 "1" = "GND"
@@ -788,6 +904,8 @@ mpn = "PCM12SMTR"
 role = "kill_switch_act"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_mic"
+description = "Physical SPDT slide kill switch cutting microphone domain"
 unit_cost_usd = 1.0589
 [instances.pins]
 "1" = "GND"
@@ -804,6 +922,8 @@ mpn = "PCM12SMTR"
 role = "kill_switch_act"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cam"
+description = "Physical SPDT slide kill switch cutting camera domain"
 unit_cost_usd = 1.0589
 [instances.pins]
 "1" = "GND"
@@ -820,6 +940,8 @@ mpn = "PCM12SMTR"
 role = "kill_switch_act"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_gnss"
+description = "Physical SPDT slide kill switch cutting GNSS domain"
 unit_cost_usd = 1.0589
 [instances.pins]
 "1" = "GND"
@@ -836,6 +958,8 @@ mpn = "AS0BC21-S30BB-7H"
 role = "modem"
 domain = "dom_baseband"
 sheet = "som_modem_audio"
+block = "modem_core"
+description = "M.2 3052 Key-B socket for USB-only Full Sub-6 5G modem"
 unit_cost_usd = 0.4039
 props = { dpr_default_reduced = true, non_quectel_alternate = "FE990A" }
 nc_pins = [
@@ -886,6 +1010,8 @@ mpn = "ES8316"
 role = "audio_codec"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "ES8316 low-power stereo audio codec"
 unit_cost_usd = 0.9147
 nc_pins = ["10", "11", "12", "27", "28", "29"]
 [instances.pins]
@@ -923,6 +1049,8 @@ mpn = "TS5A3159ADBVR"
 role = "analog_switch"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "kill_switch_mic"
+description = "Analog switch disconnecting microphone bias when SW3 is off"
 unit_cost_usd = 0.6967
 props = { leakage_ua = 1.0 }
 [instances.pins]
@@ -939,6 +1067,8 @@ mpn = "TCA9803DGKR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "ec_core"
+description = "I_off I2C isolator gating AP-to-EC host I2C3 bus"
 unit_cost_usd = 1.0163
 props = { leakage_ua = 5.0 }
 [instances.pins]
@@ -957,6 +1087,8 @@ mpn = "SN74AXC4T774PWR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_wifi"
+description = "4-bit I_off level shifter isolating Wi-Fi/BT control signals"
 unit_cost_usd = 1.0212
 props = { leakage_ua = 4.0, channel_dirs = ["A->B", "A->B", "B->A", "A->B"] }
 [instances.pins]
@@ -983,6 +1115,8 @@ mpn = "SN74AXC4T774PWR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cam"
+description = "4-bit I_off level shifter isolating camera control signals"
 unit_cost_usd = 1.0212
 props = { leakage_ua = 4.0, channel_dirs = ["A->B", "A->B", "A->B", "A->B"] }
 [instances.pins]
@@ -1009,6 +1143,8 @@ mpn = "TS5A3159ADBVR"
 role = "analog_switch"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "Analog mux switching speaker path between AC signal and VMID"
 unit_cost_usd = 0.6967
 props = { leakage_ua = 1.0 }
 [instances.pins]
@@ -1025,6 +1161,7 @@ mpn = "TMUXHS4212IRKSR"
 role = "isolation_switch"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "modem_usb_iso"
 description = "USB3 SuperSpeed kill-switch isolator; port A (SoM) to port B (modem), port C unused"
 unit_cost_usd = 1.1835
 props = { leakage_ua = 5.0 }
@@ -1054,6 +1191,8 @@ mpn = "SN74LVC1G08DBVR"
 role = "logic_and"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "ec_core"
+description = "AND gate enabling AP-EC I2C isolator only when AP S0 is up"
 unit_cost_usd = 0.0451
 [instances.pins]
 "1" = "EC_AP_S0_PWR_GOOD"
@@ -1068,6 +1207,8 @@ mpn = "TPS22918DBVR"
 role = "load_switch"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_wifi"
+description = "Wi-Fi 3.3 V load switch controlled by physical switch SW2"
 unit_cost_usd = 0.3511
 props = { leakage_ua = 2.0 }
 [instances.pins]
@@ -1084,6 +1225,8 @@ mpn = "TPS22918DBVR"
 role = "load_switch"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cam"
+description = "Camera 3.3 V load switch controlled by physical switch SW4"
 unit_cost_usd = 0.3511
 props = { leakage_ua = 2.0 }
 [instances.pins]
@@ -1100,6 +1243,8 @@ mpn = "TPS22918DBVR"
 role = "load_switch"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_gnss"
+description = "GNSS 3.3 V load switch controlled by physical switch SW5"
 unit_cost_usd = 0.3511
 props = { leakage_ua = 2.0 }
 [instances.pins]
@@ -1116,6 +1261,8 @@ mpn = "SN74LVC1T45DBVR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cell"
+description = "I_off shifter isolating modem DPR_N thermal-backoff input"
 unit_cost_usd = 0.0838
 props = { leakage_ua = 4.0 }
 [instances.pins]
@@ -1132,6 +1279,8 @@ mpn = "SN74LVC1T45DBVR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cell"
+description = "I_off shifter isolating modem RI wake output"
 unit_cost_usd = 0.0838
 props = { leakage_ua = 4.0 }
 [instances.pins]
@@ -1148,6 +1297,8 @@ mpn = "SN74LVC1T45DBVR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cell"
+description = "I_off shifter isolating modem W_DISABLE1# RF disable"
 unit_cost_usd = 0.0838
 props = { leakage_ua = 4.0 }
 [instances.pins]
@@ -1164,6 +1315,8 @@ mpn = "SN74LVC1T45DBVR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cell"
+description = "I_off shifter isolating modem W_DISABLE2# kill-switch input"
 unit_cost_usd = 0.0838
 props = { leakage_ua = 4.0 }
 [instances.pins]
@@ -1180,6 +1333,8 @@ mpn = "SN74LVC1T45DBVR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cell"
+description = "I_off shifter isolating modem RESET_N drive"
 unit_cost_usd = 0.0838
 props = { leakage_ua = 4.0 }
 [instances.pins]
@@ -1196,6 +1351,8 @@ mpn = "SN74LVC1T45DBVR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cell"
+description = "I_off shifter isolating modem FULL_CARD_POWER_OFF_N"
 unit_cost_usd = 0.0838
 props = { leakage_ua = 4.0 }
 [instances.pins]
@@ -1212,6 +1369,8 @@ mpn = "SN74LVC1T45DBVR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_gnss"
+description = "I_off shifter isolating GNSS LNA enable"
 unit_cost_usd = 0.0838
 props = { leakage_ua = 4.0 }
 [instances.pins]
@@ -1228,6 +1387,8 @@ mpn = "SN74LVC1T45DBVR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_mic"
+description = "I_off shifter isolating microphone bias enable"
 unit_cost_usd = 0.0838
 props = { leakage_ua = 4.0 }
 [instances.pins]
@@ -1244,6 +1405,8 @@ mpn = "SN74LVC1T45DBVR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "Level shifter translating audio mux select to AVDD_3V3_AUD"
 unit_cost_usd = 0.0838
 props = { leakage_ua = 4.0 }
 [instances.pins]
@@ -1260,6 +1423,8 @@ mpn = "SN74LVC1T45DBVR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "rot_core"
+description = "I_off shifter translating RoT GPO interrupt to 3.3 V domain"
 unit_cost_usd = 0.0838
 props = { leakage_ua = 4.0 }
 [instances.pins]
@@ -1276,6 +1441,8 @@ mpn = "TS3USB221ARSER"
 role = "isolation_switch"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "modem_usb_iso"
+description = "USB 2.0 isolator disconnecting modem D+/D- when SW1 or PG is off"
 unit_cost_usd = 0.2423
 props = { leakage_ua = 1.0 }
 nc_pins = ["3", "4"]
@@ -1295,6 +1462,8 @@ mpn = "SN74LVC1T45DBVR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_mic"
+description = "Level shifter forwarding SW3 mic state to analog switch U19"
 unit_cost_usd = 0.0838
 props = { leakage_ua = 4.0 }
 [instances.pins]
@@ -1311,6 +1480,8 @@ mpn = "TCA9803DGKR"
 role = "i_off_shifter"
 domain = "dom_ec"
 sheet = "som_modem_audio"
+block = "kill_switch_cam"
+description = "I_off I2C isolator disconnecting camera I2C when SW4 is off"
 unit_cost_usd = 1.0163
 props = { leakage_ua = 5.0 }
 [instances.pins]
@@ -1329,6 +1500,8 @@ mpn = "OT252012.288MJBA4SL"
 role = "audio_osc"
 domain = "dom_av"
 sheet = "som_modem_audio"
+block = "audio_codec"
+description = "12.288 MHz MEMS oscillator providing audio codec MCLK"
 unit_cost_usd = 0.4656
 [instances.pins]
 "1" = "EC_OSC_12M288_EN"

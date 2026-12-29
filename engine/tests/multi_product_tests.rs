@@ -226,26 +226,52 @@ fn key((x, y): (f64, f64)) -> (i64, i64) {
 
 type Nets = BTreeMap<String, BTreeSet<(String, String)>>;
 
-/// Rebuild the netlist from what is drawn: pin tip to wire to label.
+/// Rebuild the netlist from what is drawn: Union-Find over wires, labels, and power ports.
 fn drawn_nets(sch: &str, nets: &mut Nets) {
     let root = parse_sexp(sch).unwrap();
-    let wires: BTreeMap<_, _> = root
-        .children("wire")
-        .map(|w| {
-            let pts: Vec<_> = w.child("pts").unwrap().children("xy").collect();
-            let at = |i: usize| key((pts[i].num(1).unwrap(), pts[i].num(2).unwrap()));
-            (at(0), at(1))
-        })
-        .collect();
-    let labels: BTreeMap<_, _> = root
-        .children("global_label")
-        .map(|l| (key(numbers(l, "at")), l.atom(1).unwrap().to_string()))
-        .collect();
+    let mut parent: BTreeMap<(i64, i64), (i64, i64)> = BTreeMap::new();
+    let find = |p: &mut BTreeMap<(i64, i64), (i64, i64)>, mut k: (i64, i64)| -> (i64, i64) {
+        p.entry(k).or_insert(k);
+        while p[&k] != k {
+            let next = p[&k];
+            let grand = *p.entry(next).or_insert(next);
+            p.insert(k, grand);
+            k = grand;
+        }
+        k
+    };
+    let join = |p: &mut BTreeMap<(i64, i64), (i64, i64)>, a: (i64, i64), b: (i64, i64)| {
+        let (ra, rb) = (find(p, a), find(p, b));
+        if ra != rb {
+            p.insert(rb, ra);
+        }
+    };
+    for w in root.children("wire") {
+        let pts: Vec<_> = w
+            .child("pts")
+            .unwrap()
+            .children("xy")
+            .map(|xy| key((xy.num(1).unwrap(), xy.num(2).unwrap())))
+            .collect();
+        for pair in pts.windows(2) {
+            join(&mut parent, pair[0], pair[1]);
+        }
+    }
+    let mut names: BTreeMap<(i64, i64), String> = BTreeMap::new();
+    for kind in ["global_label", "label", "hierarchical_label"] {
+        for l in root.children(kind) {
+            let r = find(&mut parent, key(numbers(l, "at")));
+            names
+                .entry(r)
+                .or_insert_with(|| l.atom(1).unwrap().to_string());
+        }
+    }
     let open: BTreeSet<_> = root
         .children("no_connect")
         .map(|n| key(numbers(n, "at")))
         .collect();
     let lib = root.child("lib_symbols").unwrap();
+    let mut comp_pins: Vec<(String, String, (i64, i64))> = Vec::new();
     for sym in root.children("symbol") {
         let (x, y) = numbers(sym, "at");
         let id = sym.child_atom("lib_id").unwrap();
@@ -254,6 +280,8 @@ fn drawn_nets(sch: &str, nets: &mut Nets) {
             .children("symbol")
             .find(|s| s.atom(1) == Some(id))
             .unwrap();
+        let is_power = def.child("power").is_some();
+        let refdes = sym.property("Reference").unwrap();
         for pin in def
             .children("symbol")
             .filter(|u| u.atom(1).unwrap().ends_with(&unit))
@@ -261,21 +289,27 @@ fn drawn_nets(sch: &str, nets: &mut Nets) {
         {
             let (px, py) = numbers(pin, "at");
             let tip = key((x + px, y - py));
+            if is_power {
+                let r = find(&mut parent, tip);
+                let net = sym.property("Value").unwrap().to_string();
+                names.entry(r).or_insert(net);
+                continue;
+            }
             if open.contains(&tip) {
                 continue;
             }
             let number = pin.child_atom("number").unwrap();
-            let refdes = sym.property("Reference").unwrap();
-            let far = wires
-                .get(&tip)
-                .unwrap_or_else(|| panic!("{refdes}.{number} touches no wire"));
-            let net = labels
-                .get(far)
-                .unwrap_or_else(|| panic!("{refdes}.{number} has no label"));
-            nets.entry(net.clone())
-                .or_default()
-                .insert((refdes.to_string(), number.to_string()));
+            comp_pins.push((refdes.to_string(), number.to_string(), tip));
         }
+    }
+    for (refdes, number, tip) in comp_pins {
+        let r = find(&mut parent, tip);
+        let net = names
+            .get(&r)
+            .unwrap_or_else(|| panic!("{refdes}.{number} has no label or power symbol"));
+        nets.entry(net.clone())
+            .or_default()
+            .insert((refdes, number));
     }
 }
 
