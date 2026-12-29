@@ -157,9 +157,9 @@ pre { margin: 0; padding: 10px 12px; overflow: auto; font-size: 12.5px; line-hei
 .viewer > svg { display: block; width: 100%; height: 100%; user-select: none; }
 .viewer .empty { padding-top: 120px; }
 .sch.has-net [data-net]:not(.hl) { opacity: 0.45; }
-.sch .hl .wire, .sch .hl .pinline { stroke: var(--select); stroke-width: 0.5; }
+.sch .hl .wire, .sch .hl .pinline, .sch .hl .pwrline { stroke: var(--select); stroke-width: 0.5; }
 .sch .hl .flag { stroke: var(--select); stroke-width: 0.35; fill: #DCE6FD; }
-.sch .hl .nettext, .sch .hl .pinname, .sch .hl .pinnum { fill: var(--select); font-weight: 700; }
+.sch .hl .nettext, .sch .hl .pinname, .sch .hl .pinnum, .sch .hl .pwrtext { fill: var(--select); font-weight: 700; }
 .sch .sym:hover .body, .sch .sheet:hover .sheetbox { stroke: var(--select); stroke-width: 0.4; }
 .sch .label:hover .flag { stroke: var(--select); stroke-width: 0.3; }
 .sch .sym.is-selected > .body { stroke: var(--select); stroke-width: 0.7; fill: #EDF2FE; }
@@ -187,6 +187,37 @@ figcaption { color: var(--ink-2); margin-top: 6px; }
 .skeleton { display: grid; gap: 12px; }
 .skeleton i { display: block; height: 14px; border-radius: 3px; background: var(--bar); animation: pulse 1.4s ease-in-out infinite alternate; }
 @keyframes pulse { to { background: var(--line); } }
+
+/* Product summary & brief cards */
+.hero-lead { font-size: 15px; line-height: 1.55; max-width: 78ch; color: var(--ink); margin-top: 6px; }
+.brief-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; margin-top: 16px; }
+.brief-card { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; }
+.brief-card header { display: flex; flex-direction: column; gap: 4px; }
+.brief-card .badges { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; color: var(--ink-2); }
+.brief-card .card-summary { color: var(--ink); line-height: 1.48; }
+.brief-card .card-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; padding-top: 6px; border-top: 1px solid var(--line); }
+.brief-card ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); }
+.brief-card li + li { margin-top: 3px; }
+.brief-card .card-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+.brief-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px 20px; display: grid; gap: 14px; }
+.brief-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px 28px; }
+.brief-panel ul { margin: 6px 0 0; padding-left: 18px; }
+.brief-panel li + li { margin-top: 4px; }
+.brief-panel p { line-height: 1.55; max-width: 78ch; }
+.check-title { font-weight: 600; color: var(--ink); }
+.check-id { display: block; font-size: 12px; color: var(--ink-2); margin-top: 1px; }
+.check-desc { color: var(--ink-2); max-width: 58ch; }
+.toggle-group { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
+.toggle-group button { border: 0; background: var(--surface); padding: 4px 10px; min-height: 30px; cursor: pointer; color: var(--ink-2); }
+.toggle-group button + button { border-left: 1px solid var(--line); }
+.toggle-group button[aria-pressed=true] { background: var(--ink); color: #FFF; font-weight: 600; }
+.seq-node rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.2; rx: 4; }
+.seq-node text { font: 12px var(--mono); fill: var(--ink); }
+.seq-edge { fill: none; stroke: var(--line-strong); stroke-width: 1.2; }
+.model-details { margin-top: 8px; font-size: 12.5px; }
+.model-details summary { cursor: pointer; color: var(--ink-2); }
+.card-box { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 12px 16px; }
+.fix-note { display: block; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
 
 /* The links of an exported site need a second row before the plain top bar does. */
 @media (max-width: 1440px) {

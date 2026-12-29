@@ -24,6 +24,7 @@ from evaluate import (  # noqa: E402
     BUILD, CATALOG, DESIGNS, HWC, MCAD_ASSETS, MCAD_DIR, POCKET, ROOT, ViewerError, contained, ensure_emitted, ensure_mcad,
     evaluate, expected_bundle_files, gate_clean, is_stale, load_manifest, mcad_payload, read_json, read_toml, run,
     signature, tracked_design_files, tracked_spice_decks)
+from helpers import build_bom_grouped, describe_check, load_check_docs, load_parts, natural_key, part_metadata  # noqa: E402
 from kicad_svg import extract_sheet_index, render_svg  # noqa: E402
 
 STATIC = ROOT / "viewer" / "static"
@@ -84,7 +85,12 @@ def denominator(slug: str) -> dict:
     sets, summary = data.get("sets", {}), data.get("summary", {})
     status = {i["id"] if isinstance(i, dict) else i: name
               for name in ("passed", "failed", "waived", "unknown") for i in sets.get(name, [])}
-    checks = [{"id": i, "group": i.split("-")[0], "status": status.get(i, "unknown")} for i in sets.get("required", [])]
+    check_docs = load_check_docs()
+    checks = []
+    for i in sets.get("required", []):
+        meta = describe_check(i, check_docs)
+        checks.append({"id": i, "group": i.split("-")[0], "status": status.get(i, "unknown"),
+                       "title": meta["title"], "area": meta["area"], "description": meta["description"]})
     view = {"ok": gate_clean(data), "source": source, "gate_id": data.get("gate_id"),
             "artifact_sha256": data.get("artifact_sha256"), "summary": summary,
             "checks": checks}
@@ -215,13 +221,15 @@ def design_payload(slug: str) -> dict:
     mpns = {i["mpn"] for i in instances}
     models = read_toml(CATALOG / "models.toml").get("models", {})
     by_file, by_mpn = load_truths()
+    parts_map = load_parts()
     truths = {truth_key(i): t for i in instances if (t := truth_for(i, by_file, by_mpn))}
     checks = denominator(slug)
     sheets = (extract_sheet_index(BUILD / slug / "schematic") if full
               else {"sheets": [], "net_map": {}, "net_pins": {}, "part_sheets": {}})
     bom, on_net = [], {}
-    for inst in instances:
-        names = {p["pin_id"]: p for p in truths.get(truth_key(inst), {}).get("pins", [])}
+    for inst in sorted(instances, key=lambda x: natural_key(x["refdes"])):
+        truth = truths.get(truth_key(inst))
+        names = {p["pin_id"]: p for p in (truth or {}).get("pins", [])}
         wiring, nc = inst.get("pins", {}), inst.get("nc_pins", [])
         ids = [*names, *(p for p in [*wiring, *nc] if p not in names)]
         rows = [{"pin": p, "name": names.get(p, {}).get("name", ""), "net": wiring.get(p), "nc": p in nc,
@@ -230,9 +238,11 @@ def design_payload(slug: str) -> dict:
             if row["net"]:
                 on_net.setdefault(row["net"], []).append({"refdes": inst["refdes"], "pin": row["pin"], "name": row["name"]})
         qty, unit = inst.get("qty", 1), inst.get("unit_cost_usd", 0.0)
-        bom.append(inst | {
+        pmeta = part_metadata(inst, truth, parts_map.get(inst["mpn"]), models.get(inst["mpn"]))
+        bom.append(inst | pmeta | {
             "truth_key": truth_key(inst), "qty": qty, "dnp": inst.get("dnp", False), "unit_cost_usd": unit,
             "ext_cost_usd": round(qty * unit, 4), "pins": rows, "sheets": sheets["part_sheets"].get(inst["refdes"], [])})
+    bom_grouped = build_bom_grouped(bom)
     fitted = {i["refdes"]: i for i in instances if not i.get("dnp")}
     required = ({c["id"].removeprefix("KS-DECL-") for c in checks["checks"] if c["id"].startswith("KS-DECL-")}
                 | {*budget.get("required_kill_switch_domains", [])}
@@ -243,13 +253,16 @@ def design_payload(slug: str) -> dict:
     domains = [d | {"switch_required": d["id"] in required,
                     "has_switch": d["id"] in switched}
                for d in manifest.get("domains", [])]
-    header = {k: v for k, v in manifest.items() if not isinstance(v, (list, dict)) or k in ("boot_policy", "debug_policy")}
+    header = {k: v for k, v in manifest.items() if not isinstance(v, (list, dict)) or k in ("boot_policy", "debug_policy", "brief")}
     return {
         "slug": slug, "manifest": header, "budget": budget, "denominator": checks,
+        "title": manifest.get("title") or manifest.get("design_id") or slug,
+        "summary": manifest.get("summary") or "",
+        "brief": manifest.get("brief") or None,
         "stackup": read_toml(DESIGNS / slug / "stackup.toml") or None,
         "mechanics": mechanics_view(read_toml(DESIGNS / slug / "mechanics.toml"), budget),
         "power_safety": read_toml(DESIGNS / slug / "power_safety.toml") or None,
-        "bom": bom, "bom_total_usd": fitted_cost(instances), "net_count": len(on_net),
+        "bom": bom, "bom_grouped": bom_grouped, "bom_total_usd": fitted_cost(instances), "net_count": len(on_net),
         "models": {m: models[m] for m in mpns if m in models},
         "truths": {m: {k: v for k, v in t.items() if k != "pins"} for m, t in truths.items()},
         "rails": manifest.get("rails", []), "sequencing_edges": manifest.get("sequencing_edges", []),
@@ -317,9 +330,16 @@ def designs_payload() -> dict:
                 for s, d in designs.items()}
     every = set().union(*families.values())
     summary = [{"slug": s, "design_id": d["manifest"].get("design_id"), "gate": d["manifest"].get("gate_id"),
+                "title": d["title"], "summary": d["summary"], "brief": d["brief"],
                 "mode": d["manifest"].get("mode"), "po_status": d["manifest"].get("po_status"),
+                "trust_scope": d["manifest"].get("trust_scope"),
                 "denominator_ok": d["denominator"]["ok"], "denominator_summary": d["denominator"]["summary"],
-                "kill_switches": len(d["kill_switches"]), "artifacts_stale": d["artifacts_stale"]} for s, d in designs.items()]
+                "kill_switches": len(d["kill_switches"]), "artifacts_stale": d["artifacts_stale"],
+                "layer_count": (d["stackup"] or {}).get("layer_count"),
+                "part_count": len(d["bom"]), "net_count": d["net_count"], "rail_count": len(d["rails"]),
+                "sheet_count": sum(not x["is_root"] for x in d["schematic"]["sheets"]),
+                "bom_total_usd": d["bom_total_usd"], "has_mcad": d["has_mcad"],
+                "spice_count": len(d["spice_decks"])} for s, d in designs.items()]
     return {"designs": summary, "matrix": compare_rows(designs),
             "families": [{"id": f, "in": [s for s in designs if f in families[s]]} for f in sorted(every)],
             "track_a": read_toml(DESIGNS / "track-a-som.toml") or None}

@@ -240,9 +240,13 @@ function comparePage(data) {
   const noOrders = data.designs.every((d) => d.po_status === "ZERO_POS_PLACED");
   const a = data.track_a;
   return [
-    h("h1", null, "Compare products"),
-    h("p", { class: "lead" }, "Three designs, checked by the same compiler. The values come from the design files in this repository."),
+    h("h1", null, "Hardware design workbench"),
+    h("p", { class: "hero-lead" }, "hwc is a single-binary, product-agnostic hardware compiler and verifier. These designs validate the same toolchain across an open 5G smartphone carrier, a pocket handset mechanical envelope, and a non-phone industrial USB-PD sensor hub."),
     gateStrip(allG0, allG0 ? `All ${data.designs.length} designs pass their G0 checks` : `${passedCount} of ${data.designs.length} designs pass their G0 checks`, noOrders),
+    block("Product summaries & briefs", "Select any product to inspect its full brief, verification checks, power tree, BOM, and drawings.",
+      h("div", { class: "brief-grid" },
+        data.designs.map((d) => productBriefCard(d)),
+        a && trackACard(a))),
     block("Side by side", null, grid(data.matrix, "Product comparison", true),
       h("p", { class: "lead" }, "The listed parts total covers only the parts that each design file lists. Plug-in modules, such as the Track B compute module, are not in it.")),
     partial.length && block("Product-specific features", "These differ between products. The compiler applies the related checks only when a design declares the feature.", grid(partial, "Product-specific features")),
@@ -252,9 +256,50 @@ function comparePage(data) {
         { label: "Families", num: true, cell: ([, ids]) => ids.length },
         { label: "Check families", cell: ([, ids]) => h("ul", { class: "names mono" }, ids.map((id) => h("li", null, id))) },
       ], groups, { caption: "Shared and product-specific checks", cls: "families" })),
-    a && block("Track A evaluation board", null, h("p", { class: "lead" }, `Track A buys a ready-made module for early software and power tests: ${a.selected_som.vendor} ${a.selected_som.model} (${a.selected_som.soc}, ${a.selected_som.ram_gb} GB). It has no board design to browse. Status: ${words(a.status).toLowerCase()}. ${words(a.po_status).toLowerCase().replace(/^z/, "Z").replace("pos", "purchase orders")}.`),
-      h("p", { class: "lead" }, a.trust_scope_limit.reason)),
   ];
+}
+function productBriefCard(d) {
+  const s = d.denominator_summary || {};
+  const caps = (d.brief?.key_capabilities || []).slice(0, 3);
+  const stats = [
+    d.layer_count && `${d.layer_count}L PCB`,
+    `${d.part_count} parts`,
+    d.net_count > 0 && `${d.net_count} nets`,
+    `${d.rail_count} rails`,
+    d.sheet_count > 0 && `${d.sheet_count} sheets`,
+    d.spice_count > 0 && `${d.spice_count} SPICE`,
+    d.has_mcad && "3D CAD",
+    d.bom_total_usd !== undefined && `${total2(d.bom_total_usd)} listed`,
+  ].filter(Boolean);
+  return h("article", { class: "brief-card" },
+    h("header", null,
+      h("h3", null, h("a", { href: href(d.slug, "overview") }, d.title || NAMES[d.slug])),
+      h("div", { class: "badges" },
+        d.denominator_ok ? mark("pass", `${d.gate}: ${s.passed_count ?? 0}/${s.required_count ?? 0}`) : mark("fault", `${d.gate}: Failed`),
+        h("span", null, d.mode === "envelope" ? "Envelope" : "Full netlist"),
+        h("span", null, d.kill_switches > 0 ? `${d.kill_switches} kill switches` : "No kill switches"))),
+    d.summary && h("p", { class: "card-summary" }, d.summary),
+    caps.length > 0 && h("ul", null, caps.map((c) => h("li", null, c))),
+    h("div", { class: "card-stats" }, stats.map((st) => h("span", null, st))),
+    h("div", { class: "card-links" },
+      h("a", { href: href(d.slug, "overview") }, "Overview & brief"),
+      d.sheet_count > 0 && h("a", { href: href(d.slug, "schematics") }, "A3 schematics"),
+      d.has_mcad && h("a", { href: href(d.slug, "firmware", "3d") }, "3D enclosure"),
+      h("a", { href: href(d.slug, "bom") }, "BOM")));
+}
+function trackACard(a) {
+  const som = a.selected_som;
+  return h("article", { class: "brief-card" },
+    h("header", null,
+      h("h3", null, "OpenPhone Track A Evaluation SoM"),
+      h("div", { class: "badges" },
+        mark("none", words(a.status).toLowerCase()),
+        h("span", null, "Buy-in module"),
+        h("span", null, `${som.openness_tier} openness`))),
+    h("p", { class: "card-summary" }, `Off-the-shelf ${som.vendor} ${som.model} (${som.soc}, ${som.ram_gb} GB RAM, ${som.emmc_gb} GB eMMC) selected for early mainline OS, power, and thermal characterization.`),
+    h("ul", null, (a.evaluation_goals?.items || []).slice(0, 3).map((g) => h("li", null, g))),
+    h("p", { class: "muted", style: { "font-size": "12.5px" } }, a.trust_scope_limit?.reason),
+    h("div", { class: "card-stats" }, h("span", null, words(a.po_status).toLowerCase().replace(/^z/, "Z").replace("pos", "purchase orders")), h("span", null, a.trust_scope)));
 }
 function gateStrip(passed, note, noOrders) {
   return [
@@ -273,9 +318,11 @@ function overview(d) {
   const passed = sum.passed_count ?? 0;
   const pcb = d.stackup;
   const mech = d.mechanics;
+  const lead = d.summary || `${d.manifest.mode === "envelope" ? "Envelope" : "Full netlist"} design, revision ${d.manifest.revision}.`;
   return [
-    ...title(d, NAMES[d.slug], h("span", null, `${d.manifest.mode === "envelope" ? "Envelope" : "Full netlist"} design, revision ${d.manifest.revision}. Trust scope: `, h("code", null, d.manifest.trust_scope), ".")),
+    ...title(d, d.title || NAMES[d.slug], h("span", null, lead, " ", h("span", { class: "muted" }, `(rev ${d.manifest.revision}, trust scope: `), h("code", null, d.manifest.trust_scope), h("span", { class: "muted" }, ")"))),
     gateStrip(dn.ok && d.manifest.gate_id === "G0", `${passed} of ${sum.required_count ?? 0} design checks pass`, d.manifest.po_status === "ZERO_POS_PLACED"),
+    briefBlock(d),
     checksBlock(d),
     h("div", { class: "columns" },
       pcb && block("PCB stack", `${pcb.layer_count} layers, ${pcb.stackup_code}. Thickness is to scale.`, stackupDrawing(pcb), h("div", { class: "pad" }, facts([
@@ -283,9 +330,24 @@ function overview(d) {
         ["Minimum trace / space", `${pcb.min_trace_um} / ${pcb.min_space_um} \u00b5m`], ["Minimum drill", `${pcb.min_drill_mm} mm`], ["Microvias", pcb.microvias_allowed ? "Allowed" : "Not allowed"],
         ["Controlled impedance", (pcb.impedances || []).map((z) => h("div", null, `${z.target_ohm} \u03a9 ${words(z.mode)}, ${z.trace_width_mm} mm trace${z.gap_mm ? `, ${z.gap_mm} mm gap` : ""}`))],
       ]))),
-      mech && h("div", null, heightBlock(mech), thermalBlock(mech))),
+      mech && h("div", null, heightBlock(mech), batteryCavityBlock(mech, d.budget), thermalBlock(mech))),
+    d.high_speed_buses.length > 0 && highSpeedBlock(d),
+    d.clocks.length > 0 && clocksBlock(d),
     d.rf_chains.length > 0 && radioBlock(d),
+    mech?.fpc_routes?.length > 0 && fpcBlock(mech),
+    mech?.assembly_steps?.length > 0 && assemblyBlock(mech),
   ];
+}
+function briefBlock(d) {
+  const b = d.brief;
+  if (!b) return null;
+  return block("Product brief", null, h("div", { class: "brief-panel" },
+    facts([["Purpose", b.purpose], ["Target readers", b.target_users]]),
+    h("div", { class: "brief-cols" },
+      b.key_capabilities?.length > 0 && h("div", null, h("h3", null, "Key capabilities"), h("ul", null, b.key_capabilities.map((x) => h("li", null, x)))),
+      b.non_goals?.length > 0 && h("div", null, h("h3", null, "Explicit non-goals"), h("ul", null, b.non_goals.map((x) => h("li", null, x))))),
+    b.architecture_overview && h("div", null, h("h3", null, "Architecture overview"), h("p", { style: { "margin-top": "4px" } }, b.architecture_overview)),
+    b.verification_scope && h("div", null, h("h3", null, "Verification scope"), h("p", { class: "muted", style: { "margin-top": "4px" } }, b.verification_scope))));
 }
 function checksBlock(d) {
   const dn = d.denominator;
@@ -297,23 +359,75 @@ function checksBlock(d) {
   const checks = [...dn.checks].sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || byNatural(a.id, b.id));
   const state = { text: "", group: "", status: "" };
   const list = table([
-    { label: "Check", mono: true, sort: (c) => c.id, cell: (c) => h("code", null, c.id) },
-    { label: "Area", sort: (c) => c.group, cell: (c) => CHECK_GROUPS[c.group] || c.group },
+    { label: "Check", sort: (c) => c.title || c.id, cell: (c) => h("div", null, h("span", { class: "check-title" }, c.title || c.id), h("code", { class: "check-id" }, c.id)) },
+    { label: "Area", sort: (c) => c.area || c.group, cell: (c) => c.area || CHECK_GROUPS[c.group] || c.group },
+    { label: "What it checks", cell: (c) => h("span", { class: "check-desc" }, c.description || "") },
     { label: "Result", sort: (c) => c.status, cell: (c) => { const [cls, , text] = STATUS[c.status]; return mark(cls, text); } },
   ], checks, { caption: "Design checks", tall: true, empty: "No check matches these filters." });
   const shown = h("span", { class: "muted" });
   const update = () => {
-    const rows = checks.filter((c) => (!state.group || c.group === state.group) && (!state.status || c.status === state.status) && c.id.toLowerCase().includes(state.text));
+    const rows = checks.filter((c) => (!state.group || c.group === state.group) && (!state.status || c.status === state.status)
+      && [c.id, c.title, c.area, c.description].join(" ").toLowerCase().includes(state.text));
     list.setRows(rows);
     shown.textContent = `${rows.length} of ${checks.length} checks`;
   };
   update();
   return block("Design checks", h("span", null, "Every check that ", h("code", null, "hwc check"), " requires for this design. Source: ", h("code", null, dn.source), "."),
     h("div", { class: "tools" },
-      h("input", { type: "search", placeholder: "Search checks", "aria-label": "Search checks", oninput: (e) => { state.text = e.target.value.trim().toLowerCase(); update(); } }),
+      h("input", { type: "search", placeholder: "Search checks or descriptions", "aria-label": "Search checks", oninput: (e) => { state.text = e.target.value.trim().toLowerCase(); update(); } }),
       choose("Area", [["", `All areas (${checks.length})`], ...groups.map((g) => [g, `${CHECK_GROUPS[g] || g}, ${g}-* (${count[g]})`])], "", (v) => { state.group = v; update(); }),
       choose("Result", [["", "All results"], ...Object.entries(STATUS).map(([k, v]) => [k, v[2]])], "", (v) => { state.status = v; update(); }), shown),
     list);
+}
+function batteryCavityBlock(mech, budget) {
+  const bc = mech.battery_cavity;
+  if (!bc) return null;
+  const freeMm = Math.max(0, bc.cavity_z_mm - bc.cell_nominal_z_mm - bc.thermal_break_mm);
+  const swellPct = bc.cell_nominal_z_mm > 0 ? (freeMm / bc.cell_nominal_z_mm) * 100 : 0;
+  const ok = swellPct >= bc.min_swell_pct - 1e-6;
+  return block("Battery cavity & swell margin", "Free thickness reserved inside the cavity for end-of-life cell swelling.",
+    h("div", { class: "card-box" }, facts([
+      ["Nominal capacity", budget.battery_capacity_mah_nominal && `${fmt(budget.battery_capacity_mah_nominal, 0)} mAh`],
+      ["Cell thickness", `${fmt(bc.cell_nominal_z_mm)} mm`],
+      ["Cavity height", `${fmt(bc.cavity_z_mm)} mm`],
+      ["Thermal break", `${fmt(bc.thermal_break_mm)} mm`],
+      ["Free swell headroom", h("span", null, `${fmt(freeMm)} mm (${fmt(swellPct, 1)}% vs ${fmt(bc.min_swell_pct, 1)}% min)  `, ok ? mark("pass", "Within limit") : mark("fault", "Below minimum"))],
+    ])));
+}
+function highSpeedBlock(d) {
+  return block("High-speed buses", "Impedance targets and DMA isolation policy declared for high-speed links.", table([
+    { label: "Bus", mono: true, cell: (b) => b.id },
+    { label: "Protocol", mono: true, cell: (b) => b.protocol.toUpperCase() },
+    { label: "Crosses domains", mono: true, cell: (b) => `${b.from_domain} -> ${b.to_domain}` },
+    { label: "Target impedance", num: true, cell: (b) => (b.target_ohm ? `${fmt(b.target_ohm, 0)} \u03a9` : "None") },
+    { label: "DMA capable", cell: (b) => (b.dma_capable ? mark("warn", "Yes") : mark("pass", "No (isolated)")) },
+    { label: "Nets", cell: (b) => (b.nets?.length ? b.nets.map((n) => h("div", null, netCell(d, n))) : h("span", { class: "muted" }, "Envelope only")) },
+  ], d.high_speed_buses, { caption: "High-speed buses" }));
+}
+function clocksBlock(d) {
+  return block("Clocks & harmonics", "Clock sources checked against receiver bands for harmonic desense.", table([
+    { label: "Clock", mono: true, cell: (c) => c.name },
+    { label: "Frequency", num: true, cell: (c) => `${fmt(c.freq_mhz, 3)} MHz` },
+    { label: "Highest harmonic checked", num: true, cell: (c) => `${c.max_harmonic}x (${fmt(c.freq_mhz * c.max_harmonic, 1)} MHz)` },
+    { label: "Fundamental", num: true, cell: (c) => `${fmt(c.fundamental_dbm, 1)} dBm` },
+    { label: "Rolloff", num: true, cell: (c) => `${fmt(c.rolloff_db_per_order, 1)} dB/order` },
+  ], d.clocks, { caption: "Clocks and harmonics" }));
+}
+function fpcBlock(mech) {
+  return block("Flex cable bend radii", "Declared FPC bend radius compared with manufacturer minimum.", table([
+    { label: "Route", mono: true, cell: (f) => words(f.name) },
+    { label: "Bend radius", num: true, cell: (f) => `${fmt(f.bend_radius_mm)} mm` },
+    { label: "Minimum allowed", num: true, cell: (f) => `${fmt(f.min_bend_radius_mm)} mm` },
+    { label: "Result", cell: (f) => (f.bend_radius_mm >= f.min_bend_radius_mm ? mark("pass", "Within limit") : mark("fault", "Too tight")) },
+  ], mech.fpc_routes, { caption: "Flex cable bend radii" }));
+}
+function assemblyBlock(mech) {
+  const steps = [...mech.assembly_steps].sort((a, b) => a.step - b.step);
+  return block("Assembly sequence", "Ordered mechanical and board assembly steps checked for reachability.", table([
+    { label: "Step", num: true, cell: (st) => st.step },
+    { label: "Operation", cell: (st) => words(st.name) },
+    { label: "Accessible", cell: (st) => (st.accessible ? mark("pass", "Yes") : mark("fault", st.blocked_by ? `Blocked by ${st.blocked_by}` : "Blocked")) },
+  ], steps, { caption: "Assembly sequence" }));
 }
 function stackupDrawing(pcb) {
   const OZ = 0.0348;
@@ -396,6 +510,31 @@ function copyButton(text) {
   } }, "Copy");
   return b;
 }
+const MODEL_UNITS = {
+  r_ohm: "\u03a9", r25_ohm: "\u03a9", r_hot_ohm: "\u03a9", r_cold_ohm: "\u03a9", active_discharge_ohm: "\u03a9",
+  r_dc_mohm: "m\u03a9", esr_mohm: "m\u03a9", r_ds_on_mohm: "m\u03a9", r_on_mohm: "m\u03a9",
+  c_uf: "\u00b5F", l_uh: "\u00b5H", beta_k: "K", tol_pct: "%", v_ref_tol_pct: "%",
+  v_rated_v: "V", v_fwd_v: "V", v_zener_v: "V", v_zener_min_v: "V", v_zener_max_v: "V",
+  v_rwm_v: "V", v_clamp_v: "V", v_th_min_v: "V", v_th_max_v: "V", v_ref_v: "V",
+  v_out_fixed_v: "V", abs_max_vin_v: "V", en_abs_max_v: "V", en_vil_max_v: "V", en_vih_min_v: "V",
+  vbus_abs_max_v: "V", vbus_op_max_v: "V", v_uvlo_min_v: "V", vol_max_v: "V", hv_abs_max_v: "V", lv_abs_max_v: "V",
+  vos_max_mv: "mV", i_sat_a: "A", fb_bias_max_na: "nA",
+  i_rev_ua_25c: "\u00b5A", i_rev_ua_85c: "\u00b5A", i_dss_ua_25c: "\u00b5A", i_dss_ua_85c: "\u00b5A",
+  i_off_ua_25c: "\u00b5A", i_off_ua_85c: "\u00b5A", i_sd_ua_25c: "\u00b5A", i_sd_ua_85c: "\u00b5A",
+  max_leakage_ua_25c: "\u00b5A", max_leakage_ua_85c: "\u00b5A",
+};
+function formatModelFacts(model) {
+  const rows = Object.entries(model).map(([k, v]) => {
+    const label = words(k.replace(/_(ohm|mohm|uf|uh|v|mv|a|na|ua|pct|k)(?=_|$)/g, ""));
+    let text;
+    if (typeof v === "boolean") text = yesNo(v);
+    else if (typeof v === "number") text = MODEL_UNITS[k] ? `${fmt(v, 4)} ${MODEL_UNITS[k]}` : fmt(v, 4);
+    else if (Array.isArray(v)) text = v.every((x) => typeof x !== "object") ? v.join(", ") : `${v.length} entries`;
+    else text = words(String(v));
+    return [label.charAt(0).toUpperCase() + label.slice(1), text];
+  });
+  return [facts(rows), h("details", { class: "model-details" }, h("summary", null, "Raw model JSON"), h("pre", { tabindex: "0" }, JSON.stringify(model, null, 2)))];
+}
 function partInspector(d, refdes, { onnet, onclose, showLink }) {
   const part = d.bom.find((p) => p.refdes === refdes);
   if (!part) return [h("header", null, h("h2", null, refdes), closeButton(onclose)), h("p", { class: "muted" }, "The design files do not list this part.")];
@@ -404,9 +543,13 @@ function partInspector(d, refdes, { onnet, onclose, showLink }) {
   const wired = part.pins.filter((p) => p.net).length;
   const drivers = Object.entries(truth?.drivers || {}).filter(([, v]) => v && v.status && v.status !== "not_applicable");
   return [
-    h("header", null, h("div", null, h("h2", { class: "mono" }, part.refdes), h("p", { class: "mono" }, part.mpn)), closeButton(onclose)),
-    h("div", { style: { margin: "10px 0 12px" } }, showLink && part.sheets.map((x) => h("div", null, h("a", { href: href(d.slug, "schematics", x, { part: refdes }) }, `Show on sheet ${x}`)))),
-    facts([["Role", words(part.role)], ["Domain", h("code", null, part.domain)], ["Description", part.description], ["Maker", truth?.manufacturer], ["Package", truth?.package],
+    h("header", null, h("div", null, h("h2", { class: "mono" }, part.refdes), h("p", null, part.value && part.value !== part.mpn ? `${part.value} \u00b7 ` : "", h("span", { class: "mono" }, part.mpn))), closeButton(onclose)),
+    h("div", { style: { margin: "10px 0 12px" } },
+      showLink && part.sheets.map((x) => h("div", null, h("a", { href: href(d.slug, "schematics", x, { part: refdes }) }, `Show on sheet ${x}`))),
+      part.datasheet_url && h("div", null, webLink(part.datasheet_url, "Open manufacturer datasheet"))),
+    facts([["Role", words(part.role)], ["Domain", h("code", null, part.domain)], ["Block", part.block && words(part.block)],
+      ["Description", part.description], ["Manufacturer", part.manufacturer || truth?.manufacturer],
+      ["Package", part.package || truth?.package], ["Lifecycle", part.lifecycle && words(part.lifecycle)],
       ["Quantity", part.dnp ? `${part.qty}, not fitted` : part.qty], ["Unit cost", usd(part.unit_cost_usd)]]),
     h("h3", null, `Pins (${wired} wired of ${part.pins.length})`),
     part.pins.length ? h("table", null, h("thead", null, h("tr", null, ["Pin", "Name", "Net"].map((x) => h("th", { scope: "col" }, x)))),
@@ -424,7 +567,7 @@ function partInspector(d, refdes, { onnet, onclose, showLink }) {
       truth.mandatory_support_circuits?.length > 0 && h("details", { style: { "margin-top": "12px" } }, h("summary", null, "Required support circuits"), h("ul", null, truth.mandatory_support_circuits.map((x) => h("li", null, x))))]
       : notice("warn", "The catalog has no component truth file for this part."),
     h("h3", null, "Electrical model"),
-    model ? h("pre", { tabindex: "0" }, JSON.stringify(model, null, 2)) : h("p", { class: "muted" }, "The catalog has no electrical model for this part."),
+    model ? formatModelFacts(model) : h("p", { class: "muted" }, "The catalog has no electrical model for this part."),
   ];
 }
 
@@ -639,8 +782,71 @@ function power(d) {
   return [
     ...title(d, "Power, domains, and isolation", `${d.rails.length} power rails and ${d.domains.length} trust domains.`),
     block("Power rail tree", "Bars show load as a share of each rail's rated current: solid for steady load, light for burst load.", railTree(d)),
-    domainBlock(d), isolationBlock(d), protectionBlock(d),
+    d.sequencing_edges?.length > 0 && sequencingBlock(d),
+    domainBlock(d), isolationBlock(d), bootDebugBlock(d), protectionBlock(d),
   ];
+}
+function sequencingBlock(d) {
+  const edges = d.sequencing_edges;
+  const nodes = [...new Set(edges.flatMap((e) => [e.from_rail, e.to_rail]))];
+  const depth = new Map(nodes.map((n) => [n, 0]));
+  for (let pass = 0; pass < nodes.length; pass++) {
+    edges.forEach((e) => {
+      const next = (depth.get(e.from_rail) || 0) + 1;
+      if (next > (depth.get(e.to_rail) || 0)) depth.set(e.to_rail, next);
+    });
+  }
+  const cols = new Map();
+  nodes.forEach((n) => { const c = depth.get(n) || 0; cols.set(c, [...(cols.get(c) || []), n]); });
+  const maxCol = Math.max(...cols.keys(), 0);
+  const maxRows = Math.max(...[...cols.values()].map((list) => list.length), 1);
+  const [boxW, boxH, gapX, gapY, pad] = [166, 26, 46, 12, 16];
+  const pos = new Map();
+  for (const [c, list] of cols) {
+    list.forEach((n, r) => pos.set(n, [pad + c * (boxW + gapX), pad + r * (boxH + gapY)]));
+  }
+  const W = pad * 2 + (maxCol + 1) * boxW + maxCol * gapX;
+  const H = pad * 2 + maxRows * boxH + Math.max(maxRows - 1, 0) * gapY;
+  const dag = h("div", { class: "scroll pad wide", tabindex: "0", role: "region", "aria-label": "Power sequencing diagram" },
+    s("svg", { class: "drawing", width: W, height: H, viewBox: `0 0 ${W} ${H}` },
+      edges.map((e) => {
+        const [x1, y1] = pos.get(e.from_rail);
+        const [x2, y2] = pos.get(e.to_rail);
+        const mx = (x1 + boxW + x2) / 2;
+        return s("path", { class: "seq-edge", d: `M${x1 + boxW} ${y1 + boxH / 2}C${mx} ${y1 + boxH / 2} ${mx} ${y2 + boxH / 2} ${x2} ${y2 + boxH / 2}` });
+      }),
+      nodes.map((n) => {
+        const [x, y] = pos.get(n);
+        return s("g", { class: "seq-node" },
+          s("rect", { x, y, width: boxW, height: boxH }),
+          s("text", { x: x + boxW / 2, y: y + boxH / 2 + 4, "text-anchor": "middle" }, n.length > 20 ? `${n.slice(0, 19)}\u2026` : n));
+      })));
+  const tbl = table([
+    { label: "Upstream rail", cell: (e) => netCell(d, e.from_rail) },
+    { label: "Downstream rail", cell: (e) => netCell(d, e.to_rail) },
+    { label: "Min delay (ms)", num: true, cell: (e) => fmt(e.min_delay_ms, 2) },
+    { label: "Max delay (ms)", num: true, cell: (e) => (e.max_delay_ms == null ? "None" : fmt(e.max_delay_ms, 2)) },
+  ], edges, { caption: "Power sequencing dependencies", tall: edges.length > 14 });
+  return block("Power sequencing order", `${edges.length} ordered power-rail dependencies verified to be acyclic.`, dag, tbl);
+}
+function bootDebugBlock(d) {
+  const bp = d.manifest.boot_policy;
+  const dp = d.manifest.debug_policy;
+  if (!bp && !dp) return null;
+  return block("Boot & debug security policy", "Declared verified-boot protections and production debug-port restrictions.",
+    h("div", { class: "columns" },
+      bp && h("div", { class: "card-box" }, h("h3", { style: { "margin-bottom": "8px" } }, "Boot policy"), facts([
+        ["Measured boot", bp.measured_boot ? mark("pass", "Enabled") : mark("warn", "Disabled")],
+        ["Anti-rollback counters", bp.anti_rollback_counters ? mark("pass", "Enabled") : mark("warn", "Disabled")],
+        ["Boot flash layer", words(bp.boot_flash_layer)],
+        ["NOR quad-enable bit (QE)", String(bp.nor_qe_bit)],
+        ["NOR block-protect relock", h("code", null, bp.nor_bp_relock)],
+      ])),
+      dp && h("div", { class: "card-box" }, h("h3", { style: { "margin-bottom": "8px" } }, "Debug policy"), facts([
+        ["Production fuse locked", dp.production_fuse_locked ? mark("pass", "Locked") : mark("warn", "Not yet locked (bring-up)")],
+        ["SWD gated or removable", dp.swd_gated_or_removable ? mark("pass", "Yes") : mark("fault", "No")],
+        ["Undeclared debug headers", dp.undeclared_debug_headers?.length ? mark("fault", dp.undeclared_debug_headers.join(", ")) : mark("pass", "None")],
+      ]))));
 }
 function railTree(d) {
   const ids = new Set(d.rails.map((r) => r.id));
@@ -728,39 +934,73 @@ function protectionBlock(d) {
 function bom(d, r) {
   const total = d.bom_total_usd;
   const { bom_qty100_target_usd: target, bom_qty100_max_usd: max } = d.budget;
-  const state = { text: "", tier: "", errata: "", part: "" };
+  const state = { text: "", tier: "", errata: "", part: "", view: "refdes" };
   const truth = (p) => d.truths[p.truth_key || p.mpn];
   const tier = (p) => truth(p)?.openness.tier || p.props?.openness_tier || "";
   const errata = (p) => truth(p)?.errata_audit_status || "none";
   const drawer = h("aside", { class: "drawer", hidden: true, "aria-label": "Inspector" });
   const pick = (p) => {
-    state.part = p.refdes;
+    const ref = p.refdes || p.refdes_list?.[0];
+    if (!ref) return;
+    state.part = ref;
     drawer.hidden = false; split.classList.add("open");
-    drawer.replaceChildren(...partInspector(d, p.refdes, { onnet: (n) => openNet(d, n), showLink: true, onclose: () => { drawer.hidden = true; split.classList.remove("open"); state.part = ""; update(); } }).flat(Infinity).filter(Boolean));
+    drawer.replaceChildren(...partInspector(d, ref, { onnet: (n) => openNet(d, n), showLink: true, onclose: () => { drawer.hidden = true; split.classList.remove("open"); state.part = ""; update(); } }).flat(Infinity).filter(Boolean));
     drawer.scrollTop = 0;
-    history.replaceState(null, "", href(d.slug, "bom", "", { part: p.refdes }));
-    list.querySelectorAll("tbody tr").forEach((tr) => tr.setAttribute("aria-selected", String(tr.querySelector("button")?.textContent === p.refdes)));
+    history.replaceState(null, "", href(d.slug, "bom", "", { part: ref }));
+    listWrap.querySelectorAll("tbody tr").forEach((tr) => tr.setAttribute("aria-selected", String(tr.querySelector("button")?.textContent === ref)));
   };
-  const list = table([
+  const refTable = table([
     { label: "Reference", sort: (p) => p.refdes, cell: (p) => h("button", { class: "link mono", type: "button", onclick: () => pick(p) }, p.refdes) },
-    { label: "Part number", mono: true, sort: (p) => p.mpn, cell: (p) => p.mpn }, { label: "Role", sort: (p) => p.role, cell: (p) => words(p.role) },
-    { label: "Domain", mono: true, sort: (p) => p.domain, cell: (p) => p.domain }, { label: "Qty", num: true, sort: (p) => p.qty, cell: (p) => (p.dnp ? `${p.qty} (not fitted)` : p.qty) },
-    { label: "Unit cost", num: true, sort: (p) => p.unit_cost_usd, cell: (p) => usd(p.unit_cost_usd) }, { label: "Total", num: true, sort: (p) => p.ext_cost_usd, cell: (p) => usd(p.ext_cost_usd) },
+    { label: "Value", sort: (p) => p.value || p.mpn, cell: (p) => p.value || p.mpn },
+    { label: "Part number", mono: true, sort: (p) => p.mpn, cell: (p) => p.mpn },
+    { label: "Package", mono: true, sort: (p) => p.package || "", cell: (p) => p.package || h("span", { class: "muted" }, "-") },
+    { label: "Description", sort: (p) => p.description || "", cell: (p) => p.description || words(p.role) },
+    { label: "Domain", mono: true, sort: (p) => p.domain, cell: (p) => p.domain },
+    { label: "Qty", num: true, sort: (p) => p.qty, cell: (p) => (p.dnp ? `${p.qty} (DNP)` : p.qty) },
+    { label: "Unit cost", num: true, sort: (p) => p.unit_cost_usd, cell: (p) => usd(p.unit_cost_usd) },
     { label: "Openness", sort: tier, cell: (p) => tier(p) || h("span", { class: "muted" }, "Unknown") },
-    { label: "Errata review", sort: errata, cell: (p) => ({ verified_clean: mark("pass", "Clean"), mitigated: mark("warn", "Mitigated"), none: mark("none", "No truth file") }[errata(p)] || mark("fault", words(errata(p)))) },
-  ], d.bom, { caption: "Bill of materials", tall: true, empty: "No part matches these filters.", onrow: pick, selected: (p) => p.refdes === state.part });
-  list.style.setProperty("max-height", "var(--pane, 640px)");
-  const split = h("div", { class: "split" }, list, drawer);
+    { label: "Errata", sort: errata, cell: (p) => ({ verified_clean: mark("pass", "Clean"), mitigated: mark("warn", "Mitigated"), none: mark("none", "No truth") }[errata(p)] || mark("fault", words(errata(p)))) },
+  ], d.bom, { caption: "Bill of materials by reference", tall: true, empty: "No part matches these filters.", onrow: pick, selected: (p) => p.refdes === state.part });
+  const grouped = d.bom_grouped || [];
+  const grpTable = table([
+    { label: "Part number", mono: true, sort: (g) => g.mpn, cell: (g) => h("button", { class: "link mono", type: "button", onclick: () => pick(g) }, g.mpn) },
+    { label: "Value", sort: (g) => g.value || g.mpn, cell: (g) => g.value || g.mpn },
+    { label: "Package", mono: true, sort: (g) => g.package || "", cell: (g) => g.package || h("span", { class: "muted" }, "-") },
+    { label: "Qty", num: true, sort: (g) => g.qty_total, cell: (g) => (g.dnp ? `${g.qty_total} (DNP)` : g.qty_total) },
+    { label: "References", mono: true, cell: (g) => g.refdes_list.join(", ") },
+    { label: "Description", cell: (g) => g.description || g.roles.map(words).join(", ") },
+    { label: "Total", num: true, sort: (g) => g.ext_cost_usd, cell: (g) => usd(g.ext_cost_usd) },
+    { label: "Datasheet", cell: (g) => (g.datasheet_url ? webLink(g.datasheet_url, "PDF") : h("span", { class: "muted" }, "-")) },
+  ], grouped, { caption: "Bill of materials grouped by part number", tall: true, empty: "No part matches these filters.", onrow: pick });
+  refTable.style.setProperty("max-height", "var(--pane, 640px)");
+  grpTable.style.setProperty("max-height", "var(--pane, 640px)");
+  const listWrap = h("div", null, refTable);
+  const split = h("div", { class: "split" }, listWrap, drawer);
   const shown = h("span", { class: "muted" });
+  const btnRef = h("button", { type: "button", "aria-pressed": "true", onclick: () => setView("refdes") }, "Every reference");
+  const btnGrp = h("button", { type: "button", "aria-pressed": "false", onclick: () => setView("grouped") }, "Grouped by part");
+  const setView = (v) => {
+    state.view = v;
+    btnRef.setAttribute("aria-pressed", String(v === "refdes"));
+    btnGrp.setAttribute("aria-pressed", String(v === "grouped"));
+    listWrap.replaceChildren(v === "refdes" ? refTable : grpTable);
+    update();
+  };
   const update = () => {
-    const rows = d.bom.filter((p) => (!state.tier || tier(p) === state.tier) && (!state.errata || errata(p) === state.errata)
-      && [p.refdes, p.mpn, words(p.role), p.domain, p.description, ...p.pins.map((x) => x.net)].join(" ").toLowerCase().includes(state.text));
-    list.setRows(rows);
-    shown.textContent = `${rows.length} of ${d.bom.length} parts`;
+    if (state.view === "refdes") {
+      const rows = d.bom.filter((p) => (!state.tier || tier(p) === state.tier) && (!state.errata || errata(p) === state.errata)
+        && [p.refdes, p.mpn, p.value, p.package, words(p.role), p.domain, p.block, p.description, ...p.pins.map((x) => x.net)].join(" ").toLowerCase().includes(state.text));
+      refTable.setRows(rows);
+      shown.textContent = `${rows.length} of ${d.bom.length} parts`;
+    } else {
+      const rows = grouped.filter((g) => [g.mpn, g.value, g.package, g.manufacturer, g.description, ...g.refdes_list, ...g.roles].join(" ").toLowerCase().includes(state.text));
+      grpTable.setRows(rows);
+      shown.textContent = `${rows.length} of ${grouped.length} unique part numbers`;
+    }
   };
   update();
   const options = (fn, names) => [...new Set(d.bom.map(fn))].filter(Boolean).sort().map((v) => [v, `${names(v)} (${d.bom.filter((p) => fn(p) === v).length})`]);
-  if (r.params.get("part")) { const p = d.bom.find((x) => x.refdes === r.params.get("part")); if (p) $("main").addEventListener("shown", () => { pick(p); list.querySelector("tr[aria-selected=true]")?.scrollIntoView({ block: "center" }); }, { once: true }); }
+  if (r.params.get("part")) { const p = d.bom.find((x) => x.refdes === r.params.get("part")); if (p) $("main").addEventListener("shown", () => { pick(p); refTable.querySelector("tr[aria-selected=true]")?.scrollIntoView({ block: "center" }); }, { once: true }); }
   const px = (v) => Math.min(v / (Math.max(max, total) * 1.08), 1) * 560;
   return [
     ...title(d, "BOM and component truth", `${d.bom.length} listed parts, ${new Set(d.bom.map((p) => p.mpn)).size} part numbers.`),
@@ -770,7 +1010,8 @@ function bom(d, r) {
         [target, max].map((v) => s("line", { x1: px(v), x2: px(v), y1: 4, y2: 30, stroke: "#16181D", "stroke-width": 2 })),
         s("text", { x: 0, y: 48 }, `Listed ${total2(total)}`), s("text", { x: px(target) - 6, y: 48, "text-anchor": "end", class: "t2" }, `Target ${total2(target)}`), s("text", { x: px(max) - 4, y: 48, class: "t2" }, `Max ${total2(max)}`)))),
     block("Parts", null, h("div", { class: "tools" },
-      h("input", { type: "search", placeholder: "Search parts, roles, or nets", "aria-label": "Search parts, roles, or nets", oninput: (e) => { state.text = e.target.value.trim().toLowerCase(); update(); } }),
+      h("div", { class: "toggle-group", role: "group", "aria-label": "BOM view" }, btnRef, btnGrp),
+      h("input", { type: "search", placeholder: "Search parts, values, or nets", "aria-label": "Search parts, values, or nets", oninput: (e) => { state.text = e.target.value.trim().toLowerCase(); update(); } }),
       choose("Openness", [["", "All tiers"], ...options(tier, (v) => v)], "", (v) => { state.tier = v; update(); }),
       choose("Errata", [["", "All reviews"], ...options(errata, (v) => ({ verified_clean: "Clean", mitigated: "Mitigated", none: "No truth file" }[v] || words(v)))], "", (v) => { state.errata = v; update(); }), shown), split),
   ];
@@ -1057,7 +1298,10 @@ function verdictView(v) {
     { label: "Errors", num: true, cell: (x) => x.errors }, { label: "Warnings", num: true, cell: (x) => x.warnings }, { label: "Time", num: true, cell: (x) => `${fmt(x.elapsed_ms, 0)} ms` }, { label: "Command", mono: true, cell: (x) => x.command },
   ], v.steps, { caption: "Evaluation steps" })),
   problems.length > 0 && h("div", { style: { "margin-top": "10px" } }, table([
-    { label: "Step", cell: (x) => x[1] }, { label: "Level", cell: (x) => (x[0] === "fault" ? mark("fault", "Error") : mark("warn", "Warning")) }, { label: "Code", mono: true, cell: (x) => [x[2].code, x[2].subcode].filter(Boolean).join(" / ") }, { label: "Message", cell: (x) => [x[2].part, x[2].message].filter(Boolean).join(": ") },
+    { label: "Step", cell: (x) => x[1] }, { label: "Level", cell: (x) => (x[0] === "fault" ? mark("fault", "Error") : mark("warn", "Warning")) },
+    { label: "Code", mono: true, cell: (x) => [x[2].code, x[2].subcode].filter(Boolean).join(" / ") },
+    { label: "Location", mono: true, cell: (x) => { const loc = x[2].location || {}; return [loc.refdes, loc.net, loc.layer].filter(Boolean).join(" \u00b7 ") || x[2].part || "-"; } },
+    { label: "Message", cell: (x) => { const fix = x[2].suggested_fix; return h("div", null, x[2].message || "", fix && h("span", { class: "fix-note" }, `Suggested fix: ${fix.action}${fix.target_file ? ` (${fix.target_file})` : ""}`)); } },
   ], problems, { caption: "Errors and warnings" })),
   !IS_STATIC && h("p", { class: "lead", style: { "margin-top": "8px" } }, "This run does not include SPICE simulation, mutation tests, or firmware tests. Run ", h("code", null, "make all"), " for the full set."));
 }

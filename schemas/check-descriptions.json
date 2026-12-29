@@ -1,0 +1,302 @@
+{
+  "schema_version": "0.1.0",
+  "checks": {
+    "BATT-SAFETY-BARRIERS": {
+      "area": "Battery safety",
+      "title": "Battery protection barriers",
+      "description": "Checks that declared battery packs include overvoltage, undervoltage, overcurrent, thermal cutoff, and secondary protection barriers."
+    },
+    "CAT-DEVICE-MODELS": {
+      "area": "Catalog",
+      "title": "Electrical device models",
+      "description": "Checks that every fitted component maps to a valid electrical primitive model in the shared catalog."
+    },
+    "CAT-DRIVER-STATUS": {
+      "area": "Catalog",
+      "title": "Mainline driver status",
+      "description": "Checks that critical subsystems record driver support status in the component truth catalog."
+    },
+    "CAT-ERRATA-AUDIT": {
+      "area": "Catalog",
+      "title": "Silicon errata review",
+      "description": "Checks that active silicon errata affecting used peripherals are reviewed and mitigated."
+    },
+    "CAT-PIN-PROVENANCE": {
+      "area": "Catalog",
+      "title": "Pinout provenance",
+      "description": "Checks that every component pin map cites a verified datasheet or source hash, page, and table."
+    },
+    "DFM-STACKUP-RULES": {
+      "area": "Board manufacture",
+      "title": "Stackup and fabrication rules",
+      "description": "Checks PCB layer thicknesses, copper weights, trace/space limits, drill sizes, and impedance rules for consistency."
+    },
+    "ENV-NO-UNVERIFIED-PINS": {
+      "area": "Envelope",
+      "title": "Envelope pin boundary",
+      "description": "Checks that an envelope-mode design declares no unverified pin-level netlist wiring."
+    },
+    "FW-BOOT-ORDER": {
+      "area": "Firmware",
+      "title": "Boot release sequence",
+      "description": "Checks that the controller boot-release steps satisfy the declared required boot order."
+    },
+    "FW-BUS-ADDRESSES": {
+      "area": "Firmware",
+      "title": "Bus addresses and I2C timing",
+      "description": "Checks for duplicate 7-bit I2C addresses and verifies declared TIMINGR hold times against the kernel clock."
+    },
+    "FW-IO-BANK-VOLTAGE": {
+      "area": "Firmware",
+      "title": "Controller I/O bank voltage",
+      "description": "Checks that every assigned controller signal matches the MCU I/O bank nominal voltage tolerance."
+    },
+    "FW-LOW-POWER-WAKE": {
+      "area": "Firmware",
+      "title": "Low-power wake capability",
+      "description": "Checks that buses marked wake-required connect to MCU pins supporting low-power wake."
+    },
+    "FW-NETLIST-SYNC": {
+      "area": "Firmware",
+      "title": "Firmware-to-netlist pin sync",
+      "description": "Checks that every controller signal matches its physical net, connected package pin, and expected role."
+    },
+    "FW-PINMUX": {
+      "area": "Firmware",
+      "title": "Pinmux and interrupt uniqueness",
+      "description": "Checks that no two signals share an MCU pad or external interrupt line and that alternate functions exist in the catalog."
+    },
+    "KS-DECLARATIONS": {
+      "area": "Kill switches",
+      "title": "Kill-switch declarations",
+      "description": "Checks that every declared hardware kill switch targets a valid domain, cuts at least one rail, and sets a leakage limit."
+    },
+    "MEC-ASSEMBLY-REACH": {
+      "area": "Mechanics",
+      "title": "Assembly accessibility",
+      "description": "Checks that every declared assembly step is reachable and not blocked by an earlier part."
+    },
+    "MEC-BATTERY-SWELL": {
+      "area": "Mechanics",
+      "title": "Battery cavity swell headroom",
+      "description": "Checks that the battery cavity provides the minimum free thickness allowance for end-of-life cell swelling."
+    },
+    "MEC-FPC-BEND": {
+      "area": "Mechanics",
+      "title": "Flex cable bend radii",
+      "description": "Checks that every declared flexible printed circuit bends no tighter than its minimum rated radius."
+    },
+    "MEC-KEEPOUT-COLLISION": {
+      "area": "Mechanics",
+      "title": "3D keepout clearance",
+      "description": "Checks that declared 3D keepout boxes do not collide inside the product coordinate frame."
+    },
+    "MEC-Z-STACKUP": {
+      "area": "Mechanics",
+      "title": "Vertical Z-stackup height",
+      "description": "Checks that nominal, statistical (RSS), and worst-case Z-stackup heights fit within the envelope ceiling."
+    },
+    "NET-COMPILE": {
+      "area": "Netlist",
+      "title": "Netlist compilation",
+      "description": "Checks that all component pins compile cleanly into a valid connectivity graph with no duplicate references."
+    },
+    "NET-GROUND-CONTINUITY": {
+      "area": "Netlist",
+      "title": "Ground continuity",
+      "description": "Checks that a single canonical system ground exists and connects to ground pins across the circuit."
+    },
+    "NET-NO-DANGLING": {
+      "area": "Netlist",
+      "title": "No dangling or NC nets",
+      "description": "Checks that there are zero unintended single-pin nets and zero nets named as no-connect."
+    },
+    "NET-PIN-PARITY": {
+      "area": "Netlist",
+      "title": "Pin-count parity",
+      "description": "Checks that every fitted component accounts for all verified catalog pins as wired or explicit no-connect."
+    },
+    "NET-USB-CONNECTIVITY": {
+      "area": "Netlist",
+      "title": "USB signal continuity",
+      "description": "Checks that external USB data pairs remain connected through declared protection and gating parts."
+    },
+    "PD-SINK-PROTECTION": {
+      "area": "USB Power Delivery",
+      "title": "USB-PD input protection",
+      "description": "Checks that USB-C power inputs include surge TVS, fuse, overvoltage eFuse, CC/SBU protection, and voltage-rated capacitors."
+    },
+    "PWR-CRITICAL-PASSIVES": {
+      "area": "Power",
+      "title": "Critical passive sizing",
+      "description": "Checks required decoupling, bulk capacitance, compensation components, and pull-up/pull-down passives around regulators and supervisors."
+    },
+    "PWR-DRIVER-CONTENTION": {
+      "area": "Power",
+      "title": "No push-pull contention",
+      "description": "Checks that no two active outputs can drive the same electrical node against each other."
+    },
+    "PWR-ENABLE-DEFAULTS": {
+      "area": "Power",
+      "title": "Safe enable defaults",
+      "description": "Checks that power-rail enables and gates default to a safe state while the controller is held in reset."
+    },
+    "PWR-ENABLE-LEVELS": {
+      "area": "Power",
+      "title": "Enable logic thresholds",
+      "description": "Checks that enable-pin drive voltages meet the receiving device's VIH/VIL logic thresholds."
+    },
+    "PWR-MODEL-PHYSICAL": {
+      "area": "Power",
+      "title": "Physical device model bounds",
+      "description": "Checks that passive and semiconductor parameters such as resistance, capacitance, and thresholds are physically valid."
+    },
+    "PWR-NO-SHORTS": {
+      "area": "Power",
+      "title": "No rail-to-rail or ground shorts",
+      "description": "Checks that no two distinct power rails or a power rail and ground collapse to the same conductive node."
+    },
+    "PWR-RAIL-CAPACITY": {
+      "area": "Power",
+      "title": "Rail current capacity",
+      "description": "Checks that each rail's steady and burst load currents remain within its rated current limit."
+    },
+    "PWR-RAIL-LIVENESS": {
+      "area": "Power",
+      "title": "Power rail reachability",
+      "description": "Checks that every declared power rail is fed by a valid upstream source or supply element."
+    },
+    "PWR-RESISTOR-FED-SUPPLY": {
+      "area": "Power",
+      "title": "No resistor-fed supply pins",
+      "description": "Checks that high-current power pins are not accidentally fed solely through a large series resistor."
+    },
+    "PWR-SEQUENCING-DAG": {
+      "area": "Power",
+      "title": "Acyclic power sequencing",
+      "description": "Checks that the power-rail enable and dependency graph contains no circular loops."
+    },
+    "PWR-SETPOINTS": {
+      "area": "Power",
+      "title": "Regulator and clamp setpoints",
+      "description": "Checks feedback dividers, UVLO/OVLO trips, Zener clamps, and hardware cutoff thresholds across component tolerances."
+    },
+    "PWR-VOLTAGE-WINDOW": {
+      "area": "Power",
+      "title": "Supply voltage windows",
+      "description": "Checks that node voltages across worst-case modes stay inside every connected pin's absolute-maximum limits."
+    },
+    "RF-BAND-PERFORMANCE": {
+      "area": "Radio",
+      "title": "RF band match and efficiency",
+      "description": "Checks that required radio bands meet return-loss (S11) and radiated efficiency targets."
+    },
+    "RF-HARMONIC-DESENSE": {
+      "area": "Radio",
+      "title": "Clock harmonic desense",
+      "description": "Checks whether declared clock harmonics land inside receiver bands above the allowed noise floor."
+    },
+    "RF-KEEPOUT-ISOLATION": {
+      "area": "Radio",
+      "title": "Antenna keepout and isolation",
+      "description": "Checks that antenna keepout clearances and antenna-to-antenna isolation meet minimum limits."
+    },
+    "RF-SAR-LIMITS": {
+      "area": "Radio",
+      "title": "SAR exposure limits",
+      "description": "Checks that declared head (1 g) and body (10 g) SAR figures stay below regulatory limits."
+    },
+    "SEC-BOOT-POLICY": {
+      "area": "Security",
+      "title": "Verified-boot policy",
+      "description": "Checks measured boot, anti-rollback counters, buried boot flash placement, and flash protection bit policy."
+    },
+    "SEC-CONTROLLER-ISOLATION": {
+      "area": "Security",
+      "title": "Controller bus isolation",
+      "description": "Checks that untrusted domains cannot back-power or hang controller buses during reset or power-down."
+    },
+    "SEC-CONTROLLER-POWER": {
+      "area": "Security",
+      "title": "Controller power integrity",
+      "description": "Checks that the embedded controller is powered from its trusted always-on supply domain."
+    },
+    "SEC-DEBUG-POLICY": {
+      "area": "Security",
+      "title": "Debug port lockdown",
+      "description": "Checks production debug fuse policy, SWD gating/removability, and absence of undeclared debug headers."
+    },
+    "SEC-DMA-ISOLATION": {
+      "area": "Security",
+      "title": "No untrusted DMA paths",
+      "description": "Checks that high-speed buses crossing from untrusted domains cannot perform direct memory access into host memory."
+    },
+    "SEC-I2C-CONTENTION": {
+      "area": "Security",
+      "title": "I2C bus isolation and pull-ups",
+      "description": "Checks that I2C isolators and pull-up resistors prevent back-powering or forbidden B-side pull-ups."
+    },
+    "SEC-SHARED-FLASH": {
+      "area": "Security",
+      "title": "Shared boot-flash interlock",
+      "description": "Checks that shared non-volatile flash and security peripherals sit behind interlocked break-before-make muxes."
+    },
+    "SEC-USB-DATA-GATE": {
+      "area": "Security",
+      "title": "External USB data gating",
+      "description": "Checks that external USB data ports remain gated open by default until explicitly enabled by the controller."
+    },
+    "SPICE-DECK-BINDINGS": {
+      "area": "SPICE",
+      "title": "SPICE parameter bindings",
+      "description": "Checks that every `@hwc-bind` parameter in simulation decks matches the fitted component value in the catalog."
+    },
+    "STR-BUDGET-CAPS": {
+      "area": "Structure",
+      "title": "Budget and spend ceilings",
+      "description": "Checks BOM targets, cycle spend caps, power ceilings, and required radio bands against budget limits."
+    },
+    "STR-INSTANCES": {
+      "area": "Structure",
+      "title": "Valid component instances",
+      "description": "Checks that every instance has a unique reference designator, non-placeholder MPN, and declared trust domain."
+    },
+    "STR-OPENNESS-POLICY": {
+      "area": "Structure",
+      "title": "Hardware openness policy",
+      "description": "Checks that every component openness tier meets or beats its domain ceiling and avoids blocked NDA/blob tiers."
+    },
+    "STR-TRUST-DOMAINS": {
+      "area": "Structure",
+      "title": "Trust domain definitions",
+      "description": "Checks that trust domains are uniquely defined with valid classes and openness ceilings."
+    },
+    "THM-MULTILAYER-LIMITS": {
+      "area": "Thermal",
+      "title": "Thermal temperature limits",
+      "description": "Checks steady-state skin, junction, and battery-charging temperatures against declared thermal ceilings."
+    }
+  },
+  "prefixes": {
+    "KS-DECL-": {
+      "area": "Kill switches",
+      "title": "Required kill switch: {target}",
+      "description": "Checks that domain `{target}` has a declared physical hardware kill switch as required by the budget or domain policy."
+    },
+    "KS-PHYSICAL-CUT/": {
+      "area": "Kill switches",
+      "title": "Physical power cut: {target}",
+      "description": "Checks that toggling `{target}` open physically disconnects all declared supply rails feeding its target domain."
+    },
+    "KS-NO-BACKPOWER/": {
+      "area": "Kill switches",
+      "title": "No back-power path: {target}",
+      "description": "Checks that no crossing signal into `{target}` can back-power the isolated domain through ESD clamps or un-isolated I/O."
+    },
+    "KS-LEAKAGE/": {
+      "area": "Kill switches",
+      "title": "Off-state leakage limit: {target}",
+      "description": "Checks that total worst-case leakage current across `{target}` barriers stays at or below the domain microamp limit."
+    }
+  }
+}
