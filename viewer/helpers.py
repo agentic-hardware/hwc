@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import re
+import tomllib
 from pathlib import Path
 
-from evaluate import CATALOG, ROOT, read_json
+from evaluate import CATALOG, ROOT, read_json, read_toml
 
 NATURAL_RE = re.compile(r"(\d+)")
 AMP_RE = re.compile(r"(?:^|[\s,/;])(\d+(?:\.\d+)?)A(?:$|[\s,/;])")
@@ -174,3 +175,39 @@ def build_bom_grouped(bom: list[dict]) -> list[dict]:
         })
     out.sort(key=lambda r: (r["dnp"], natural_key(r["refdes_list"][0])))
     return out
+
+
+def toolchain_summary() -> dict:
+    """Live toolchain, catalog, and diagnostic-contract counts derived from repository files."""
+    cargo = read_toml(ROOT / "engine/Cargo.toml")
+    pkg = cargo.get("package", {}) if isinstance(cargo.get("package"), dict) else {}
+    deps = cargo.get("dependencies", {}) if isinstance(cargo.get("dependencies"), dict) else {}
+    models = read_toml(CATALOG / "models.toml").get("models", {})
+    models = models if isinstance(models, dict) else {}
+    model_kinds = sorted({m.get("kind") for m in models.values() if isinstance(m, dict) and isinstance(m.get("kind"), str)})
+    mcu_profiles = []
+    for path in sorted((CATALOG / "mcu").glob("*.toml")):
+        try:
+            doc = tomllib.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        mpn = doc.get("mpn")
+        package = doc.get("package")
+        if isinstance(mpn, str) and mpn:
+            mcu_profiles.append({"mpn": mpn, "package": package if isinstance(package, str) else ""})
+    schema = read_json(ROOT / "schemas/verifier-report.schema.json")
+    defs = schema.get("$defs", {}) if isinstance(schema.get("$defs"), dict) else {}
+    codes = defs.get("diagnostic_code", {}).get("enum", []) if isinstance(defs.get("diagnostic_code"), dict) else []
+    subcodes = defs.get("subcode", {}).get("enum", []) if isinstance(defs.get("subcode"), dict) else []
+    return {
+        "version": pkg.get("version", "") if isinstance(pkg.get("version"), str) else "",
+        "license": pkg.get("license", "") if isinstance(pkg.get("license"), str) else "",
+        "dependencies": sorted(k for k in deps if isinstance(k, str)),
+        "model_count": len(models),
+        "model_kinds": model_kinds,
+        "truth_count": len(list((CATALOG / "truths").glob("*.json"))),
+        "part_record_count": len(list((CATALOG / "parts").glob("*.json"))),
+        "mcu_profiles": mcu_profiles,
+        "diagnostic_code_count": len(codes) if isinstance(codes, list) else 0,
+        "subcode_count": len(subcodes) if isinstance(subcodes, list) else 0,
+    }

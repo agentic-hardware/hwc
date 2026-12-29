@@ -25,7 +25,8 @@ from evaluate import (  # noqa: E402
     evaluate, expected_bundle_files, gate_clean, is_stale, load_manifest, mcad_payload, read_json, read_toml, run,
     signature, tracked_design_files, tracked_spice_decks)
 from g0_evidence import collect_g0_evidence  # noqa: E402
-from helpers import build_bom_grouped, describe_check, load_check_docs, load_parts, natural_key, part_metadata  # noqa: E402
+from helpers import (  # noqa: E402
+    build_bom_grouped, describe_check, load_check_docs, load_parts, natural_key, part_metadata, toolchain_summary)
 from kicad_svg import extract_sheet_index, render_svg  # noqa: E402
 
 STATIC = ROOT / "viewer" / "static"
@@ -279,7 +280,44 @@ def design_payload(slug: str) -> dict:
     }
 
 
+TRUST_SCOPE_LABELS = {
+    "BSP_POWER_THERMAL_ONLY": "Bring-up board: power, thermal & OS (boot flash stays on CM5)",
+    "FULL_SUB6_5G_CHIP_DOWN_TARGET": "Handheld target: full verified boot (planned chip-down layout)",
+    "REFERENCE_DESIGN_NON_PHONE": "Non-phone reference board (cross-product generality proof)",
+}
+DOMAIN_LABELS = {
+    "dom_baseband": "Cellular modem",
+    "dom_wifi": "Wi-Fi & Bluetooth",
+    "dom_mic": "Microphone",
+    "dom_cam": "Camera",
+    "dom_gnss": "GNSS (GPS)",
+}
+
+
 def compare_rows(designs: dict[str, dict]) -> list[dict]:
+    def mode_label(d: dict) -> str:
+        raw = d["manifest"].get("mode", "")
+        return {"full_netlist": "Full circuit netlist", "envelope": "Mechanical & budget envelope"}.get(
+            raw, raw.replace("_", " "))
+
+    def gate_label(d: dict) -> str | None:
+        gate = d["manifest"].get("gate_id")
+        return f"Stage {gate}" if gate else None
+
+    def po_label(d: dict) -> str:
+        raw = d["manifest"].get("po_status", "")
+        if raw == "ZERO_POS_PLACED":
+            return "None placed (locked until stage G4)"
+        return raw.replace("_", " ").replace("POS", "POs")
+
+    def trust_label(d: dict) -> str:
+        raw = d["manifest"].get("trust_scope", "")
+        return TRUST_SCOPE_LABELS.get(raw, raw.replace("_", " "))
+
+    def ks_domains(d: dict) -> list[str]:
+        return [DOMAIN_LABELS.get(x, x.removeprefix("dom_").replace("_", " "))
+                for x in d["budget"].get("required_kill_switch_domains", [])]
+
     def controller(d: dict) -> str | None:
         c = d["controller"]
         return c and f"{c['mcu_mpn']}, {len(c['signals'])} signals, {len(c['exti_lines'])} EXTI"
@@ -298,11 +336,11 @@ def compare_rows(designs: dict[str, dict]) -> list[dict]:
         return s and f"{s.get('passed_count', 0)} of {s.get('required_count', 0)} passed"
 
     spec = [
-        ("Status", "Design mode", lambda d: d["manifest"].get("mode", "").replace("_", " ")),
-        ("Status", "Current gate", lambda d: d["manifest"].get("gate_id")),
-        ("Status", "Purchase orders", lambda d: d["manifest"].get("po_status", "").replace("_", " ").replace("POS", "POs")),
-        ("Status", "Trust scope", lambda d: d["manifest"].get("trust_scope", "").replace("_", " ")),
-        ("Status", "Denominator checks", checks),
+        ("Status", "Design mode", mode_label),
+        ("Status", "Current gate", gate_label),
+        ("Status", "Purchase orders", po_label),
+        ("Status", "Trust scope", trust_label),
+        ("Status", "Required checks passed", checks),
         ("Board", "PCB layers", lambda d: d["stackup"] and f"{d['stackup']['layer_count']} ({d['stackup']['stackup_code']})"),
         ("Board", "Size", size),
         ("Board", "Parts", lambda d: len(d["bom"])),
@@ -312,7 +350,7 @@ def compare_rows(designs: dict[str, dict]) -> list[dict]:
         ("Power", "Battery and charger", battery),
         ("Security", "Trust domains", lambda d: len(d["domains"])),
         ("Security", "Hardware kill switches", lambda d: len(d["kill_switches"])),
-        ("Security", "budget.required_kill_switch_domains", lambda d: d["budget"].get("required_kill_switch_domains")),
+        ("Security", "Domains requiring a physical kill switch", ks_domains),
         ("Function", "Controller", controller),
         ("Function", "RF bands", lambda d: [b["name"] for c in d["rf_chains"] for b in c.get("bands", [])]),
         ("Function", "SPICE decks", lambda d: len(d["spice_decks"]) or None),
@@ -343,7 +381,8 @@ def designs_payload() -> dict:
                 "spice_count": len(d["spice_decks"])} for s, d in designs.items()]
     return {"designs": summary, "matrix": compare_rows(designs),
             "families": [{"id": f, "in": [s for s in designs if f in families[s]]} for f in sorted(every)],
-            "track_a": read_toml(DESIGNS / "track-a-som.toml") or None}
+            "track_a": read_toml(DESIGNS / "track-a-som.toml") or None,
+            "toolchain": toolchain_summary()}
 
 
 class Handler(BaseHTTPRequestHandler):

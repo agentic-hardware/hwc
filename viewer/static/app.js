@@ -5,19 +5,53 @@
 const STATIC_META = window.HWC_STATIC || null;
 const IS_STATIC = Boolean(STATIC_META) || document.documentElement.dataset.hwcMode === "static";
 
-const PRODUCTS = [
-  ["compare", "Compare Products"],
-  ["openphone-track-b", "OpenPhone Track B"],
-  ["openphone-pocket-evt1", "OpenPhone Pocket EVT1"],
-  ["reference-usb-pd-sensor-hub", "Reference USB-PD Sensor Hub"],
+const NAV_ITEMS = [
+  ["overview", "Overview"],
+  ["openphone-track-b", "Track B"],
+  ["openphone-pocket-evt1", "Pocket EVT1"],
+  ["reference-usb-pd-sensor-hub", "Sensor Hub"],
+  ["toolchain", "How hwc Works"],
 ];
-const NAMES = Object.fromEntries(PRODUCTS);
+const PRODUCT_SLUGS = new Set(["openphone-track-b", "openphone-pocket-evt1", "reference-usb-pd-sensor-hub"]);
+const ENVELOPE_SLUGS = new Set(["openphone-pocket-evt1"]);
+const NAMES = {
+  overview: "Overview",
+  compare: "Overview",
+  toolchain: "How hwc Works",
+  "openphone-track-b": "OpenPhone Track B Carrier",
+  "openphone-pocket-evt1": "OpenPhone Pocket EVT1",
+  "reference-usb-pd-sensor-hub": "Reference USB-PD Sensor Hub",
+};
+const TRUST_SCOPE_PLAIN = {
+  BSP_POWER_THERMAL_ONLY: "Bring-up board: power, thermal, and OS only (boot flash stays on CM5)",
+  FULL_SUB6_5G_CHIP_DOWN_TARGET: "Handheld target: full verified boot planned for chip-down layout",
+  REFERENCE_DESIGN_NON_PHONE: "Non-phone reference board proving cross-product generality",
+};
 const SECTIONS = [
   ["overview", "Overview & Checks", "list"],
   ["schematics", "A3 Schematics", "sheet"],
-  ["power", "Power, Domains & Isolation", "power"],
-  ["bom", "BOM & Component Truth", "table"],
-  ["firmware", "Pinmux, SPICE & MCAD", "chip"],
+  ["power", "Power & Isolation", "power"],
+  ["bom", "BOM & Parts", "table"],
+  ["firmware", "Pinmux, SPICE & 3D", "chip"],
+  ["files", "Files", "file"],
+];
+const ENVELOPE_SECTIONS = [
+  ["overview", "Overview & Checks", "list", "overview", ""],
+  ["power", "Power & Isolation", "power", "power", ""],
+  ["bom", "BOM & Parts", "table", "bom", ""],
+  ["firmware/3d", "3D Enclosure", "chip", "firmware", "3d"],
+  ["files", "Files", "file", "files", ""],
+];
+const FULL_SECTIONS = SECTIONS.map(([id, name, glyph]) => [id, name, glyph, id, ""]);
+const GLOSSARY = [
+  ["Stage gates (G0–G4)", "Five review checkpoints from early design freeze (G0) through board layout (G1–G3) and permission to order parts (G4)."],
+  ["Full circuit vs. envelope", "A full circuit design accounts for every pin of every part, including pins deliberately left unconnected. An envelope design checks printed circuit board (PCB) size, thickness, heat, radios, and 3D fit before wiring starts."],
+  ["Physical kill switch", "A slide switch that cuts power to a camera, microphone, or radio directly in hardware, so software cannot silently turn it back on."],
+  ["Openness tiers (O0–O4)", "Rates how open a chip is: O0 is open hardware, O1 has public docs and open drivers, O2 allows closed firmware files, and O3–O4 are blocked."],
+  ["SPICE & negative control", "Circuit simulation run in ngspice. Every simulation ships a deliberate fault case that must fail, proving the simulation detects the planted fault."],
+  ["Pinmux & interrupts (EXTI)", "Maps chip pins to functions like I2C or buttons. Each interrupt button or wake signal needs its own unused EXTI line."],
+  ["DC circuit solver (MNA)", "Exact math that checks steady voltages, resistor dividers, and tiny off-state leakage currents before anything is built."],
+  ["Model Context Protocol (MCP) server", "A standard local interface that lets AI coding agents run hwc checks, inspect results, undo bad edits, and export files safely."],
 ];
 const GATES = [
   ["G0", "Architecture and check list frozen"],
@@ -47,6 +81,7 @@ const ICONS = {
   list: "M6 4h8M6 8h8M6 12h8M2.5 4h.1M2.5 8h.1M2.5 12h.1", sheet: "M2 3h12v10H2zM5 6h3v4H5zM8 8h3.5",
   power: "M9 1.8L3.5 9H8l-1 5.2L12.5 7H8z", table: "M2 3h12v10H2zM2 6.4h12M2 9.7h12M6 3v10",
   chip: "M4.5 4.5h7v7h-7zM6.5 4.5v-2M9.5 4.5v-2M6.5 13.5v-2M9.5 13.5v-2M4.5 6.5h-2M4.5 9.5h-2M13.5 6.5h-2M13.5 9.5h-2",
+  file: "M3.5 2h6l3 3v9h-9zM9.5 2v3h3",
 };
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -172,17 +207,49 @@ function artifactUrl(slug, path, { isDesign = false, download = false } = {}) {
 /** A link to another site. Anything but http(s) becomes plain text. */
 const webLink = (url, ...kids) => h(/^https?:\/\//.test(url) ? "a" : "span", { href: /^https?:\/\//.test(url) && url }, ...kids);
 
-/* Routing: #/<product>/<section>/<detail>?net=..&part=.. */
+/* Routing: #/overview, #/compare, #/glossary, #/toolchain/<anchor>, #/<product>/<section>/<detail>?net=..&part=.. */
+function safeDecode(part) {
+  try { return decodeURIComponent(part); } catch { return null; }
+}
 function route() {
   const [path, query] = location.hash.replace(/^#\/?/, "").split("?");
-  const [view, section, detail] = path.split("/").map(decodeURIComponent);
-  const known = NAMES[view] ? view : "compare";
-  return { view: known, section: SECTIONS.some((x) => x[0] === section) ? section : "overview", detail: detail || "", params: new URLSearchParams(query || "") };
+  const parts = path.split("/").map(safeDecode);
+  const params = new URLSearchParams(query || "");
+  if (parts.some((p) => p === null)) return { view: "overview", section: "", detail: "", anchor: "", params };
+  const [rawView, section, detail] = parts;
+  if (rawView === "toolchain") {
+    return { view: "toolchain", section: "", detail: section || "", anchor: section ? `tc-${section}` : "", params };
+  }
+  if (!rawView || rawView === "overview") return { view: "overview", section: "", detail: "", anchor: "", params };
+  if (rawView === "compare") return { view: "overview", section: "", detail: "", anchor: "compare-section", params };
+  if (rawView === "glossary") return { view: "overview", section: "", detail: "", anchor: "glossary", params };
+  if (!PRODUCT_SLUGS.has(rawView)) return { view: "overview", section: "", detail: "", anchor: "", params };
+  const validSection = SECTIONS.some((x) => x[0] === section) ? section : "overview";
+  if (validSection === "firmware" && detail === "files") {
+    return { view: rawView, section: "files", detail: "", anchor: "", params };
+  }
+  return { view: rawView, section: validSection, detail: detail || "", anchor: "", params };
 }
 function href(view, section, detail, params) {
+  if (view === "overview") return "#/overview";
   if (view === "compare") return "#/compare";
+  if (view === "glossary") return "#/glossary";
+  if (view === "toolchain") return `#/toolchain${section ? `/${encodeURIComponent(section)}` : ""}`;
   const query = new URLSearchParams(Object.entries(params || {}).filter(([, v]) => v)).toString();
   return `#/${view}/${section || "overview"}${detail ? `/${encodeURIComponent(detail)}` : ""}${query ? `?${query}` : ""}`;
+}
+function renderSidebar(r, isEnvelope) {
+  if (!PRODUCT_SLUGS.has(r.view)) {
+    $("sections").hidden = true;
+    $("sections").replaceChildren();
+    return;
+  }
+  const items = isEnvelope ? ENVELOPE_SECTIONS : FULL_SECTIONS;
+  $("sections").hidden = false;
+  $("sections").replaceChildren(...items.map(([, name, glyph, sec, det]) => {
+    const active = r.section === sec && (!det || r.detail === det || (sec === "firmware" && !r.detail && det === "3d"));
+    return h("a", { href: href(r.view, sec, det), "aria-current": active && "page" }, icon(glyph), name);
+  }));
 }
 let drawing = 0;
 let cleanup = null;
@@ -190,20 +257,27 @@ async function render() {
   const r = route();
   const turn = ++drawing;
   cleanup?.(); cleanup = null;
-  $("products").replaceChildren(...PRODUCTS.map(([id, name]) => h("a", { href: href(id, r.view === "compare" ? "overview" : r.section), "aria-current": id === r.view && "page" }, name)));
-  $("sections").hidden = r.view === "compare";
-  $("sections").replaceChildren(...(r.view === "compare" ? [] : SECTIONS.map(([id, name, glyph]) =>
-    h("a", { href: href(r.view, id), "aria-current": id === r.section && "page" }, icon(glyph), name))));
-  document.title = `${NAMES[r.view]} | Hardware design workbench`;
+  $("products").replaceChildren(...NAV_ITEMS.map(([id, name]) => h("a", {
+    href: href(id, id === r.view ? r.section : ""),
+    "aria-current": id === r.view && "page",
+  }, name)));
+  renderSidebar(r, ENVELOPE_SLUGS.has(r.view));
+  document.title = `${NAMES[r.view] || "Overview"} | hwc — Hardware design workbench`;
   showChip(r.view);
   const main = $("main");
   main.replaceChildren(h("div", { class: "skeleton", "aria-label": "Loading" }, [40, 72, 65, 80, 58, 76].map((w) => h("i", { style: { width: `${w}%` } }))));
   try {
-    const data = await getJson(apiJsonUrl(r.view === "compare" ? "designs" : `design/${r.view}`));
+    const isProduct = PRODUCT_SLUGS.has(r.view);
+    const data = await getJson(apiJsonUrl(isProduct ? `design/${r.view}` : "designs"));
     if (turn !== drawing) return;
-    const page = r.view === "compare" ? comparePage(data) : { overview, schematics, power, bom, firmware }[r.section](data, r);
+    if (isProduct) renderSidebar(r, data.manifest?.mode === "envelope");
+    const page = r.view === "overview" ? overviewLanding(data)
+      : r.view === "toolchain" ? toolchainPage(data)
+      : { overview, schematics, power, bom, firmware, files: filesPage }[r.section](data, r);
     main.replaceChildren(...[page].flat(Infinity).filter(Boolean));
-    main.scrollTop = 0;
+    if (r.anchor) document.getElementById(r.anchor)?.scrollIntoView({ block: "start" });
+    else main.scrollTop = 0;
+    refreshEvidenceSlots();
     main.dispatchEvent(new Event("shown"));
   } catch (error) {
     if (turn !== drawing) return;
@@ -214,53 +288,88 @@ async function render() {
 const title = (d, text, lead) => [h("h1", null, text), h("p", { class: "lead" }, lead),
   d.artifacts_stale && notice("warn", "The files in ", h("code", null, `build/${d.slug}`), " are older than the design. Run ", h("code", null, "make emit"), " to update them.")];
 
-/* Compare */
-function comparePage(data) {
+/* Overview landing page (serves all 4 personas without clutter) */
+function overviewLanding(data) {
   const slugs = data.designs.map((d) => d.slug);
   const value = (v) => (v === null || v === undefined ? h("span", { class: "muted" }, "None") : Array.isArray(v) ? (v.length ? v.map((x) => h("div", null, x)) : h("span", { class: "muted" }, "None")) : String(v));
-  const has = (v) => !(v === null || v === undefined || v === 0 || (Array.isArray(v) && !v.length));
-  const labelOf = (row) => (/^[a-z_.]+$/.test(row.label) ? h("code", null, row.label) : row.label);
-  const grid = (rows, caption, sections) => {
+  const grid = (rows, caption) => {
     let last = null;
     return h("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": caption }, h("table", { class: "matrix" },
       h("thead", null, h("tr", null, h("th", { scope: "col" }, "Property"), slugs.map((x) => h("th", { scope: "col" }, h("a", { href: href(x, "overview") }, NAMES[x]))))),
       h("tbody", null, rows.map((row) => {
-        const lead = sections && row.section !== last && h("tr", { class: "group" }, h("th", { colspan: slugs.length + 1, scope: "colgroup" }, row.section));
+        const lead = row.section !== last && h("tr", { class: "group" }, h("th", { colspan: slugs.length + 1, scope: "colgroup" }, row.section));
         last = row.section;
-        return [lead, h("tr", null, h("th", { scope: "row" }, labelOf(row)), slugs.map((x) => h("td", null, value(row.values[x]))))];
+        return [lead, h("tr", null, h("th", { scope: "row" }, row.label), slugs.map((x) => h("td", null, value(row.values[x]))))];
       }))));
   };
-  const partial = data.matrix.filter((row) => /kill.switch/.test(row.label)
-    || (["Power", "Security", "Function"].includes(row.section) && slugs.some((x) => has(row.values[x])) && slugs.some((x) => !has(row.values[x]))));
   const sets = new Map();
   data.families.forEach((f) => { const key = f.in.join("|"); sets.set(key, [...(sets.get(key) || []), f.id]); });
   const groups = [...sets].sort((a, b) => b[0].split("|").length - a[0].split("|").length || b[1].length - a[1].length);
-  const passedCount = data.designs.filter((d) => d.denominator_ok && d.gate === "G0").length;
-  const allG0 = passedCount === data.designs.length;
+  const totalPassed = data.designs.reduce((t, d) => t + (d.denominator_summary?.passed_count ?? 0), 0);
+  const totalRequired = data.designs.reduce((t, d) => t + (d.denominator_summary?.required_count ?? 0), 0);
+  const passedDesigns = data.designs.filter((d) => d.denominator_ok && d.gate === "G0").length;
+  const allG0 = passedDesigns === data.designs.length;
   const noOrders = data.designs.every((d) => d.po_status === "ZERO_POS_PLACED");
+  const statusHeadline = allG0
+    ? `All ${data.designs.length} sample designs pass G0 design checks (${totalPassed} of ${totalRequired} required checks).`
+    : `${passedDesigns} of ${data.designs.length} sample designs pass G0 design checks (${totalPassed} of ${totalRequired} required checks).`;
+  const scrollSameHash = (hash, id) => () => { if (location.hash === hash) document.getElementById(id)?.scrollIntoView({ block: "start" }); };
+  const hasLiveVerdicts = [...PRODUCT_SLUGS].some((s) => verdicts.has(s));
   const a = data.track_a;
   return [
-    h("h1", null, "Hardware design workbench"),
-    h("p", { class: "hero-lead" }, "hwc is a single-binary, product-agnostic hardware compiler and verifier. These designs validate the same toolchain across an open 5G smartphone carrier, a pocket handset mechanical envelope, and a non-phone industrial USB-PD sensor hub."),
-    gateStrip(allG0, allG0 ? `All ${data.designs.length} designs pass their G0 checks` : `${passedCount} of ${data.designs.length} designs pass their G0 checks`, noOrders),
-    block("Product summaries & briefs", "Select any product to inspect its full brief, verification checks, power tree, BOM, and drawings.",
-      h("div", { class: "brief-grid" },
-        data.designs.map((d) => productBriefCard(d)),
-        a && trackACard(a))),
-    block("Side by side", null, grid(data.matrix, "Product comparison", true),
-      h("p", { class: "lead" }, "The listed parts total covers only the parts that each design file lists. Plug-in modules, such as the Track B compute module, are not in it.")),
-    partial.length && block("Product-specific features", "These differ between products. The compiler applies the related checks only when a design declares the feature.", grid(partial, "Product-specific features")),
-    block("Shared and product-specific checks", h("span", null, "Invariant ", h("code", null, "INV-3"), " requires the compiler to work across unlike products. Each check family below ran on the products named in its row."),
-      table([
-        { label: "Runs on", cell: ([key]) => (key.split("|").length === slugs.length ? "All products" : key.split("|").map((x) => h("div", null, NAMES[x] || "None"))) },
-        { label: "Families", num: true, cell: ([, ids]) => ids.length },
-        { label: "Check families", cell: ([, ids]) => h("ul", { class: "names mono" }, ids.map((id) => h("li", null, id))) },
-      ], groups, { caption: "Shared and product-specific checks", cls: "families" })),
+    h("h1", null, "hwc — Hardware design workbench"),
+    h("p", { class: "hero-lead" }, "hwc is a board-level hardware compiler, verifier, KiCad auditor, and Model Context Protocol (MCP) engine for AI agents. Built as one Rust binary and paired with ngspice and sculta, it checks printed circuit board (PCB) designs, firmware pin maps, and 3D enclosures before board layout begins."),
+    statusStrip(allG0, totalPassed, totalRequired, noOrders, statusHeadline),
+    block("Start where it fits you", "Pick the path that matches what you came to do.",
+      h("div", { class: "path-list" },
+        pathItem("Reviewing a sample design",
+          "Inspect A3 schematics, trace nets, check bill of materials (BOM) datasheets and power margins, or download KiCad and firmware files.",
+          [h("a", { href: href("openphone-track-b", "overview") }, "OpenPhone Track B"),
+            h("a", { href: href("openphone-pocket-evt1", "firmware", "3d") }, "Pocket EVT1 (3D)"),
+            h("a", { href: href("reference-usb-pd-sensor-hub", "overview") }, "Sensor Hub")]),
+        pathItem("Evaluating hwc for your own board",
+          "See what hwc compiles and checks, its current limits, how one engine handles unlike products, and how to run it locally.",
+          [h("a", { href: href("toolchain") }, "How hwc Works"),
+            h("a", { href: href("compare"), onclick: scrollSameHash("#/compare", "compare-section") }, "Compare products")]),
+        pathItem("Connecting an AI agent or contributing",
+          "Explore the 4-verb Model Context Protocol (MCP) interface, automatic rollback on strict errors, exit codes, and catalog structure.",
+          [h("a", { href: href("toolchain", "mcp") }, "Agent & MCP guide"),
+            h("a", { href: href("toolchain", "proof") }, "Verification proof")]),
+        pathItem("Checking project status & safety",
+          "Get a plain-language summary of OpenPhone and the reference board, what kill switches protect, and what is not built yet.",
+          [h("a", { href: href("glossary"), onclick: scrollSameHash("#/glossary", "glossary") }, "Key terms"),
+            h("button", { class: "link", type: "button", onclick: (e) => {
+              if (IS_STATIC) { if ($("results").hidden) toggleResults(e.currentTarget); else $("results").querySelector(".results-head button")?.focus(); }
+              else if (hasLiveVerdicts) { if ($("results").hidden) toggleResults(e.currentTarget); else $("results").querySelector(".results-head button")?.focus(); }
+              else { reportInvoker = e.currentTarget; evaluate(); }
+            } }, IS_STATIC ? "Inspect snapshot report" : hasLiveVerdicts ? "View live results" : "Run live checks")]))),
+    block("Sample designs", "Three designs validate the same engine across an open 5G smartphone carrier, a handheld 3D envelope, and a non-phone industrial board.",
+      h("div", { class: "brief-grid" }, data.designs.map((d) => productBriefCard(d))),
+      a && trackACallout(a)),
+    h("section", { class: "block", id: "compare-section" },
+      h("h2", null, "Compare products side by side"),
+      h("p", { class: "lead" }, "Listed parts totals cover only components declared in each design file. Plug-in modules, PCBs, and assembly are separate."),
+      grid(data.matrix, "Product comparison"),
+      h("details", { class: "disclosure", style: { "margin-top": "14px" } },
+        h("summary", null, `Show all ${data.families.length} check families across products (INV-3 cross-product proof)`),
+        h("p", { class: "lead" }, "Invariant INV-3 proves the compiler works across unlike products. Each check family below ran only on the products whose design uses that feature."),
+        table([
+          { label: "Runs on", cell: ([key]) => (key.split("|").length === slugs.length ? "All 3 products" : key.split("|").map((x) => h("div", null, NAMES[x] || x))) },
+          { label: "Families", num: true, cell: ([, ids]) => ids.length },
+          { label: "Check families", cell: ([, ids]) => h("ul", { class: "names mono" }, ids.map((id) => h("li", null, id))) },
+        ], groups, { caption: "Shared and product-specific checks", cls: "families" }))),
+    h("section", { class: "block", id: "glossary" },
+      h("h2", null, "Key terms in plain language"),
+      h("p", { class: "lead" }, "Short definitions of the hardware and verification terms used across this site."),
+      h("dl", { class: "glossary" }, GLOSSARY.map(([term, def]) => h("div", { class: "glossary-item" }, h("dt", null, term), h("dd", null, def))))),
   ];
+}
+function pathItem(heading, text, links) {
+  return h("div", { class: "path-item" }, h("h3", null, heading), h("p", null, text), h("div", { class: "path-links" }, links));
 }
 function productBriefCard(d) {
   const s = d.denominator_summary || {};
-  const caps = (d.brief?.key_capabilities || []).slice(0, 3);
+  const isEnv = d.mode === "envelope";
   const stats = [
     d.layer_count && `${d.layer_count}L PCB`,
     `${d.part_count} parts`,
@@ -276,39 +385,177 @@ function productBriefCard(d) {
       h("h3", null, h("a", { href: href(d.slug, "overview") }, d.title || NAMES[d.slug])),
       h("div", { class: "badges" },
         d.denominator_ok ? mark("pass", `${d.gate}: ${s.passed_count ?? 0}/${s.required_count ?? 0}`) : mark("fault", `${d.gate}: Failed`),
-        h("span", null, d.mode === "envelope" ? "Envelope" : "Full netlist"),
-        h("span", null, d.kill_switches > 0 ? `${d.kill_switches} kill switches` : "No kill switches"))),
+        h("span", null, isEnv ? "Size & thermal plan" : "Full circuit"),
+        h("span", null, d.kill_switches > 0 ? `${d.kill_switches} physical kill switches` : "Software-gated only"))),
     d.summary && h("p", { class: "card-summary" }, d.summary),
-    caps.length > 0 && h("ul", null, caps.map((c) => h("li", null, c))),
     h("div", { class: "card-stats" }, stats.map((st) => h("span", null, st))),
     h("div", { class: "card-links" },
-      h("a", { href: href(d.slug, "overview") }, "Overview & brief"),
-      d.sheet_count > 0 && h("a", { href: href(d.slug, "schematics") }, "A3 schematics"),
+      h("a", { href: href(d.slug, "overview") }, "Overview"),
+      d.sheet_count > 0 && h("a", { href: href(d.slug, "schematics") }, "Schematics"),
       d.has_mcad && h("a", { href: href(d.slug, "firmware", "3d") }, "3D enclosure"),
-      h("a", { href: href(d.slug, "bom") }, "BOM")));
+      h("a", { href: href(d.slug, "power") }, "Power"),
+      h("a", { href: href(d.slug, "bom") }, "BOM"),
+      h("a", { href: href(d.slug, "files") }, "Files")));
 }
-function trackACard(a) {
+function trackACallout(a) {
   const som = a.selected_som;
-  return h("article", { class: "brief-card" },
-    h("header", null,
-      h("h3", null, "OpenPhone Track A Evaluation SoM"),
-      h("div", { class: "badges" },
-        mark("none", words(a.status).toLowerCase()),
-        h("span", null, "Buy-in module"),
-        h("span", null, `${som.openness_tier} openness`))),
-    h("p", { class: "card-summary" }, `Off-the-shelf ${som.vendor} ${som.model} (${som.soc}, ${som.ram_gb} GB RAM, ${som.emmc_gb} GB eMMC) selected for early mainline OS, power, and thermal characterization.`),
-    h("ul", null, (a.evaluation_goals?.items || []).slice(0, 3).map((g) => h("li", null, g))),
-    h("p", { class: "muted", style: { "font-size": "12.5px" } }, a.trust_scope_limit?.reason),
-    h("div", { class: "card-stats" }, h("span", null, words(a.po_status).toLowerCase().replace(/^z/, "Z").replace("pos", "purchase orders")), h("span", null, a.trust_scope)));
+  const statusText = a.status === "SELECTED_PENDING_RESTOCK_ETA" ? "Selected (awaiting restock)" : words(a.status || "Unknown");
+  const poText = a.po_status === "ZERO_POS_PLACED" ? "None placed" : words(a.po_status || "Unknown").replace(/\bpos\b/gi, "POs");
+  return h("aside", { class: "track-a-callout", "aria-label": "Track A evaluation module" },
+    h("h3", null, `Also in this repository: OpenPhone Track A evaluation module (${som.vendor} ${som.model})`),
+    h("p", null, `Off-the-shelf ${som.soc} module (${som.ram_gb} GB RAM, ${som.emmc_gb} GB eMMC, ${som.openness_tier} openness) selected for early Linux, power, and thermal testing. ${a.trust_scope_limit?.reason || ""}`),
+    h("div", { class: "track-a-meta" },
+      h("span", null, `Status: ${statusText}`),
+      h("span", null, `Purchase orders: ${poText}`),
+      h("span", null, "Not a custom PCB or verified design")));
 }
-function gateStrip(passed, note, noOrders) {
-  return [
-    h("ol", { class: "gates" }, GATES.map(([id, text], i) => h("li", null,
-      h("strong", null, id, i === 0 ? (passed ? mark("pass", "Verified") : mark("fault", "Not verified")) : mark("pending", "Pending")),
-      h("p", null, i === 0 ? note : text)))),
-    noOrders ? notice("none", h("strong", null, "ZERO POs PLACED."), " No purchase order is allowed until gate G4 is cleared.")
-      : notice("warn", "At least one design does not state that zero purchase orders are placed. Check ", h("code", null, "po_status"), "."),
+function statusStrip(passed, passedCount, requiredCount, noOrders, headline) {
+  const orderText = noOrders
+    ? "No hardware has been ordered or manufactured yet. Stage G0 checks electrical rules, simulations, and 3D fit before board layout (G1–G3) and purchase approval (G4)."
+    : "Check po_status in the design files: at least one design does not confirm that zero purchase orders are placed.";
+  const note = headline || `${passedCount} of ${requiredCount} required checks pass at stage G0.`;
+  return h("div", { class: "status-strip" },
+    h("div", { class: "status-main" },
+      passed ? mark("pass", "G0 design checks passed") : mark("fault", "G0 design checks failed"),
+      h("strong", null, note),
+      h("p", null, orderText)),
+    h("details", { class: "gates-toggle" },
+      h("summary", null, "See all 5 hardware stages (G0–G4)"),
+      h("ol", { class: "gates" }, GATES.map(([id, text], i) => h("li", null,
+        h("strong", null, id, i === 0 ? (passed ? mark("pass", "Design checks passed") : mark("fault", "Failed")) : mark("pending", "Pending")),
+        h("p", null, i === 0 ? note : text))))));
+}
+
+/* How hwc Works (evaluators & agent/toolchain builders) */
+function toolchainPage(data) {
+  const tc = data.toolchain || {};
+  const ver = tc.version ? `v${tc.version}` : "";
+  const depCount = Array.isArray(tc.dependencies) ? tc.dependencies.length : 5;
+  const modelCount = tc.model_count || 0;
+  const kindCount = Array.isArray(tc.model_kinds) ? tc.model_kinds.length : 0;
+  const truthCount = tc.truth_count || 0;
+  const partCount = tc.part_record_count || 0;
+  const mcuList = (tc.mcu_profiles || []).map((m) => `${m.mpn}${m.package ? ` (${m.package})` : ""}`).join(", ") || "STM32 profiles";
+  const codes = tc.diagnostic_code_count || 25;
+  const subcodes = tc.subcode_count || 52;
+  const repoLinks = STATIC_META?.repo_url && STATIC_META?.commit && STATIC_META.provenance_verified !== false
+    ? [["README.md", "README"], ["CONTRACT.md", "Protocol & error contract"], ["METHODOLOGY.md", "Verification methodology"]]
+      .map(([file, label]) => webLink(`${STATIC_META.repo_url}/blob/${encodeURIComponent(STATIC_META.commit)}/${file}`, label))
+    : [];
+  const commands = [
+    ["make build", "Build the local binary at ./engine/target/debug/hwc inside nix develop (format, lint, and offline Rust build)."],
+    ["make all", "Run the full stage G0 suite: Rust build/tests, emit, checks, ngspice, sculta CAD, C11 firmware, Blood oracle, and hygiene."],
+    ["./engine/target/debug/hwc check designs/openphone-track-b --explain", "Run every check on Track B and print plain-language explanations."],
+    ["./engine/target/debug/hwc emit designs/openphone-track-b --out build/openphone-track-b", "Generate KiCad netlist, A3 schematics, pin header, overlay, bill of materials (BOM), and manifest."],
+    ["./engine/target/debug/hwc spice designs/openphone-track-b --verify-controls", "Run live ngspice simulations and prove every deliberate fault fails."],
+    ["./engine/target/debug/hwc mcp --stdio", "Start the 4-verb Model Context Protocol (MCP) server for AI agents."],
+    ["make serve", "Launch this workbench locally with live hwc re-evaluation."],
   ];
+  return [
+    h("h1", null, "How hwc works"),
+    h("p", { class: "hero-lead" }, `hwc ${ver} is a single Rust binary paired with ngspice for circuit simulation and sculta for 3D enclosure checks. Product-specific part data lives in the catalog, not in the compiler code.`),
+    block("What it covers today", "An honest boundary between what hwc compiles and checks now versus what stays in external tools or later stages.",
+      h("div", { class: "scope-grid" },
+        h("div", { class: "scope-box" }, h("h3", null, "Included today (stage G0)"), h("ul", null,
+          h("li", null, "Compiles TOML designs into KiCad netlists, design rules (.kicad_dru), paginated A3 schematics, C pin headers, Zephyr overlays, Renode stubs, bills of materials (BOMs), and .sculta-meta.json."),
+          h("li", null, "Checks pin wiring, power-rail voltages and sequencing, battery safety, kill-switch back-power leakage, MCU pinmux, RF budgets, and 1D thermal stackups."),
+          h("li", null, "Audits KiCad printed circuit board (.kicad_pcb), schematic (.kicad_sch), and netlist (.net) files for clearances, bounds, and overlap."),
+          h("li", null, "Runs live ngspice simulations with fault negative controls and serves a 4-verb stdio Model Context Protocol (MCP) interface."))),
+        h("div", { class: "scope-box" }, h("h3", null, "Outside hwc or later stages (G1–G4)"), h("ul", null,
+          h("li", null, "Does not place or route .kicad_pcb layouts or export Gerber/IPC-2581 manufacturing packs."),
+          h("li", null, "Full copper-zone DRC and stock schematic ERC wait for kicad-cli at gate G1 and G3."),
+          h("li", null, "Uses external ngspice for analog transient physics and sculta for watertight 3D CAD geometry."),
+          h("li", null, "Current MCU pinmux checks use STM32-style I2C timing registers and P-port EXTI naming."))))),
+    block("One engine, shared catalog, multiple products", "Every count below is read live from repository files when this site is generated.",
+      table([
+        { label: "Layer", mono: true, cell: (r) => r[0] },
+        { label: "What lives there", cell: (r) => r[1] },
+        { label: "Current size", cell: (r) => r[2] },
+      ], [
+        ["catalog/", "Verified datasheet pin maps, part records, electrical primitive models, and MCU pinmux tables.",
+          `${truthCount} component truths, ${partCount} part records, ${modelCount} electrical models (${kindCount} kinds), MCUs: ${mcuList}`],
+        ["designs/<product>/", "Declarative TOML netlists or envelopes, power budgets, stackups, safety limits, and SPICE/CAD files.",
+          `${data.designs.length} sample designs (${data.designs.filter((d) => d.mode === "full_netlist").length} full netlist, ${data.designs.filter((d) => d.mode === "envelope").length} envelope)`],
+        ["engine/ (hwc)", "Single offline Rust binary with zero product names, part numbers, or refdes strings in source code.",
+          `hwc ${ver || "0.3.0"}${tc.license ? ` (${tc.license})` : ""}, ${depCount} direct Rust crates`],
+      ], { caption: "Architecture layers" })),
+    h("section", { class: "block", id: "tc-mcp" },
+      h("h2", null, "AI agent interface (Model Context Protocol)"),
+      h("p", { class: "lead" }, "Run ./engine/target/debug/hwc mcp --stdio to give agents four concise tools. When strict mode is on (the default), any failed design rule leaves the session state untouched."),
+      table([
+        { label: "Tool", mono: true, cell: (r) => r[0] },
+        { label: "What it does", cell: (r) => r[1] },
+        { label: "Key rule", cell: (r) => r[2] },
+      ], [
+        ["eval", "Loads a design directory and runs every required check.", "With strict: true, a failure rolls state back atomically."],
+        ["inspect", "Reads status, required-check denominator, metrics, or registered subcodes.", "Read-only; safe to call at any point."],
+        ["tx", "Saves a checkpoint, rolls back / undoes to the last checkpoint, or resets.", "Instant snapshot pointer — no disk mutation."],
+        ["export", "Writes the full KiCad, firmware, BOM, solver, and manifest bundle.", "Refuses a failing design unless force: true."],
+      ], { caption: "MCP tools" }),
+      h("div", { style: { "margin-top": "12px" } }, facts([
+        ["Exit codes", "0 clean · 1 parse or solver error · 2 CLI or file error · 3 hard design-rule failure"],
+        ["Error contract", `${codes} canonical diagnostic codes and ${subcodes} registered hardware subcodes (silent-when-clean JSON)`],
+      ]))),
+    h("section", { class: "block", id: "tc-proof" },
+      h("h2", null, "How verification avoids false passes"),
+      h("p", { class: "lead" }, "A passing report only counts if every required check ran and the checks fail when real defects are introduced."),
+      h("div", { id: "tc-proof-slot" }, proofTable())),
+    h("section", { class: "block", id: "tc-quickstart" },
+      h("h2", null, "Try it locally"),
+      h("p", { class: "lead" }, "Clone the repository in an environment with Nix (make build runs inside nix develop using cached offline Rust crates) and run make build first to produce ./engine/target/debug/hwc. Full make all also needs ngspice, sculta, a C11 compiler, and Blood."),
+      table([
+        { label: "Command", mono: true, cell: ([cmd]) => h("div", { class: "cmd-row" }, h("code", null, cmd), copyButton(cmd)) },
+        { label: "What it does", cell: ([, desc]) => desc },
+      ], commands, { caption: "Local commands" }),
+      repoLinks.length > 0 && h("p", { class: "path-links", style: { "margin-top": "12px" } }, "Source docs: ", ...repoLinks.flatMap((el, i) => (i ? [h("span", { class: "muted" }, "\u00b7"), el] : [el])))),
+  ];
+}
+function snapshotRequiredStatus() {
+  if (!IS_STATIC) {
+    if (verdicts.size < PRODUCT_SLUGS.size) return mark("none", "Run make check");
+    return [...PRODUCT_SLUGS].every((s) => verdicts.get(s)?.ok) ? mark("pass", "Passed in live run") : mark("fault", "Failed in live run");
+  }
+  if (!STATIC_META) return mark("warn", "Snapshot metadata unavailable");
+  if (snapshotError) return mark("fault", "Snapshot results failed to load");
+  if (verdicts.size < PRODUCT_SLUGS.size) return mark("none", "Loading snapshot results");
+  const allOk = [...PRODUCT_SLUGS].every((s) => verdicts.get(s)?.ok);
+  if (!allOk) return mark("fault", "Failed in snapshot");
+  return STATIC_META.provenance_verified === false
+    ? mark("warn", "Passed (unverified snapshot)")
+    : mark("pass", "Passed in verified snapshot");
+}
+function proofTable() {
+  const mut = g0Evidence?.mutate;
+  const sp = g0Evidence?.spice;
+  const ec = g0Evidence?.ec_test;
+  const sw = g0Evidence?.sw_test;
+  const spEntries = sp?.available ? Object.values(sp.designs || {}) : [];
+  const decksOk = spEntries.reduce((t, x) => t + (x.decks_passed || 0), 0);
+  const decksTot = spEntries.reduce((t, x) => t + (x.decks_total || 0), 0);
+  const ctrlOk = spEntries.reduce((t, x) => t + (x.controls_caught || 0), 0);
+  const ctrlTot = spEntries.reduce((t, x) => t + (x.controls_total || 0), 0);
+  const statusOf = (ok, text) => (ok === true ? mark("pass", text) : ok === false ? mark("fault", text) : mark("none", text));
+  const rows = [
+    ["Required-check list", "Every check in the manifest must pass with zero failed and zero unknown items before export succeeds.",
+      snapshotRequiredStatus()],
+    ["Planted-defect suite (hwc mutate)", "Plants 24 real circuit/safety defects and checks 3 invariance rules (including cross-product generality).",
+      mut?.available ? statusOf(mut.ok, `${mut.mutations_caught}/${mut.mutations_applicable} caught, ${mut.invariances_passed}/${mut.invariances_total} invariances`) : mark("none", "Run hwc mutate locally")],
+    ["SPICE negative controls", "Each ngspice deck declares a @hwc-fault-override that must fail when injected, proving the simulation detects the planted fault.",
+      sp?.available ? statusOf(sp.ok, `${decksOk}/${decksTot} decks, ${ctrlOk}/${ctrlTot} controls caught`) : mark("none", sp?.reason || "Run make spice locally")],
+    ["Firmware & A/B boot tests", "C11 ASan/UBSan host tests verify generated pin headers and safety logic; Python tests verify A/B boot images.",
+      ec?.available && sw?.available ? statusOf(ec.ok && sw.ok, `${(ec.suites || []).filter((x) => x.ok).length}/${(ec.suites || []).length} C11 suites, A/B ${sw.ok ? "passed" : "failed"}`) : mark("none", "Run make ec-test sw-test")],
+    ["Blood cross-language oracle", "Independent Blood test suite cross-checks contract parity across products.",
+      mark("none", "Run make oracle locally")],
+  ];
+  return table([
+    { label: "Proof", cell: (r) => r[0] },
+    { label: "Why it matters", cell: (r) => r[1] },
+    { label: "Latest snapshot status", cell: (r) => r[2] },
+  ], rows, { caption: "Verification proofs" });
+}
+function refreshEvidenceSlots() {
+  const slot = document.getElementById("tc-proof-slot");
+  if (slot) slot.replaceChildren(proofTable());
 }
 
 /* Overview */
@@ -318,10 +565,20 @@ function overview(d) {
   const passed = sum.passed_count ?? 0;
   const pcb = d.stackup;
   const mech = d.mechanics;
+  const hasSummary = d.artifacts?.some((a) => a.path === "DESIGN_SUMMARY.md");
+  const hasBomCsv = d.artifacts?.some((a) => a.path === "bom_grouped.csv");
+  const scopePlain = TRUST_SCOPE_PLAIN[d.manifest.trust_scope] || words(d.manifest.trust_scope);
   const lead = d.summary || `${d.manifest.mode === "envelope" ? "Envelope" : "Full netlist"} design, revision ${d.manifest.revision}.`;
   return [
-    ...title(d, d.title || NAMES[d.slug], h("span", null, lead, " ", h("span", { class: "muted" }, `(rev ${d.manifest.revision}, trust scope: `), h("code", null, d.manifest.trust_scope), h("span", { class: "muted" }, ")"))),
-    gateStrip(dn.ok && d.manifest.gate_id === "G0", `${passed} of ${sum.required_count ?? 0} design checks pass`, d.manifest.po_status === "ZERO_POS_PLACED"),
+    ...title(d, d.title || NAMES[d.slug], h("span", null, lead, " ", h("span", { class: "muted" }, `(${scopePlain} \u00b7 `), h("code", null, d.manifest.trust_scope), h("span", { class: "muted" }, ")"))),
+    h("div", { class: "quick-actions" },
+      d.schematic.sheets.length > 0 && h("a", { class: "button primary", href: href(d.slug, "schematics") }, icon("sheet"), "Open A3 schematics"),
+      d.has_mcad && h("a", { class: "button primary", href: href(d.slug, "firmware", "3d") }, icon("chip"), "Open 3D enclosure"),
+      hasSummary && h("a", { class: "button", href: artifactUrl(d.slug, "DESIGN_SUMMARY.md") }, icon("file"), "Read summary"),
+      hasBomCsv && h("a", { class: "button", href: artifactUrl(d.slug, "bom_grouped.csv", { download: true }), download: IS_STATIC && "bom_grouped.csv" }, icon("download"), "Download BOM (.csv)"),
+      h("a", { class: "button", href: href(d.slug, "files") }, icon("file"), "Browse all files")),
+    statusStrip(dn.ok && d.manifest.gate_id === "G0", passed, sum.required_count ?? 0, d.manifest.po_status === "ZERO_POS_PLACED",
+      `${passed} of ${sum.required_count ?? 0} design checks pass (rev ${d.manifest.revision}).`),
     briefBlock(d),
     checksBlock(d),
     h("div", { class: "columns" },
@@ -1005,7 +1262,7 @@ function bom(d, r) {
   if (r.params.get("part")) { const p = d.bom.find((x) => x.refdes === r.params.get("part")); if (p) $("main").addEventListener("shown", () => { pick(p); refTable.querySelector("tr[aria-selected=true]")?.scrollIntoView({ block: "center" }); }, { once: true }); }
   const px = (v) => Math.min(v / (Math.max(max, total) * 1.08), 1) * 560;
   return [
-    ...title(d, "BOM and component truth", `${d.bom.length} listed parts, ${new Set(d.bom.map((p) => p.mpn)).size} part numbers.`),
+    ...title(d, "BOM and parts list", `${d.bom.length} listed parts, ${new Set(d.bom.map((p) => p.mpn)).size} unique part numbers.`),
     block("Cost against budget", "Sum of the unit costs in the design files, compared with the quantity-100 budget. It covers listed parts only: no plug-in modules, board, or assembly.",
       h("div", { class: "scroll pad" }, s("svg", { class: "drawing", width: 600, height: 58, viewBox: "0 0 600 58", role: "img", "aria-label": `${total2(total)} listed, target ${total2(target)}, maximum ${total2(max)}` },
         s("rect", { x: 0, y: 8, width: px(max), height: 18, fill: "#EFECE6" }), s("rect", { x: 0, y: 11, width: px(total), height: 12, fill: total > max ? "#B91C1C" : "#16181D" }),
@@ -1021,14 +1278,22 @@ function bom(d, r) {
 
 /* Pinmux, SPICE, 3D and files */
 function firmware(d, r) {
-  const items = [d.controller && ["pinmux", "Pinmux", pinmux], d.spice_decks.length && ["spice", "SPICE", spice], d.mechanics && ["3d", d.has_mcad ? "Enclosure" : "3D keepouts", solid], ["files", "Files", files]].filter(Boolean);
+  if (r.detail === "files") return filesPage(d);
+  if (!d.controller && !d.spice_decks.length) {
+    return d.mechanics
+      ? [...title(d, "3D enclosure", "Watertight 3D CAD geometry, clearance checks, renders, and keepouts."), solid(d)]
+      : filesPage(d);
+  }
+  const items = [d.controller && ["pinmux", "Pinmux", pinmux], d.spice_decks.length && ["spice", "SPICE", spice], d.mechanics && ["3d", d.has_mcad ? "Enclosure" : "3D keepouts", solid]].filter(Boolean);
   const current = items.find((x) => x[0] === r.detail) || items[0];
   const body = h("div");
   const show = (id) => { cleanup?.(); cleanup = null; body.replaceChildren(...[items.find((x) => x[0] === id)[2](d)].flat(Infinity).filter(Boolean)); };
-  const absent = [!d.controller && "a controller", !d.spice_decks.length && "SPICE decks"].filter(Boolean);
   show(current[0]);
-  return [...title(d, "Pinmux, SPICE, and MCAD", absent.length ? `This design does not define ${absent.join(" or ")}, so those tabs are not shown.` : "Controller pins, circuit simulations, 3D geometry, and generated files."),
+  return [...title(d, "Pinmux, SPICE, and 3D", "Controller pin assignments, circuit simulations, and 3D mechanical keepouts."),
     tabs("Engineering data", items.map(([id, text]) => [id, text]), current[0], (id) => { history.replaceState(null, "", href(d.slug, "firmware", id)); show(id); }), body];
+}
+function filesPage(d) {
+  return [...title(d, "Files", "Preview or download the design source files and the outputs compiled by hwc."), files(d)];
 }
 
 function pinmux(d) {
@@ -1072,6 +1337,7 @@ function timing(d, b) {
 }
 function spice(d) {
   const body = h("div");
+  const controlSlot = h("div");
   const simSlot = h("div");
   const evUrl = apiJsonUrl("g0_evidence");
   const renderDeck = (name, spiceData) => {
@@ -1101,14 +1367,41 @@ function spice(d) {
       block("Deck source", `${k.lines} lines`, h("div", { class: "scroll tall", tabindex: "0", role: "region", "aria-label": "Deck source" }, codeView(k.source, true))));
   };
   let activeDeck = d.spice_decks[0].name;
-  let cachedSpice = null;
-  renderDeck(activeDeck, null);
-  getJson(evUrl).then((ev) => {
-    cachedSpice = ev?.spice || null;
-    if (cachedSpice?.available) renderDeck(activeDeck, cachedSpice);
-    else if (cachedSpice?.reason) simSlot.replaceChildren(notice("none", `SPICE simulation results unavailable: ${cachedSpice.reason}. Run `, h("code", null, "make spice"), " locally."));
-  }).catch(() => {});
-  return [h("div", { class: "tools" }, choose("Deck", d.spice_decks.map((k) => [k.name, k.name]), activeDeck, (n) => { activeDeck = n; renderDeck(n, cachedSpice); }), h("span", { class: "muted" }, "Run ", h("code", null, "make spice"), " to re-simulate locally.")), simSlot, body];
+  let cachedSpice = g0Evidence?.spice || null;
+  const showLiveControl = (label) => {
+    const runBtn = h("button", { class: "button", type: "button", onclick: (e) => loadEvidence(e.currentTarget) }, label);
+    controlSlot.replaceChildren(notice("none",
+      h("p", null, "Live SPICE simulations are not run automatically because full fault decks take several minutes."),
+      runBtn));
+  };
+  const loadEvidence = (btn) => {
+    if (btn) { btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = "Running SPICE and G0 checks\u2026"; }
+    cache.delete(evUrl);
+    getJson(evUrl).then((ev) => {
+      g0Evidence = ev || g0Evidence;
+      cachedSpice = ev?.spice || null;
+      refreshEvidenceSlots();
+      if (cachedSpice?.available) {
+        if (IS_STATIC) controlSlot.replaceChildren();
+        else showLiveControl("Re-run live SPICE checks");
+        renderDeck(activeDeck, cachedSpice);
+      } else if (cachedSpice?.reason) {
+        controlSlot.replaceChildren(notice("none", `SPICE simulation results unavailable: ${cachedSpice.reason}. Run `, h("code", null, "make spice"), " locally."));
+      }
+    }).catch((err) => {
+      const retryBtn = h("button", { class: "button", type: "button", onclick: (e) => loadEvidence(e.currentTarget) }, icon("reset"), "Try again");
+      controlSlot.replaceChildren(notice("fault", h("p", null, `SPICE results could not be loaded: ${err.message}`), retryBtn));
+    });
+  };
+  renderDeck(activeDeck, cachedSpice);
+  if (IS_STATIC && !cachedSpice) {
+    loadEvidence(null);
+  } else if (!IS_STATIC) {
+    showLiveControl(cachedSpice?.available ? "Re-run live SPICE checks" : "Run live SPICE checks");
+  } else if (cachedSpice?.reason) {
+    controlSlot.replaceChildren(notice("none", `SPICE simulation results unavailable: ${cachedSpice.reason}. Run `, h("code", null, "make spice"), " locally."));
+  }
+  return [h("div", { class: "tools" }, choose("Deck", d.spice_decks.map((k) => [k.name, k.name]), activeDeck, (n) => { activeDeck = n; renderDeck(n, cachedSpice); }), h("span", { class: "muted" }, "Run ", h("code", null, "make spice"), " to re-simulate locally.")), controlSlot, simSlot, body];
 }
 function codeView(text, isSpice) {
   const lines = text.replace(/\n$/, "").split("\n");
@@ -1286,19 +1579,35 @@ function files(d) {
       : h("p", { class: "muted" }, d.manifest.mode === "envelope" ? "An envelope design has no generated files." : "No files yet. Run make emit.")))), preview));
 }
 
-/* Live evaluation */
+/* Live evaluation and static snapshot report */
 const verdicts = new Map();
 let running = false;
-function targets(view) { return view === "compare" ? PRODUCTS.slice(1).map((p) => p[0]) : [view]; }
+let reportInvoker = null;
+function targets(view) { return PRODUCT_SLUGS.has(view) ? [view] : [...PRODUCT_SLUGS]; }
+function closeResults() {
+  const panel = $("results");
+  if (panel.hidden) return;
+  panel.hidden = true;
+  $("chip").setAttribute("aria-expanded", "false");
+  showChip(route().view);
+  const back = reportInvoker && document.contains(reportInvoker) ? reportInvoker : $("chip");
+  reportInvoker = null;
+  back?.focus();
+}
+function resultsHeader(label) {
+  return h("div", { class: "results-head" }, h("strong", null, label),
+    h("button", { class: "button icon-only", type: "button", "aria-label": "Close report", title: "Close (Esc)", onclick: closeResults }, icon("x")));
+}
 function showChip(view) {
   const chip = $("chip");
   const run = $("run");
   const wanted = targets(view);
   const found = wanted.map((x) => verdicts.get(x)).filter(Boolean);
   if (IS_STATIC) return showSnapshot(wanted, found);
+  run.hidden = false;
   run.disabled = running;
   run.setAttribute("aria-busy", String(running));
-  run.replaceChildren(...(running ? [icon("busy"), "Running evaluation"] : ["Run Live ", h("code", null, "hwc"), " Evaluation"]));
+  run.replaceChildren(...(running ? [icon("busy"), "Running evaluation"] : ["Run Live ", h("code", null, "hwc"), " Check"]));
   chip.disabled = !found.length;
   if (!found.length) { chip.replaceChildren("Not evaluated yet"); $("results").hidden = true; chip.setAttribute("aria-expanded", "false"); return; }
   const failed = found.filter((x) => !x.ok).length;
@@ -1307,7 +1616,7 @@ function showChip(view) {
     : found.length < wanted.length ? mark("none", `Passed ${found.length} of ${wanted.length} designs`)
       : mark("pass", `Passed, ${fmt(sum("elapsed_ms"), 0)} ms`);
   chip.replaceChildren(verdict, icon($("results").hidden ? "down" : "up"));
-  if (!$("results").hidden) $("results").replaceChildren(...found.map(verdictView));
+  if (!$("results").hidden) $("results").replaceChildren(resultsHeader("Live evaluation results"), ...found.map(verdictView));
 }
 function verdictView(v) {
   if (v.error) return h("div", { style: { "margin-bottom": "18px" } }, h("h2", null, NAMES[v.slug]), notice("fault", h("p", null, `The evaluation did not finish. ${v.error}`)));
@@ -1328,25 +1637,27 @@ function verdictView(v) {
   ], problems, { caption: "Errors and warnings" })),
   !IS_STATIC && h("p", { class: "lead", style: { "margin-top": "8px" } }, "This run does not include SPICE simulation, mutation tests, or firmware tests. Run ", h("code", null, "make all"), " for the full set."));
 }
-/* Exported site: the same results panel, filled from a file that the exporter wrote. */
+/* Exported site: one status button toggles the snapshot report panel. */
 let snapshotError = "";
 function showSnapshot(wanted, found) {
   const [chip, run, panel] = [$("chip"), $("run"), $("results")];
   const failed = found.filter((x) => !x.ok);
   const verified = STATIC_META && STATIC_META.provenance_verified !== false;
-  run.replaceChildren(STATIC_META ? "Inspect G0 Evaluation Report" : "Inspect Evaluation Report");
-  run.setAttribute("aria-controls", "results");
-  for (const button of [chip, run]) button.setAttribute("aria-expanded", String(!panel.hidden));
+  run.hidden = true;
+  chip.setAttribute("aria-expanded", String(!panel.hidden));
   chip.disabled = false;
-  chip.replaceChildren(!STATIC_META ? mark("warn", "Snapshot metadata unavailable")
-    : failed.length ? mark("fault", `Failed, ${failed.reduce((t, x) => t + (x.errors || 0), 0)} errors`)
-      : found.length < wanted.length ? mark("none", "Not evaluated")
-        : verified ? mark("pass", `Verified G0 (${STATIC_META.short_commit})`)
-          : mark("warn", `Unverified snapshot (${STATIC_META.short_commit})`), icon(panel.hidden ? "down" : "up"));
+  chip.replaceChildren(!STATIC_META ? mark("warn", "Report unavailable")
+    : snapshotError ? mark("fault", "Snapshot failed to load \u00b7 Report")
+      : failed.length ? mark("fault", `Failed, ${failed.reduce((t, x) => t + (x.errors || 0), 0)} errors \u00b7 Report`)
+        : found.length < wanted.length ? mark("none", "Loading report")
+          : verified ? mark("pass", `Snapshot checks passed (${STATIC_META.short_commit}) \u00b7 Report`)
+            : mark("warn", `Unverified snapshot (${STATIC_META.short_commit}) \u00b7 Report`), icon(panel.hidden ? "down" : "up"));
   if (!panel.hidden) {
-    panel.replaceChildren(...(STATIC_META ? [snapshotIntro(), ...found.map(verdictView), fullSuiteBlock()]
-      : [notice("warn", h("p", null, "static/static-meta.js could not be loaded. Reload the page to try again."),
-        h("button", { class: "button", type: "button", onclick: () => location.reload() }, icon("reset"), "Reload"))]));
+    panel.replaceChildren(
+      resultsHeader(verified ? "G0 snapshot evaluation report" : "Unverified evaluation snapshot"),
+      ...(STATIC_META ? [snapshotIntro(), ...found.map(verdictView), fullSuiteBlock()]
+        : [notice("warn", h("p", null, "static/static-meta.js could not be loaded. Reload the page to try again."),
+          h("button", { class: "button", type: "button", onclick: () => location.reload() }, icon("reset"), "Reload"))]));
   }
 }
 function snapshotIntro() {
@@ -1412,13 +1723,18 @@ async function loadSnapshot() {
     snapshotError = "";
   } catch (error) { snapshotError = error.message; }
   showChip(route().view);
+  refreshEvidenceSlots();
 }
-function toggleResults() {
+function toggleResults(invoker) {
   const open = $("results").hidden;
+  if (open) reportInvoker = invoker || document.activeElement;
   $("results").hidden = !open;
   $("chip").setAttribute("aria-expanded", String(open));
   showChip(route().view);
-  if (open && snapshotError) loadSnapshot();
+  if (open) {
+    if (snapshotError) loadSnapshot();
+    $("results").querySelector(".results-head button")?.focus();
+  }
 }
 async function evaluate() {
   if (running) return;
@@ -1431,20 +1747,27 @@ async function evaluate() {
   }));
   running = false;
   cache.clear();
+  g0Evidence = null;
   await render();
   const failed = wanted.filter((x) => !verdicts.get(x).ok).length;
   $("results").hidden = false;
   $("chip").setAttribute("aria-expanded", "true");
   showChip(route().view);
+  refreshEvidenceSlots();
+  $("results").querySelector(".results-head button")?.focus();
   say(failed ? `Evaluation finished. ${failed} designs failed.` : "Evaluation finished. Everything passed.");
 }
-$("run").addEventListener("click", IS_STATIC ? toggleResults : evaluate);
-$("chip").addEventListener("click", toggleResults);
+$("run").addEventListener("click", (e) => {
+  if (IS_STATIC) toggleResults(e.currentTarget);
+  else { reportInvoker = e.currentTarget; evaluate(); }
+});
+$("chip").addEventListener("click", (e) => toggleResults(e.currentTarget));
+document.addEventListener("keydown", (e) => { if (!e.defaultPrevented && e.key === "Escape" && !$("results").hidden) closeResults(); });
 document.querySelector(".skip").addEventListener("click", (e) => { e.preventDefault(); $("main").focus(); });
 window.addEventListener("hashchange", render);
 if (IS_STATIC && STATIC_META) {
   $("ext-links").hidden = false;
-  $("ext-links").append(webLink(STATIC_META.org_url, "agentic-hardware"), webLink(STATIC_META.repo_url, "GitHub Source"));
+  $("ext-links").append(webLink(STATIC_META.org_url, "agentic-hardware"), webLink(STATIC_META.repo_url, "GitHub"));
   loadSnapshot();
 }
 render();

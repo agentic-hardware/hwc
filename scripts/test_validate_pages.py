@@ -13,6 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "viewer"))
+import helpers as viewer_helpers  # noqa: E402
 import validate_pages as vp  # noqa: E402
 
 SAMPLE_COMMIT = "a" * 40
@@ -307,6 +309,20 @@ class ValidatePagesTests(unittest.TestCase):
                 ROOT / "build/openphone-track-b",
             ):
                 self.assertNotEqual(run_cli("--site", str(good), "--stage-out", str(bad_stage)).returncode, 0)
+
+    def test_toolchain_summary_is_live_and_leak_free(self) -> None:
+        info = viewer_helpers.toolchain_summary()
+        self.assertTrue(info["version"])
+        self.assertGreater(info["model_count"], 0)
+        self.assertGreater(info["truth_count"], 0)
+        self.assertGreater(info["part_record_count"], 0)
+        self.assertTrue(info["mcu_profiles"])
+        self.assertEqual(info["diagnostic_code_count"], 25)
+        self.assertEqual(info["subcode_count"], 52)
+        blob = json.dumps(info)
+        for needle in ("/" + "Users" + "/", "/" + "home" + "/", str(Path.home())):
+            if len(needle) > 1:
+                self.assertNotIn(needle, blob)
 
 
 if __name__ == "__main__":
