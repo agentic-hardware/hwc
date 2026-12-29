@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cellphone-greenfield.local/schemas/component-truth.schema.json",
+  "$id": "https://raw.githubusercontent.com/agentic-hardware/hwc/main/schemas/component-truth.schema.json",
   "title": "ComponentTruth",
   "description": "Citation-backed silicon truth model emitted by electronics-part-finder (epf) for ERC/pinmux/security/openness verification.",
   "type": "object",

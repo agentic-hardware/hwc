@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cellphone-greenfield.local/schemas/verifier-report.schema.json",
+  "$id": "https://raw.githubusercontent.com/agentic-hardware/hwc/main/schemas/verifier-report.schema.json",
   "title": "VerifierReport",
   "description": "Strictly compatible with sculta-core sculta-lint::LintReport (25 canonical DiagnosticCode values, silent-when-clean envelope) plus optional domain subcode, hardware location, and suggested_fix.",
   "type": "object",

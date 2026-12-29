@@ -4,7 +4,7 @@ version = "0.3.0"
 edition = "2024"
 rust-version = "1.88"
 license = "Apache-2.0"
-repository = "https://github.com/stvhay/cellphone-greenfield"
+repository = "https://github.com/agentic-hardware/hwc"
 publish = false
 
 [[bin]]

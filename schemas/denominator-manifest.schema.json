@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cellphone-greenfield.local/schemas/denominator-manifest.schema.json",
+  "$id": "https://raw.githubusercontent.com/agentic-hardware/hwc/main/schemas/denominator-manifest.schema.json",
   "title": "DenominatorManifest",
   "description": "Independent Denominator Owner completeness manifest partitioning required gate verification items into passed, failed, waived, and unknown sets (ADR 0012).",
   "type": "object",
