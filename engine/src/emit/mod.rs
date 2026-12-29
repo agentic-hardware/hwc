@@ -4,6 +4,7 @@ pub mod firmware;
 pub mod kicad;
 pub mod schematic;
 pub mod solvers;
+pub mod summary;
 pub mod values;
 
 use std::collections::BTreeSet;
@@ -101,6 +102,10 @@ fn render_bundle(design: &LoadedDesign) -> Result<Vec<Artifact>, String> {
         pretty("bom.json", &solvers::render_bom_json(design))?,
         pretty("denominator-manifest.json", &verified.manifest)?,
         pretty(".sculta-meta.json", &solvers::render_sculta_meta(design))?,
+        Artifact::new(
+            "DESIGN_SUMMARY.md",
+            summary::render_design_summary(design, &netlist, &verified),
+        ),
     ];
     if let Some(mechanics) = &design.mechanics {
         files.push(Artifact::new(

@@ -32,7 +32,8 @@ CLEARANCE_RE = re.compile(r"query:\s*clearance\(([^,()]+),\s*([^()]+)\):\s*(\S+)
 GATE_RE = re.compile(r"G([0-7])")
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 BUNDLE_FILES = ("netlist.net", "rules.kicad_dru", "board_pins.h", "controller.overlay", "platform.repl",
-                "bom.csv", "bom_grouped.csv", "bom.json", "denominator-manifest.json", ".sculta-meta.json")
+                "bom.csv", "bom_grouped.csv", "bom.json", "denominator-manifest.json", ".sculta-meta.json",
+                "DESIGN_SUMMARY.md")
 DESIGN_SUFFIXES = {".toml", ".cir", ".sculta", ".md"}
 BUILD_LOCK = threading.Lock()
 FRESH_CACHE: dict[str, tuple[tuple, tuple[dict[str, bytes] | None, str]]] = {}

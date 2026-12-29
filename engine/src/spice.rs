@@ -6,6 +6,7 @@
 
 pub mod bind;
 
+use std::collections::BTreeMap;
 use std::env;
 use std::fs;
 use std::io::{Read, Seek, SeekFrom};
@@ -35,11 +36,20 @@ const FATAL_TEXT: [&str; 5] = [
 const DECK_FAIL_CODE: i32 = 1;
 
 #[derive(Debug, Clone, Serialize)]
+pub struct SpiceCorner {
+    pub label: String,
+    pub metrics: BTreeMap<String, String>,
+    pub raw: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct DeckResult {
     pub deck: String,
     pub passed: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub control: Option<ControlResult>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub measurements: Vec<SpiceCorner>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub problems: Vec<String>,
 }
@@ -352,6 +362,81 @@ fn control_verdict(run: &RunOutput) -> Result<(), String> {
     Ok(())
 }
 
+/// Extract structured `label: key=value` corner and summary lines printed by a deck.
+fn parse_measurements(text: &str) -> Vec<SpiceCorner> {
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty()
+            || trimmed.starts_with("PASS:")
+            || trimmed.starts_with("FAIL:")
+            || trimmed.starts_with("Note:")
+            || trimmed.starts_with("Warning:")
+            || trimmed.starts_with("Using ")
+            || trimmed.starts_with("Doing ")
+        {
+            continue;
+        }
+        let Some((raw_label, body)) = trimmed.split_once(':') else {
+            continue;
+        };
+        if !body.contains('=') {
+            continue;
+        }
+        let label = raw_label.trim();
+        if label.is_empty() || label.len() > 80 {
+            continue;
+        }
+        let mut metrics = BTreeMap::new();
+        let tokens: Vec<&str> = body.split_whitespace().collect();
+        let mut i = 0;
+        while i < tokens.len() {
+            if let Some((k, v)) = tokens[i].split_once('=')
+                && !k.is_empty()
+                && k.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+                && !v.is_empty()
+            {
+                let mut val = v.to_string();
+                if i + 1 < tokens.len() {
+                    let next = tokens[i + 1];
+                    if !next.contains('=')
+                        && matches!(
+                            next,
+                            "V" | "A"
+                                | "mA"
+                                | "uA"
+                                | "s"
+                                | "ms"
+                                | "us"
+                                | "Hz"
+                                | "kHz"
+                                | "deg"
+                                | "dB"
+                                | "C"
+                                | "Ohm"
+                                | "mOhm"
+                        )
+                    {
+                        val.push(' ');
+                        val.push_str(next);
+                        i += 1;
+                    }
+                }
+                metrics.insert(k.to_string(), val);
+            }
+            i += 1;
+        }
+        if !metrics.is_empty() {
+            out.push(SpiceCorner {
+                label: label.to_string(),
+                metrics,
+                raw: trimmed.to_string(),
+            });
+        }
+    }
+    out
+}
+
 fn check_deck(
     bin: &Path,
     path: &Path,
@@ -371,6 +456,7 @@ fn check_deck(
                 deck,
                 passed: false,
                 control: None,
+                measurements: Vec::new(),
                 problems: vec![format!("cannot read the deck: {e}")],
             };
         }
@@ -398,18 +484,21 @@ fn check_deck(
         })
     };
     let mut control_problems = Vec::new();
-    let (nominal, control) = thread::scope(|s| {
+    let ((nominal, measurements), control) = thread::scope(|s| {
         let c = verify_controls.then(|| s.spawn(|| control(&mut control_problems)));
-        let mut nominal = match run_deck(bin, &text, source_dir) {
-            Ok(run) => run_problems(&run),
-            Err(e) => vec![e],
+        let (mut nominal, measurements) = match run_deck(bin, &text, source_dir) {
+            Ok(run) => (run_problems(&run), parse_measurements(&run.text)),
+            Err(e) => (vec![e], Vec::new()),
         };
         nominal.extend(
             bind::problems(&text, design)
                 .into_iter()
                 .map(|p| format!("DTS_NETLIST_DRIFT: {p}")),
         );
-        (nominal, c.and_then(|h| h.join().ok().flatten()))
+        (
+            (nominal, measurements),
+            c.and_then(|h| h.join().ok().flatten()),
+        )
     });
     let passed = nominal.is_empty();
     let mut problems = nominal;
@@ -418,6 +507,7 @@ fn check_deck(
         deck,
         passed,
         control,
+        measurements,
         problems,
     }
 }

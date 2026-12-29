@@ -280,6 +280,17 @@ def validate_site(
         )
 
     _validate_mcad(site)
+    ev_path = site / "api/g0_evidence.json"
+    if ev_path.exists() or ev_path.is_symlink():
+        ev = _read_json(_require_regular(site, "api/g0_evidence.json"), "api/g0_evidence.json")
+        if ev.get("mutate", {}).get("ok") is not True:
+            raise ValidationError("api/g0_evidence.json reports mutate suite failure")
+        if ev.get("spice", {}).get("available") and ev.get("spice", {}).get("ok") is not True:
+            raise ValidationError("api/g0_evidence.json reports SPICE failure")
+        if ev.get("ec_test", {}).get("available") and ev.get("ec_test", {}).get("ok") is not True:
+            raise ValidationError("api/g0_evidence.json reports C11 firmware test failure")
+        if ev.get("sw_test", {}).get("ok") is not True:
+            raise ValidationError("api/g0_evidence.json reports A/B software test failure")
     return meta, counts
 
 

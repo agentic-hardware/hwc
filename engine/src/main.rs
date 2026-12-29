@@ -7,6 +7,7 @@ use clap::{Parser, Subcommand};
 use serde::Serialize;
 
 use hwc_engine::audit::{PcbLimits, audit_by_extension};
+use hwc_engine::contract::checks::describe_check;
 use hwc_engine::contract::diagnostic::{
     Diagnostic, EXIT_CLI_IO, EXIT_EVAL_ERROR, EXIT_L1_FAILURE, EXIT_OK,
 };
@@ -40,6 +41,9 @@ enum Commands {
         /// Also write the denominator manifest to this file.
         #[arg(long)]
         manifest_out: Option<PathBuf>,
+        /// Print each required check with its plain-language title and description.
+        #[arg(long)]
+        explain: bool,
     },
     /// Write the KiCad, firmware, solver, and BOM files of a design.
     Emit {
@@ -120,6 +124,26 @@ fn print_errors(errors: &[Diagnostic]) {
         let code = serde_json::to_value(e.code).unwrap_or_default();
         let code = e.subcode.as_deref().or(code.as_str()).unwrap_or("ERROR");
         println!("  [{code}] {}", e.message);
+        if let Some(loc) = &e.location {
+            let parts: Vec<String> = [
+                loc.refdes.as_ref().map(|r| format!("refdes={r}")),
+                loc.net.as_ref().map(|n| format!("net={n}")),
+                loc.layer.as_ref().map(|l| format!("layer={l}")),
+            ]
+            .into_iter()
+            .flatten()
+            .collect();
+            if !parts.is_empty() {
+                println!("         location: {}", parts.join(", "));
+            }
+        }
+        if let Some(fix) = &e.suggested_fix {
+            let target = fix
+                .target_file
+                .as_deref()
+                .map_or(String::new(), |t| format!(" ({t})"));
+            println!("         suggested fix: {}{target}", fix.action);
+        }
     }
 }
 
@@ -146,7 +170,8 @@ fn run(cmd: Commands) -> Result<Exit, Exit> {
             design_dir,
             json,
             manifest_out,
-        } => check(&design_dir, json, manifest_out.as_deref()),
+            explain,
+        } => check(&design_dir, json, manifest_out.as_deref(), explain),
         Commands::Emit {
             design_dir,
             out,
@@ -187,7 +212,7 @@ fn run(cmd: Commands) -> Result<Exit, Exit> {
     }
 }
 
-fn check(dir: &Path, json: bool, manifest_out: Option<&Path>) -> Result<Exit, Exit> {
+fn check(dir: &Path, json: bool, manifest_out: Option<&Path>, explain: bool) -> Result<Exit, Exit> {
     let design = load(dir)?;
     let out = verify_design(&design);
     let ok = out.report.ok && out.manifest.is_gate_clean();
@@ -212,6 +237,38 @@ fn check(dir: &Path, json: bool, manifest_out: Option<&Path>) -> Result<Exit, Ex
             s.failed_count,
             s.unknown_count
         );
+        if explain {
+            let failed: std::collections::BTreeSet<&str> = out
+                .manifest
+                .sets
+                .failed
+                .iter()
+                .map(String::as_str)
+                .collect();
+            let unknown: std::collections::BTreeSet<&str> = out
+                .manifest
+                .sets
+                .unknown
+                .iter()
+                .map(String::as_str)
+                .collect();
+            for id in &out.manifest.sets.required {
+                let status = if failed.contains(id.as_str()) {
+                    "FAIL"
+                } else if unknown.contains(id.as_str()) {
+                    "UNKNOWN"
+                } else {
+                    "PASS"
+                };
+                match describe_check(id) {
+                    Some(doc) => println!(
+                        "  [{status}] {id} ({}) — {}: {}",
+                        doc.area, doc.title, doc.description
+                    ),
+                    None => println!("  [{status}] {id}"),
+                }
+            }
+        }
         print_errors(&out.report.errors);
     }
     Ok(exit_for(ok))
@@ -356,7 +413,19 @@ fn spice(dir: &Path, verify_controls: bool, json: bool) -> Result<Exit, Exit> {
         );
         for d in &r.decks {
             let good = d.passed && d.control.as_ref().is_none_or(|c| c.caught);
-            println!("  [{}] {}", verdict(good), d.deck);
+            println!(
+                "  [{}] {} (corners={})",
+                verdict(good),
+                d.deck,
+                d.measurements.len()
+            );
+            for m in d
+                .measurements
+                .iter()
+                .filter(|c| c.label.starts_with("SUMMARY"))
+            {
+                println!("    {}", m.raw);
+            }
             for p in &d.problems {
                 println!("    {p}");
             }

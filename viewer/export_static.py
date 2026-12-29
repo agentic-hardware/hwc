@@ -25,6 +25,7 @@ from evaluate import (  # noqa: E402
     BUILD, DESIGNS, MCAD_ASSETS, MCAD_DIR, POCKET, ROOT, ViewerError, bundle_problems, contained, ensure_emitted,
     evaluate, load_manifest, mcad_asset_valid, mcad_payload, missing_kicad_files, render_mcad_dir,
     tracked_design_files, unsafe_paths)
+from g0_evidence import collect_g0_evidence  # noqa: E402
 from kicad_svg import render_svg  # noqa: E402
 from server import SLUGS, STATIC, design_payload, designs_payload  # noqa: E402
 
@@ -40,12 +41,8 @@ PROVENANCE_PATHS = ("catalog", "designs", "engine", "viewer", "Makefile", "CONTR
 FULL_SUITE = (
     ("make build", "Compiler formatting and lint rules"),
     ("make test", "Compiler tests (cargo test)"),
-    ("make check", "Mutation tests (hwc mutate), next to the design checks in this snapshot"),
-    ("make spice", "Circuit simulations and their negative controls"),
-    ("make ec-test", "C11 firmware tests with address and undefined-behavior sanitizers"),
-    ("make sw-test", "A/B software update image tests"),
-    ("make oracle", "Blood oracle"),
-    ("make hygiene", "Repository hygiene: file size, leaks, and header sync"),
+    ("make oracle", "Blood cross-language black-box oracle"),
+    ("make hygiene", "Repository hygiene: file size, leaks, readability, and header sync"),
 )
 FULL_SUITE_NOTE = ("The full G0 gate is the command `make all`. This export does not run the steps below and does not "
                    "record their results. Run `make all` at this commit to check them.")
@@ -209,6 +206,16 @@ def write_site(site: Path, meta: dict, evaluations: dict[str, dict]) -> int:
     write(site / META_FILE, f"{META_PREFIX}{safe_script_json(meta)};\n")
     write_json(site / "api/designs.json", designs_payload())
     write_json(site / "api/evaluations.json", evaluations)
+    evidence = collect_g0_evidence(SLUGS)
+    if evidence["mutate"]["ok"] is not True:
+        raise ExportError(f"mutation suite failed: {evidence['mutate']['error']}")
+    if evidence["spice"]["available"] and evidence["spice"]["ok"] is not True:
+        raise ExportError("SPICE verification failed during static export")
+    if evidence["ec_test"]["available"] and evidence["ec_test"]["ok"] is not True:
+        raise ExportError("C11 firmware tests failed during static export")
+    if evidence["sw_test"]["ok"] is not True:
+        raise ExportError(f"A/B software tests failed: {evidence['sw_test']['error']}")
+    write_json(site / "api/g0_evidence.json", evidence)
     with tempfile.TemporaryDirectory() as mcad_tmp:
         mdir = Path(mcad_tmp)
         mstate = render_mcad_dir(mdir)

@@ -24,6 +24,7 @@ from evaluate import (  # noqa: E402
     BUILD, CATALOG, DESIGNS, HWC, MCAD_ASSETS, MCAD_DIR, POCKET, ROOT, ViewerError, contained, ensure_emitted, ensure_mcad,
     evaluate, expected_bundle_files, gate_clean, is_stale, load_manifest, mcad_payload, read_json, read_toml, run,
     signature, tracked_design_files, tracked_spice_decks)
+from g0_evidence import collect_g0_evidence  # noqa: E402
 from helpers import build_bom_grouped, describe_check, load_check_docs, load_parts, natural_key, part_metadata  # noqa: E402
 from kicad_svg import extract_sheet_index, render_svg  # noqa: E402
 
@@ -427,6 +428,7 @@ GET_ROUTES = (
     (r"/", Handler.static),
     (r"/static/([\w.-]+)", Handler.static),
     (r"/api/designs", lambda h: h.send_json(designs_payload())),
+    (r"/api/g0_evidence", lambda h: h.send_json(collect_g0_evidence(SLUGS))),
     (r"/api/design/([\w-]+)", lambda h, s: h.send_json(design_payload(check_slug(s)))),
     (r"/api/design/([\w-]+)/schematic/([\w.-]+)\.svg", Handler.schematic),
     (r"/api/design/([\w-]+)/artifact/(.+)", Handler.artifact),

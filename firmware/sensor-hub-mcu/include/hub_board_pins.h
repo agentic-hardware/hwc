@@ -2,37 +2,68 @@
 #ifndef HWC_HUB_BOARD_PINS_H_
 #define HWC_HUB_BOARD_PINS_H_
 
+/* Design identity and provenance hash */
 #define HUB_DESIGN_ID "reference-usb-pd-sensor-hub"
 #define HUB_DESIGN_SHA256 "12bc8b7793e502e0388c73981cd81629248ab4cda7ab7f846956f3a8660f7ec1"
+
+/* Controller configuration */
 #define HUB_MCU_MPN "STM32U575RIT6"
 #define HUB_HOST_I2C_BUS "i2c3"
 #define HUB_LOW_POWER_MODE "STOP2"
 #define HUB_IWDG_TIMEOUT_MS 2000U
 #define HUB_SIGNAL_COUNT 20U
+
+/* Signal-to-pin assignments (sorted by signal name) */
+/* net=HUB_CC_FLT_N, pkg_pin=28, active-low, 1.8 V, EXTI2 */
 #define HUB_PIN_CC_FLT_N "PB2"
+/* net=HUB_FUSB_INT_N, pkg_pin=24, active-low, 1.8 V, EXTI4 */
 #define HUB_PIN_FUSB_INT_N "PC4"
+/* net=HUB_I2C1_SCL, pkg_pin=58, af=AF4:I2C1_SCL, active-high, 1.8 V */
 #define HUB_PIN_I2C1_SCL "PB6"
+/* net=HUB_I2C1_SDA, pkg_pin=59, af=AF4:I2C1_SDA, active-high, 1.8 V */
 #define HUB_PIN_I2C1_SDA "PB7"
+/* net=HUB_I2C2_SCL, pkg_pin=34, af=AF4:I2C2_SCL, active-high, 1.8 V */
 #define HUB_PIN_I2C2_SCL "PB13"
+/* net=HUB_I2C2_SDA, pkg_pin=35, af=AF4:I2C2_SDA, active-high, 1.8 V */
 #define HUB_PIN_I2C2_SDA "PB14"
+/* net=HUB_I2C3_SCL, pkg_pin=8, af=AF4:I2C3_SCL, active-high, 1.8 V */
 #define HUB_PIN_I2C3_SCL "PC0"
+/* net=HUB_I2C3_SDA, pkg_pin=9, af=AF4:I2C3_SDA, active-high, 1.8 V */
 #define HUB_PIN_I2C3_SDA "PC1"
+/* net=HUB_INA_ALERT_N, pkg_pin=25, active-low, 1.8 V, EXTI5 */
 #define HUB_PIN_INA_ALERT_N "PC5"
+/* net=HUB_3V3_PG, pkg_pin=37, active-high, 1.8 V, EXTI6 */
 #define HUB_PIN_PG_3V3 "PC6"
+/* net=HUB_VSYS_PG, pkg_pin=38, active-high, 1.8 V, EXTI7 */
 #define HUB_PIN_PG_VSYS "PC7"
+/* net=HUB_SENSOR_PWR_EN, pkg_pin=26, active-high, 1.8 V */
 #define HUB_PIN_SENSOR_PWR_EN "PB0"
+/* net=HUB_SWO, pkg_pin=55, active-high, 1.8 V */
 #define HUB_PIN_SWO "PB3"
+/* net=HUB_UART_RX, pkg_pin=43, af=AF7:USART1_RX, active-high, 1.8 V */
 #define HUB_PIN_USART1_RX "PA10"
+/* net=HUB_UART_TX, pkg_pin=42, af=AF7:USART1_TX, active-high, 1.8 V */
 #define HUB_PIN_USART1_TX "PA9"
+/* net=HUB_USB_DATA_EN, pkg_pin=41, active-high, 1.8 V */
 #define HUB_PIN_USB_DATA_EN "PA8"
+/* net=HUB_USB2_DM, pkg_pin=44, active-high, 1.8 V */
 #define HUB_PIN_USB_DM "PA11"
+/* net=HUB_USB2_DP, pkg_pin=45, active-high, 1.8 V */
 #define HUB_PIN_USB_DP "PA12"
+/* net=HUB_USB_PHY_EN, pkg_pin=27, active-high, 1.8 V */
 #define HUB_PIN_USB_PHY_EN "PB1"
+/* net=HUB_VBUS_FLT_N, pkg_pin=17, active-low, 1.8 V, EXTI3 */
 #define HUB_PIN_VBUS_FLT_N "PA3"
+
+/* External interrupt summary */
 #define HUB_EXTI_COUNT 6U
 #define HUB_EXTI_MASK 0x00FCU
+
+/* I2C bus timing and host target address */
+/* hub_pwr_i2c1: PRESC=3 SCLDEL=9 SDADEL=6 SCLH=41 SCLL=57; hold=150 ns, setup=250 ns, ~400 kHz */
 #define HUB_I2C1_TIMINGR 0x30962939U
 #define HUB_I2C1_KERNEL_HZ 160000000U
+/* Host I2C target device: HOST_TARGET */
 #define HUB_HOST_I2C_ADDR_7BIT 0x38U
 
 #endif /* HWC_HUB_BOARD_PINS_H_ */

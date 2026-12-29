@@ -49,12 +49,31 @@ fn hex_literal(name: &str, raw: &str) -> Result<String, String> {
         .map_err(|_| format!("{name} `{raw}` is not a 32-bit hex value"))
 }
 
+fn decode_i2c_timing_comment(raw: &str, kernel_mhz: f64) -> Option<String> {
+    let digits = raw.trim().trim_start_matches("0x").trim_start_matches("0X");
+    let value = u32::from_str_radix(digits, 16).ok()?;
+    let presc = (value >> 28) & 0xF;
+    let scldel = (value >> 20) & 0xF;
+    let sdadel = (value >> 16) & 0xF;
+    let sclh = (value >> 8) & 0xFF;
+    let scll = value & 0xFF;
+    let tick_ns = f64::from(presc + 1) * 1000.0 / kernel_mhz;
+    let hold_ns = tick_ns * f64::from(sdadel);
+    let setup_ns = tick_ns * f64::from(scldel + 1);
+    let scl_khz = 1_000_000.0 / (tick_ns * f64::from(sclh + 1 + scll + 1));
+    Some(format!(
+        "PRESC={presc} SCLDEL={scldel} SDADEL={sdadel} SCLH={sclh} SCLL={scll}; \
+         hold={hold_ns:.0} ns, setup={setup_ns:.0} ns, ~{scl_khz:.0} kHz"
+    ))
+}
+
 fn define_controller(
     s: &mut String,
     p: &str,
     design: &LoadedDesign,
     cc: &ControllerConfig,
 ) -> Result<(), String> {
+    let _ = writeln!(s, "\n/* Controller configuration */");
     let _ = writeln!(s, "#define {p}_MCU_MPN {}", c_string(&cc.mcu_mpn));
     let _ = writeln!(s, "#define {p}_HOST_I2C_BUS {}", c_string(&cc.host_i2c_bus));
     let _ = writeln!(
@@ -67,14 +86,50 @@ fn define_controller(
     let mut signals: Vec<_> = cc.signals.iter().collect();
     signals.sort_by(|a, b| a.signal.cmp(&b.signal));
     let catalog = design.mcu_catalog_for(&cc.mcu_mpn);
+    let mut pkg_pins = std::collections::BTreeMap::new();
+    if let Some(inst) = design
+        .manifest
+        .instances
+        .iter()
+        .find(|i| !i.dnp && i.mpn == cc.mcu_mpn)
+        && let Some(truth) = design.truth_for(inst)
+    {
+        for pin in &truth.pins {
+            pkg_pins.insert(pin.name.as_str(), pin.pin_id.as_str());
+        }
+    }
+    let _ = writeln!(
+        s,
+        "\n/* Signal-to-pin assignments (sorted by signal name) */"
+    );
     let (mut mask, mut count) = (0u32, 0u32);
     for sig in signals {
-        let _ = writeln!(
-            s,
-            "#define {p}_PIN_{} {}",
-            c_ident(&sig.signal),
-            c_string(&sig.pin)
+        let mut details = Vec::new();
+        if let Some(net) = sig.net.as_deref() {
+            details.push(format!("net={}", comment(net)));
+        }
+        if let Some(pkg) = pkg_pins
+            .iter()
+            .find(|(name, _)| {
+                name.split(|c: char| !c.is_ascii_alphanumeric())
+                    .any(|tok| tok == sig.pin)
+            })
+            .map(|(_, id)| *id)
+        {
+            details.push(format!("pkg_pin={pkg}"));
+        }
+        if let Some(af) = sig.af.as_deref() {
+            details.push(format!("af={}", comment(af)));
+        }
+        details.push(
+            if sig.active_low {
+                "active-low"
+            } else {
+                "active-high"
+            }
+            .to_string(),
         );
+        details.push(format!("{:.1} V", sig.io_voltage_v));
         if sig.exti {
             let line = catalog
                 .and_then(|c| exti_line(&sig.pin, c))
@@ -82,14 +137,37 @@ fn define_controller(
                 .ok_or_else(|| format!("signal `{}` has no interrupt line", sig.signal))?;
             mask |= line;
             count += 1;
+            if let Some(num) = catalog.and_then(|c| exti_line(&sig.pin, c)) {
+                details.push(format!("EXTI{num}"));
+            }
         }
+        let _ = writeln!(s, "/* {} */", details.join(", "));
+        let _ = writeln!(
+            s,
+            "#define {p}_PIN_{} {}",
+            c_ident(&sig.signal),
+            c_string(&sig.pin)
+        );
     }
+    let _ = writeln!(s, "\n/* External interrupt summary */");
     let _ = writeln!(s, "#define {p}_EXTI_COUNT {count}U");
     let _ = writeln!(s, "#define {p}_EXTI_MASK 0x{mask:04X}U");
+    if design.manifest.i2c_buses.iter().any(|b| {
+        b.timingr_hex.is_some()
+            || b.kernel_clock_mhz.is_some()
+            || b.peripheral_name == cc.host_i2c_bus
+    }) {
+        let _ = writeln!(s, "\n/* I2C bus timing and host target address */");
+    }
     for bus in &design.manifest.i2c_buses {
         let name = c_ident(&bus.peripheral_name);
         if let Some(t) = bus.timingr_hex.as_deref() {
             let t = hex_literal(&format!("{}.timingr_hex", bus.bus_id), t)?;
+            if let Some(mhz) = bus.kernel_clock_mhz
+                && let Some(decoded) = decode_i2c_timing_comment(&t, mhz)
+            {
+                let _ = writeln!(s, "/* {}: {decoded} */", comment(&bus.bus_id));
+            }
             let _ = writeln!(s, "#define {p}_{name}_TIMINGR {t}U");
         }
         if let Some(mhz) = bus.kernel_clock_mhz {
@@ -103,6 +181,7 @@ fn define_controller(
         if bus.peripheral_name == cc.host_i2c_bus
             && let Some(dev) = bus.devices.first()
         {
+            let _ = writeln!(s, "/* Host I2C target device: {} */", comment(&dev.name));
             let _ = writeln!(s, "#define {p}_HOST_I2C_ADDR_7BIT 0x{:02X}U", dev.addr_7bit);
         }
     }
@@ -126,6 +205,7 @@ pub fn render_c_header(design: &LoadedDesign) -> Result<String, String> {
     );
     let _ = writeln!(s, "#ifndef {guard}");
     let _ = writeln!(s, "#define {guard}\n");
+    let _ = writeln!(s, "/* Design identity and provenance hash */");
     let _ = writeln!(s, "#define {p}_DESIGN_ID {}", c_string(&m.design_id));
     let _ = writeln!(
         s,
@@ -137,6 +217,7 @@ pub fn render_c_header(design: &LoadedDesign) -> Result<String, String> {
         .as_ref()
         .and_then(|ps| ps.battery_charger.as_ref())
     {
+        let _ = writeln!(s, "\n/* Battery charger and thermal safety limits */");
         for (name, value, factor) in [
             ("CHARGER_VREG_MV", b.charger_vreg_v, 1000.0),
             ("HW_CUTOFF_DECI_C", b.hw_charge_cutoff_max_degc, 10.0),

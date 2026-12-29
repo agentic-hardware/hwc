@@ -9,11 +9,13 @@
 
 ## 1. Protocol Invariants (`sculta-core` Parity)
 
-Every tool participating in the `cellphone-greenfield` loop adopts `sculta-core` conventions so agents share one mental model across MCAD, ECAD, physics, RF, security, firmware, and lab automation.
+Every tool participating in the `hwc` loop adopts `sculta-core` conventions so agents share one mental model across MCAD, ECAD, physics, RF, security, firmware, and lab automation.
+
+> **Implemented in this repo today:** The single pure-Rust `hwc` binary (`engine/`) implements `eval`, `inspect`, `tx`, and `export` over stdio MCP (`hwc mcp --stdio`), and pairs with `sculta` (external MCAD CLI) and `ngspice-45` (`hwc spice`). The multi-server tool names in Section 5 represent the broader `sculta-core` ecosystem roadmap for later gates (`G1–G5`).
 
 ### 1.1 MCP Surface
 
-- **Stateful synthesis and verifier tools** (`sculta`, `sculta-eda`, `ee-verify-mcp`, `rf-mcp`, `thermal-mec-mcp`, `sec-arch-mcp`, `fw-hil-mcp`, `dfm-compliance-mcp`, `phone-orch`) expose the **4-verb MCP surface** (`< 1,000` schema tokens per tool):
+- **Implemented locally:** `hwc` (`engine/`) and `sculta` expose the **4-verb MCP surface** (`< 1,000` schema tokens per tool). Future domain-specific servers (`sculta-eda`, `ee-verify-mcp`, `rf-mcp`, `thermal-mec-mcp`, `sec-arch-mcp`, `fw-hil-mcp`, `dfm-compliance-mcp`, `phone-orch`) follow the same contract:
   1. `eval` — Evaluate/verify input spec or artifacts against in-memory copy-on-write state; when `strict: true` (default), any syntax/kernel failure **or** Layer 1 diagnostic (`severity: "error"`) atomically rolls state back.
   2. `inspect` — Read-only query over invariants, component facts, contact/power/trust graphs, or lazy reference docs via `topic`.
   3. `tx` — State snapshot control (`checkpoint`, `rollback`, `undo`, `reset`).
@@ -184,7 +186,9 @@ Phone-specific semantics travel in the optional `subcode` field (52 defined subc
 
 ---
 
-## 5. Tool-by-Tool Contract Matrix
+## 5. Tool-by-Tool Contract Matrix (Ecosystem & Roadmap)
+
+In this repository, `hwc` unifies the verification, emission, pinmux, KiCad audit, mutation, and SPICE-runner roles into one offline binary alongside external `sculta` and `ngspice-45`. The rows below preserve the broader multi-tool boundary definitions used across later `G1–G5` ecosystem integrations.
 
 | Tool | Inputs | Outputs | External Oracle | Strictness Boundary |
 | :--- | :--- | :--- | :--- | :--- |

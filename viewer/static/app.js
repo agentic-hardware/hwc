@@ -340,14 +340,16 @@ function overview(d) {
 }
 function briefBlock(d) {
   const b = d.brief;
-  if (!b) return null;
+  const hasSummary = d.artifacts?.some((a) => a.path === "DESIGN_SUMMARY.md");
+  if (!b && !hasSummary) return null;
   return block("Product brief", null, h("div", { class: "brief-panel" },
-    facts([["Purpose", b.purpose], ["Target readers", b.target_users]]),
-    h("div", { class: "brief-cols" },
+    b && facts([["Purpose", b.purpose], ["Target readers", b.target_users]]),
+    b && h("div", { class: "brief-cols" },
       b.key_capabilities?.length > 0 && h("div", null, h("h3", null, "Key capabilities"), h("ul", null, b.key_capabilities.map((x) => h("li", null, x)))),
       b.non_goals?.length > 0 && h("div", null, h("h3", null, "Explicit non-goals"), h("ul", null, b.non_goals.map((x) => h("li", null, x))))),
-    b.architecture_overview && h("div", null, h("h3", null, "Architecture overview"), h("p", { style: { "margin-top": "4px" } }, b.architecture_overview)),
-    b.verification_scope && h("div", null, h("h3", null, "Verification scope"), h("p", { class: "muted", style: { "margin-top": "4px" } }, b.verification_scope))));
+    b?.architecture_overview && h("div", null, h("h3", null, "Architecture overview"), h("p", { style: { "margin-top": "4px" } }, b.architecture_overview)),
+    b?.verification_scope && h("div", null, h("h3", null, "Verification scope"), h("p", { class: "muted", style: { "margin-top": "4px" } }, b.verification_scope)),
+    hasSummary && h("p", { style: { "font-size": "13px" } }, "Generated dossier: ", h("a", { href: artifactUrl(d.slug, "DESIGN_SUMMARY.md") }, h("code", null, "DESIGN_SUMMARY.md")), " \u00b7 ", h("a", { href: artifactUrl(d.slug, "bom_grouped.csv", { download: true }), download: IS_STATIC && "bom_grouped.csv" }, h("code", null, "bom_grouped.csv")))));
 }
 function checksBlock(d) {
   const dn = d.denominator;
@@ -1070,10 +1072,24 @@ function timing(d, b) {
 }
 function spice(d) {
   const body = h("div");
-  const show = (name) => {
+  const simSlot = h("div");
+  const evUrl = apiJsonUrl("g0_evidence");
+  const renderDeck = (name, spiceData) => {
     const k = d.spice_decks.find((x) => x.name === name);
     const bad = k.bindings.filter((b) => !b.match).length;
     const value = (b, v) => (v === null || v === undefined ? "Missing" : b.field === "tol_pct" ? `${fmt(v, 3)}%` : b.field === "c_uf" ? `${fmt(v * 1e12, 3)} pF` : `${fmt(v, 4)} \u03a9`);
+    const deckRes = spiceData?.designs?.[d.slug]?.decks?.find((x) => x.deck === name);
+    simSlot.replaceChildren(...(deckRes ? [
+      block("Simulation results & measured corners",
+        h("span", null, deckRes.passed ? mark("pass", "Nominal pass") : mark("fault", "Nominal fail"),
+          deckRes.control ? [" \u00b7 Negative control ", h("code", null, deckRes.control.fault_override), ": ", deckRes.control.caught ? mark("pass", "Caught") : mark("fault", "Missed")] : null),
+        deckRes.measurements?.length > 0
+          ? table([
+            { label: "Corner / Summary", mono: true, cell: (m) => m.label },
+            { label: "Measured values", mono: true, cell: (m) => Object.entries(m.metrics || {}).map(([key, val]) => `${key}=${val}`).join(", ") },
+          ], deckRes.measurements, { caption: "Measured SPICE corners", tall: true })
+          : h("p", { class: "muted" }, "No structured corner lines were emitted by this deck.")),
+    ] : []));
     body.replaceChildren(
       block(k.name, k.title, h("div", null, k.fault_overrides.length > 0 && h("p", { class: "lead" }, "Negative control: ", h("code", null, k.fault_overrides.join("; ")), ". With this change the deck must fail."),
         k.unresolved.map((u) => notice("warn", "Open item for gate G1: ", words(u), ".")))),
@@ -1084,8 +1100,15 @@ function spice(d) {
       ], k.bindings, { caption: "Modelled and fitted values", empty: "This deck binds no parameters to parts." })),
       block("Deck source", `${k.lines} lines`, h("div", { class: "scroll tall", tabindex: "0", role: "region", "aria-label": "Deck source" }, codeView(k.source, true))));
   };
-  show(d.spice_decks[0].name);
-  return [h("div", { class: "tools" }, choose("Deck", d.spice_decks.map((k) => [k.name, k.name]), d.spice_decks[0].name, show), h("span", { class: "muted" }, "This page does not run the decks. Run ", h("code", null, "make spice"), " for simulation results.")), body];
+  let activeDeck = d.spice_decks[0].name;
+  let cachedSpice = null;
+  renderDeck(activeDeck, null);
+  getJson(evUrl).then((ev) => {
+    cachedSpice = ev?.spice || null;
+    if (cachedSpice?.available) renderDeck(activeDeck, cachedSpice);
+    else if (cachedSpice?.reason) simSlot.replaceChildren(notice("none", `SPICE simulation results unavailable: ${cachedSpice.reason}. Run `, h("code", null, "make spice"), " locally."));
+  }).catch(() => {});
+  return [h("div", { class: "tools" }, choose("Deck", d.spice_decks.map((k) => [k.name, k.name]), activeDeck, (n) => { activeDeck = n; renderDeck(n, cachedSpice); }), h("span", { class: "muted" }, "Run ", h("code", null, "make spice"), " to re-simulate locally.")), simSlot, body];
 }
 function codeView(text, isSpice) {
   const lines = text.replace(/\n$/, "").split("\n");
@@ -1341,9 +1364,42 @@ function snapshotIntro() {
       { label: "Result", cell: (x) => (x.passed === x.runs ? mark("pass", "Passed") : mark("fault", "Failed")) },
     ], g.snapshot_steps, { caption: `Steps in this snapshot, for all ${g.design_count} designs` })));
 }
+let g0Evidence = null;
+function evidenceBlock() {
+  if (!g0Evidence) return null;
+  const rows = [];
+  const mut = g0Evidence.mutate;
+  if (mut?.available) rows.push(["Mutation suite", "hwc mutate", `${mut.mutations_caught}/${mut.mutations_applicable} defects, ${mut.invariances_passed}/${mut.invariances_total} invariances`, mut.ok]);
+  const sp = g0Evidence.spice;
+  if (sp?.available) {
+    const entries = Object.values(sp.designs || {});
+    const decksOk = entries.reduce((t, x) => t + (x.decks_passed || 0), 0);
+    const decksTot = entries.reduce((t, x) => t + (x.decks_total || 0), 0);
+    const ctrlOk = entries.reduce((t, x) => t + (x.controls_caught || 0), 0);
+    const ctrlTot = entries.reduce((t, x) => t + (x.controls_total || 0), 0);
+    rows.push(["SPICE simulations & controls", "hwc spice --verify-controls", `${decksOk}/${decksTot} decks, ${ctrlOk}/${ctrlTot} negative controls`, sp.ok]);
+  } else if (sp?.reason) {
+    rows.push(["SPICE simulations & controls", "hwc spice", sp.reason, null]);
+  }
+  const ec = g0Evidence.ec_test;
+  if (ec?.available) {
+    const passed = (ec.suites || []).filter((x) => x.ok).length;
+    rows.push(["C11 ASan/UBSan firmware tests", "make ec-test", `${passed}/${(ec.suites || []).length} suites passed`, ec.ok]);
+  }
+  const sw = g0Evidence.sw_test;
+  if (sw?.available) rows.push(["A/B boot image tests", "make sw-test", sw.ok ? "Passed" : "Failed", sw.ok]);
+  if (!rows.length) return null;
+  return h("div", { style: { "margin": "14px 0 18px" } }, h("h2", null, "Additional G0 evidence"),
+    table([
+      { label: "Suite", cell: (r) => r[0] },
+      { label: "Tool", mono: true, cell: (r) => r[1] },
+      { label: "Detail", cell: (r) => r[2] },
+      { label: "Result", cell: (r) => (r[3] === null ? mark("none", "Unavailable") : r[3] ? mark("pass", "Passed") : mark("fault", "Failed")) },
+    ], rows, { caption: "Additional G0 evidence" }));
+}
 function fullSuiteBlock() {
   const g = STATIC_META.gate_summary;
-  return h("div", null, h("h2", null, "Full G0 gate"),
+  return h("div", null, evidenceBlock(), h("h2", null, "Full G0 gate"),
     h("p", { class: "lead" }, g.full_suite_note.split("`").map((text, i) => (i % 2 ? h("code", null, text) : text))),
     h("div", { style: { "margin-top": "10px" } }, table([
       { label: "Not in this snapshot", cell: (x) => x.covers }, { label: "Command", mono: true, cell: (x) => x.command },
@@ -1352,6 +1408,7 @@ function fullSuiteBlock() {
 async function loadSnapshot() {
   try {
     Object.entries(await getJson(apiJsonUrl("evaluations"))).forEach(([slug, verdict]) => verdicts.set(slug, verdict));
+    g0Evidence = await getJson(apiJsonUrl("g0_evidence")).catch(() => null);
     snapshotError = "";
   } catch (error) { snapshotError = error.message; }
   showChip(route().view);

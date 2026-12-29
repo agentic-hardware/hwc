@@ -2,73 +2,138 @@
 #ifndef HWC_EC_BOARD_PINS_H_
 #define HWC_EC_BOARD_PINS_H_
 
+/* Design identity and provenance hash */
 #define EC_DESIGN_ID "openphone-v1-track-b-carrier"
 #define EC_DESIGN_SHA256 "71a91def58b04c922f6ace6dbf5d7ed54c92b47d967796bc3de426a39f864033"
+
+/* Battery charger and thermal safety limits */
 #define EC_CHARGER_VREG_MV 4160U
 #define EC_HW_CUTOFF_DECI_C 450U
 #define EC_DPR_THROTTLE_VBAT_MV 3700U
 #define EC_DPR_MODEM_CAP_MA 2600U
+
+/* Controller configuration */
 #define EC_MCU_MPN "STM32U585VIT6"
 #define EC_HOST_I2C_BUS "i2c3"
 #define EC_LOW_POWER_MODE "STOP2"
 #define EC_IWDG_TIMEOUT_MS 2000U
 #define EC_SIGNAL_COUNT 52U
+
+/* Signal-to-pin assignments (sorted by signal name) */
+/* net=EC_AP_INT_N, pkg_pin=51, active-high, 1.8 V */
 #define EC_PIN_AP_INT_N "PB12"
+/* net=EC_AP_PWRON_L, pkg_pin=81, active-high, 1.8 V */
 #define EC_PIN_AP_PWRON_L "PD0"
+/* net=EC_AP_RESET_SENSE, pkg_pin=33, active-high, 1.8 V, EXTI4 */
 #define EC_PIN_AP_RESET_SENSE "PC4"
+/* net=EC_AP_RST_REL, pkg_pin=35, active-high, 1.8 V */
 #define EC_PIN_AP_RST_REL "PB0"
+/* net=EC_AP_S0_PWR_GOOD, pkg_pin=87, active-high, 1.8 V */
 #define EC_PIN_AP_S0_PWR_GOOD "PD6"
+/* net=EC_AUD_MUX_SEL, pkg_pin=91, active-high, 1.8 V */
 #define EC_PIN_AUDIO_MUX_SEL "PB5"
+/* net=EC_BB_DPR_N, pkg_pin=25, active-low, 1.8 V */
 #define EC_PIN_BB_DPR_N "PA2"
+/* net=EC_BB_PWR_OFF_DRV, pkg_pin=54, active-high, 1.8 V */
 #define EC_PIN_BB_FULL_CARD_PWR_OFF "PB15"
+/* net=EC_BB_PWR_GOOD_SW, pkg_pin=71, active-high, 1.8 V, EXTI12 */
 #define EC_PIN_BB_PWR_GOOD_SW "PA12"
+/* net=EC_BB_RESET_DRV, pkg_pin=24, active-high, 1.8 V */
 #define EC_PIN_BB_RESET_DRV "PA1"
+/* net=EC_BB_WDIS1_DRV, pkg_pin=47, active-high, 1.8 V */
 #define EC_PIN_BB_W_DISABLE1_DRV "PB10"
+/* net=EC_BTN_POWER_N, pkg_pin=26, active-low, 1.8 V, EXTI3 */
 #define EC_PIN_BTN_POWER_N "PA3"
+/* net=EC_BTN_VOL_N, pkg_pin=23, active-low, 1.8 V, EXTI0 */
 #define EC_PIN_BTN_VOLUME_N "PA0"
+/* net=EC_CASE_TAMPER_IN, pkg_pin=7, active-high, 1.8 V, EXTI13 */
 #define EC_PIN_CASE_TAMPER_IN "PC13"
+/* net=EC_CHG_CE_N, pkg_pin=18, active-high, 1.8 V */
 #define EC_PIN_CHG_CE_N "PC3"
+/* net=EC_CHG_INT_N, pkg_pin=57, active-low, 1.8 V, EXTI10 */
 #define EC_PIN_CHG_INT_N "PD10"
+/* net=EC_AP_RST_LATCH_CLK, pkg_pin=96, active-high, 1.8 V */
 #define EC_PIN_EC_AP_RST_LATCH_CLK "PB9"
+/* net=EC_FUSB_INT_N, pkg_pin=61, active-low, 1.8 V, EXTI14 */
 #define EC_PIN_FUSB_INT_N "PD14"
+/* net=EC_I2C1_SCL, pkg_pin=92, af=AF4:I2C1_SCL, active-high, 1.8 V */
 #define EC_PIN_I2C1_SCL "PB6"
+/* net=EC_I2C1_SDA, pkg_pin=93, af=AF4:I2C1_SDA, active-high, 1.8 V */
 #define EC_PIN_I2C1_SDA "PB7"
+/* net=EC_I2C2_SCL, pkg_pin=52, af=AF4:I2C2_SCL, active-high, 1.8 V */
 #define EC_PIN_I2C2_SCL "PB13"
+/* net=EC_I2C2_SDA, pkg_pin=53, af=AF4:I2C2_SDA, active-high, 1.8 V */
 #define EC_PIN_I2C2_SDA "PB14"
+/* net=EC_I2C3_SCL, pkg_pin=15, af=AF4:I2C3_SCL, active-high, 1.8 V */
 #define EC_PIN_I2C3_SCL "PC0"
+/* net=EC_I2C3_SDA, pkg_pin=16, af=AF4:I2C3_SDA, active-high, 1.8 V */
 #define EC_PIN_I2C3_SDA "PC1"
+/* net=EC_I2C_ISO_EN, pkg_pin=84, active-high, 1.8 V */
 #define EC_PIN_I2C_ISO_EN "PD3"
+/* net=EC_KILL_SW_CAM, pkg_pin=66, active-high, 1.8 V, EXTI9 */
 #define EC_PIN_KILL_SW_CAM "PC9"
+/* net=EC_KILL_SW_CELL, pkg_pin=63, active-high, 1.8 V, EXTI6 */
 #define EC_PIN_KILL_SW_CELL "PC6"
+/* net=EC_KILL_SW_GNSS, pkg_pin=42, active-high, 1.8 V, EXTI11 */
 #define EC_PIN_KILL_SW_GNSS "PE11"
+/* net=EC_KILL_SW_MIC_N, pkg_pin=65, active-low, 1.8 V, EXTI8 */
 #define EC_PIN_KILL_SW_MIC_N "PC8"
+/* net=EC_KILL_SW_WIFI, pkg_pin=64, active-high, 1.8 V, EXTI7 */
 #define EC_PIN_KILL_SW_WIFI "PC7"
+/* net=EC_MODEM_BB_EN, pkg_pin=86, active-high, 1.8 V */
 #define EC_PIN_MODEM_BB_EN "PD5"
+/* net=EC_MODEM_RI_WAKE, pkg_pin=34, active-high, 1.8 V, EXTI5 */
 #define EC_PIN_MODEM_RI_WAKE "PC5"
+/* net=EC_NOR_MUX_EN_N, pkg_pin=90, active-low, 1.8 V */
 #define EC_PIN_NOR_MUX_EN_N "PB4"
+/* net=EC_NOR_MUX_SEL, pkg_pin=89, active-high, 1.8 V */
 #define EC_PIN_NOR_MUX_SEL "PB3"
+/* net=EC_OSC_12M288_EN, pkg_pin=95, active-high, 1.8 V */
 #define EC_PIN_OSC_12M288_EN "PB8"
+/* net=EC_ROT_AP_OE, pkg_pin=37, active-high, 1.8 V */
 #define EC_PIN_ROT_AP_OE "PB2"
+/* net=EC_ROT_EC_OE, pkg_pin=36, active-high, 1.8 V */
 #define EC_PIN_ROT_EC_OE "PB1"
+/* net=EC_ROT_PWR_EN, pkg_pin=82, active-high, 1.8 V */
 #define EC_PIN_ROT_PWR_EN "PD1"
+/* net=EC_NTC_ADC, pkg_pin=58, active-high, 1.8 V */
 #define EC_PIN_RT1_NTC_ADC "PD11"
+/* net=EC_SPI1_MISO, pkg_pin=31, af=AF5:SPI1_MISO, active-high, 1.8 V */
 #define EC_PIN_SPI1_MISO "PA6"
+/* net=EC_SPI1_MOSI, pkg_pin=32, af=AF5:SPI1_MOSI, active-high, 1.8 V */
 #define EC_PIN_SPI1_MOSI "PA7"
+/* net=EC_SPI1_NSS, pkg_pin=29, af=AF5:SPI1_NSS, active-high, 1.8 V */
 #define EC_PIN_SPI1_NSS "PA4"
+/* net=EC_SPI1_SCK, pkg_pin=30, af=AF5:SPI1_SCK, active-high, 1.8 V */
 #define EC_PIN_SPI1_SCK "PA5"
+/* net=EC_SPI3_CS_N, pkg_pin=77, active-low, 1.8 V */
 #define EC_PIN_SPI3_CS_N "PA15"
+/* net=EC_SPI3_MISO, pkg_pin=79, af=AF6:SPI3_MISO, active-high, 1.8 V */
 #define EC_PIN_SPI3_MISO "PC11"
+/* net=EC_SPI3_MOSI, pkg_pin=80, af=AF6:SPI3_MOSI, active-high, 1.8 V */
 #define EC_PIN_SPI3_MOSI "PC12"
+/* net=EC_SPI3_SCK, pkg_pin=78, af=AF6:SPI3_SCK, active-high, 1.8 V */
 #define EC_PIN_SPI3_SCK "PC10"
+/* net=EC_SYSIN_EN, pkg_pin=85, active-high, 1.8 V */
 #define EC_PIN_SYSIN_EN "PD4"
+/* net=EC_U24_WP_N, pkg_pin=17, active-low, 1.8 V */
 #define EC_PIN_U24_WP_N "PC2"
+/* net=EC_USART1_RX, pkg_pin=69, af=AF7:USART1_RX, active-high, 1.8 V */
 #define EC_PIN_USART1_RX "PA10"
+/* net=EC_USART1_TX, pkg_pin=68, af=AF7:USART1_TX, active-high, 1.8 V */
 #define EC_PIN_USART1_TX "PA9"
+/* net=EC_USB_DATA_GATE_EN, pkg_pin=67, active-high, 1.8 V */
 #define EC_PIN_USB_DATA_GATE_EN "PA8"
+
+/* External interrupt summary */
 #define EC_EXTI_COUNT 13U
 #define EC_EXTI_MASK 0x7FF9U
+
+/* I2C bus timing and host target address */
+/* ec_pwr_i2c1: PRESC=3 SCLDEL=9 SDADEL=6 SCLH=41 SCLL=57; hold=150 ns, setup=250 ns, ~400 kHz */
 #define EC_I2C1_TIMINGR 0x30962939U
 #define EC_I2C1_KERNEL_HZ 160000000U
+/* Host I2C target device: EC_HOST_TARGET */
 #define EC_HOST_I2C_ADDR_7BIT 0x38U
 
 #endif /* HWC_EC_BOARD_PINS_H_ */

@@ -68,6 +68,12 @@ HEADER_SYNC = (
     ("build/openphone-track-b/board_pins.h", "firmware/openphone-ec/include/ec_board_pins.h"),
     ("build/reference-usb-pd-sensor-hub/board_pins.h", "firmware/sensor-hub-mcu/include/hub_board_pins.h"),
 )
+DOC_FILES = ("README.md", "SPEC.md", "METHODOLOGY.md", "CONTRACT.md", "AGENTS.md")
+VIEWER_REQUIRED_FIELDS = (
+    "sequencing_edges", "high_speed_buses", "clocks", "boot_policy",
+    "debug_policy", "fpc_routes", "assembly_steps", "battery_cavity", "brief",
+)
+MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)#\s]+)(?:#[^)]*)?\)")
 
 
 def iter_repo_files():
@@ -274,18 +280,99 @@ def check_hw_fw_sync(errors: list[str]) -> None:
             errors.append(f"HW_FW_SYNC: {committed_rel} drifted from {emitted_rel}")
 
 
+def check_readability(errors: list[str]) -> None:
+    """Enforce descriptions, product briefs, check docs parity, doc links, and viewer coverage."""
+    designs_dir = ROOT / "designs"
+    for design_toml in sorted(designs_dir.glob("*/design.toml")):
+        slug = design_toml.parent.name
+        try:
+            manifest = tomllib.loads(design_toml.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            errors.append(f"BRIEF_COVERAGE: cannot parse designs/{slug}/design.toml: {exc}")
+            continue
+        for key in ("title", "summary"):
+            if not isinstance(manifest.get(key), str) or not manifest[key].strip():
+                errors.append(f"BRIEF_COVERAGE: designs/{slug}/design.toml missing non-empty `{key}`")
+        brief = manifest.get("brief")
+        if not isinstance(brief, dict):
+            errors.append(f"BRIEF_COVERAGE: designs/{slug}/design.toml missing `[brief]` section")
+        else:
+            for key in ("purpose", "architecture_overview"):
+                if not isinstance(brief.get(key), str) or not brief[key].strip():
+                    errors.append(f"BRIEF_COVERAGE: designs/{slug}/design.toml missing `brief.{key}`")
+            caps = brief.get("key_capabilities")
+            if not isinstance(caps, list) or not caps or any(not isinstance(c, str) or not c.strip() for c in caps):
+                errors.append(f"BRIEF_COVERAGE: designs/{slug}/design.toml missing `brief.key_capabilities`")
+        instances = list(manifest.get("instances", []))
+        for rel in manifest.get("includes", []):
+            frag = tomllib.loads((design_toml.parent / rel).read_text(encoding="utf-8"))
+            instances.extend(frag.get("instances", []))
+        for inst in instances:
+            if not inst.get("dnp") and not str(inst.get("description") or "").strip():
+                errors.append(f"DESC_COVERAGE: {slug} fitted instance `{inst.get('refdes', '?')}` lacks description")
+
+    try:
+        cat = json.loads((ROOT / "schemas/check-descriptions.json").read_text(encoding="utf-8"))
+        exact, prefixes = cat["checks"], cat["prefixes"]
+    except (OSError, ValueError, KeyError) as exc:
+        errors.append(f"CHECK_DOCS_PARITY: cannot load schemas/check-descriptions.json: {exc}")
+        return
+
+    def has_doc(cid: str) -> bool:
+        entry = exact.get(cid)
+        if isinstance(entry, dict) and str(entry.get("title", "")).strip() and str(entry.get("description", "")).strip():
+            return True
+        for prefix, pentry in prefixes.items():
+            if cid.startswith(prefix) and isinstance(pentry, dict) and str(pentry.get("title", "")).strip() and str(pentry.get("description", "")).strip():
+                return True
+        return False
+
+    seen_ids: set[str] = set()
+    for rs in sorted((ROOT / "engine/src/verify").rglob("*.rs")):
+        for m in re.findall(r'"([A-Z]{2,5}-[A-Z0-9_-]+)"', rs.read_text(encoding="utf-8")):
+            if not m.endswith(("-", "/")):
+                seen_ids.add(m)
+    for manifest_path in sorted((ROOT / "build").glob("*/denominator-manifest.json")):
+        try:
+            doc = json.loads(manifest_path.read_text(encoding="utf-8"))
+            seen_ids.update(doc.get("sets", {}).get("required", []))
+        except (OSError, ValueError):
+            pass
+    for cid in sorted(seen_ids):
+        if not has_doc(cid):
+            errors.append(f"CHECK_DOCS_PARITY: check `{cid}` lacks title/description in schemas/check-descriptions.json")
+
+    for doc_name in DOC_FILES:
+        doc_path = ROOT / doc_name
+        if not doc_path.is_file():
+            continue
+        text = doc_path.read_text(encoding="utf-8")
+        for target in MD_LINK_RE.findall(text):
+            if "://" in target or target.startswith("mailto:"):
+                continue
+            if not (doc_path.parent / target).exists():
+                errors.append(f"DOC_LINKS: {doc_name} references missing path `{target}`")
+
+    app_js = (ROOT / "viewer/static/app.js").read_text(encoding="utf-8")
+    for field in VIEWER_REQUIRED_FIELDS:
+        if field not in app_js:
+            errors.append(f"VIEWER_COVERAGE: viewer/static/app.js does not render `{field}`")
+
+
 def main() -> int:
     errors: list[str] = []
     check_files(errors)
     check_diagnostic_parity(errors)
     check_hw_fw_sync(errors)
+    check_readability(errors)
     if errors:
         for e in errors:
             print(f"[FAIL] {e}", file=sys.stderr)
         return 1
     print(
         "[PASS] hygiene: <=800 LOC (0 allowlist), 0 engine product leaks, "
-        "0 path/secret leaks, 25+52 parity (3-way), 2/2 manifests, 2/2 HW/FW headers synced"
+        "0 path/secret leaks, 25+52 parity (3-way), 2/2 manifests, 2/2 HW/FW headers synced, "
+        "readability (descriptions, briefs, check docs, links, viewer)"
     )
     return 0
 
